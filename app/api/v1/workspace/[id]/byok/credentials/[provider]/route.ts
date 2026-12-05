@@ -18,7 +18,7 @@ async function proxy(
     headers: { Authorization: authorization },
     cache: "no-store"
   };
-  if (request.method === "PUT") {
+  if (request.method === "PUT" || request.method === "POST") {
     init.headers = { ...init.headers, "Content-Type": "application/json" };
     init.body = await request.text();
   }
@@ -39,5 +39,9 @@ async function proxy(
   }
 }
 
+export const POST = proxy;
+// Deprecated upstream (Sunset 2027-03-31): PUT replaces the provider's first
+// key and DELETE removes all of its keys. The dashboard uses POST and
+// DELETE /[provider]/[credential_id] instead.
 export const PUT = proxy;
 export const DELETE = proxy;

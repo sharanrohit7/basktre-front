@@ -17,7 +17,12 @@ import type {
   WorkspaceFallbacksResponse,
   PutFallbackRequest,
   PutFallbackResponse,
-  ModelsByProvidersResponse
+  ModelsByProvidersResponse,
+  ReorderBYOKCredentialsResponse,
+  WorkspaceModelsResponse,
+  NavigationResponse,
+  KeyUsageResponse,
+  UsageKeyType
 } from "@/types";
 
 export class ApiError extends Error {
@@ -46,6 +51,31 @@ export function formatMutationError(err: unknown, fallback: string): string {
   return err instanceof Error && err.message ? err.message : fallback;
 }
 
+// ─── Expired-session handling ────────────────────────
+
+type UnauthorizedHandler = () => void;
+let unauthorizedHandler: UnauthorizedHandler | null = null;
+
+/**
+ * Registers what to do when an authenticated request comes back 401 (the
+ * Google ID token expired or was rejected). AuthProvider signs the user out.
+ * Returns a function that removes the handler.
+ */
+export function setUnauthorizedHandler(handler: UnauthorizedHandler | null): () => void {
+  unauthorizedHandler = handler;
+  return () => {
+    if (unauthorizedHandler === handler) unauthorizedHandler = null;
+  };
+}
+
+function sentAuthorization(options: RequestInit): boolean {
+  const headers = options.headers;
+  if (!headers) return false;
+  if (headers instanceof Headers) return headers.has("Authorization");
+  if (Array.isArray(headers)) return headers.some(([name]) => name.toLowerCase() === "authorization");
+  return Object.keys(headers).some((name) => name.toLowerCase() === "authorization");
+}
+
 /** Resolve at call time so NEXT_PUBLIC_* is inlined correctly in the client bundle. */
 function apiBaseUrl(): string {
   if (typeof window !== "undefined") {
@@ -71,6 +101,9 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     const error = await response.json().catch(() => ({}));
     if (process.env.NODE_ENV === "development" && typeof window !== "undefined") {
       console.debug("[basktre:api] error", response.status, error);
+    }
+    if (response.status === 401 && sentAuthorization(options) && unauthorizedHandler) {
+      unauthorizedHandler();
     }
     const rawMessage: string | undefined = error?.error?.message ?? error?.message;
     const code: string | undefined = error?.error?.code ?? error?.code;
@@ -191,23 +224,71 @@ export async function getBYOKCredentials(token: string, workspaceId: number): Pr
   });
 }
 
-export async function upsertBYOKCredential(
+/** Adds another key for the provider; the provider's existing keys stay. */
+export async function addBYOKCredential(
   token: string,
   workspaceId: number,
   provider: string,
   apiKey: string,
   name?: string
 ): Promise<BYOKCredentialResponse> {
-  return request<BYOKCredentialResponse>(`/workspace/${workspaceId}/byok/credentials/${provider}`, {
-    method: "PUT",
-    headers: { Authorization: `Bearer ${token}` },
-    body: JSON.stringify({ api_key: apiKey, name: name || undefined })
+  return request<BYOKCredentialResponse>(
+    `/workspace/${workspaceId}/byok/credentials/${encodeURIComponent(provider)}`,
+    {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ api_key: apiKey, name: name || undefined })
+    }
+  );
+}
+
+/** Permanently deletes one stored provider key. */
+export async function deleteBYOKCredential(
+  token: string,
+  workspaceId: number,
+  provider: string,
+  credentialId: number
+): Promise<void> {
+  await request(
+    `/workspace/${workspaceId}/byok/credentials/${encodeURIComponent(provider)}/${credentialId}`,
+    {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${token}` }
+    }
+  );
+}
+
+/** Sets the order the provider's keys are tried in (first = priority 1). */
+export async function reorderBYOKCredentials(
+  token: string,
+  workspaceId: number,
+  provider: string,
+  credentialIds: number[]
+): Promise<ReorderBYOKCredentialsResponse> {
+  return request<ReorderBYOKCredentialsResponse>(
+    `/workspace/${workspaceId}/byok/credentials/${encodeURIComponent(provider)}/order`,
+    {
+      method: "PUT",
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ credential_ids: credentialIds })
+    }
+  );
+}
+
+// ─── Workspace models & navigation ───────────────────
+
+/** Models the workspace can use, grouped by provider (managed pricing / BYOK keys applied). */
+export async function getWorkspaceModels(token: string, workspaceId: number): Promise<WorkspaceModelsResponse> {
+  return request<WorkspaceModelsResponse>(`/workspace/${workspaceId}/models`, {
+    method: "GET",
+    headers: { Authorization: `Bearer ${token}` }
   });
 }
 
-export async function deleteBYOKCredential(token: string, workspaceId: number, provider: string): Promise<void> {
-  await request(`/workspace/${workspaceId}/byok/credentials/${provider}`, {
-    method: "DELETE",
+/** Sidebar items for the workspace, from the backend's navigation table. */
+export async function getNavigation(token: string, workspaceId: number): Promise<NavigationResponse> {
+  return request<NavigationResponse>(`/workspace/${workspaceId}/navigation`, {
+    method: "GET",
     headers: { Authorization: `Bearer ${token}` }
   });
 }
@@ -293,6 +374,24 @@ export async function getDailyUsage(token: string, workspaceId: number): Promise
 
 export async function getWalletTransactions(token: string, workspaceId: number): Promise<TransactionsResponse> {
   return request<TransactionsResponse>(`/dashboard/workspace/${workspaceId}/transactions`, {
+    method: "GET",
+    headers: { Authorization: `Bearer ${token}` }
+  });
+}
+
+/** Usage of one gateway API key or BYOK credential over the last `days` days. */
+export async function getKeyUsage(
+  token: string,
+  workspaceId: number,
+  keyType: UsageKeyType,
+  keyId: number,
+  days = 30
+): Promise<KeyUsageResponse> {
+  const query = new URLSearchParams({
+    [keyType === "api_key" ? "api_key_id" : "byok_credential_id"]: String(keyId),
+    days: String(days)
+  });
+  return request<KeyUsageResponse>(`/dashboard/workspace/${workspaceId}/usage/by-key?${query.toString()}`, {
     method: "GET",
     headers: { Authorization: `Bearer ${token}` }
   });

@@ -8,13 +8,39 @@ import {
   useMemo,
   useState
 } from "react";
+import { googleLogout } from "@react-oauth/google";
 import type { AuthState, User, Workspace } from "@/types";
-import { googleLogin, getWorkspacesByUser } from "@/lib/api";
+import { googleLogin, getWorkspacesByUser, setUnauthorizedHandler } from "@/lib/api";
 
 // ─── Storage keys ────────────────────────────────────
 const STORAGE_KEY_USER = "basktre_user";
 const STORAGE_KEY_TOKEN = "basktre_token";
 const STORAGE_KEY_ACTIVE_WS = "basktre_active_workspace";
+
+/** Treat a token as expired this long before its real expiry. */
+const EXPIRY_SKEW_MS = 30_000;
+
+/**
+ * Expiry (ms since epoch) of a Google ID token, read from its JWT payload, or
+ * null when it cannot be read. The signature is not checked here; the gateway
+ * verifies the token on every request.
+ */
+export function tokenExpiresAt(token: string): number | null {
+  try {
+    const payload = token.split(".")[1];
+    if (!payload) return null;
+    const base64 = payload.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(payload.length / 4) * 4, "=");
+    const exp = JSON.parse(atob(base64))?.exp;
+    return typeof exp === "number" ? exp * 1000 : null;
+  } catch {
+    return null;
+  }
+}
+
+function isTokenExpired(token: string): boolean {
+  const expiresAt = tokenExpiresAt(token);
+  return expiresAt !== null && expiresAt - EXPIRY_SKEW_MS <= Date.now();
+}
 
 // ─── Context types ───────────────────────────────────
 interface AuthContextValue extends AuthState {
@@ -91,7 +117,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const storedUser = localStorage.getItem(STORAGE_KEY_USER);
         const storedToken = localStorage.getItem(STORAGE_KEY_TOKEN);
 
-        if (storedUser && storedToken) {
+        if (storedUser && storedToken && isTokenExpired(storedToken)) {
+          // The Google ID token expired while the tab was closed: start signed out.
+          localStorage.removeItem(STORAGE_KEY_USER);
+          localStorage.removeItem(STORAGE_KEY_TOKEN);
+          localStorage.removeItem(STORAGE_KEY_ACTIVE_WS);
+        } else if (storedUser && storedToken) {
           const parsedUser: User = JSON.parse(storedUser);
           setUser(parsedUser);
           setToken(storedToken);
@@ -144,6 +175,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [fetchWorkspaces]
   );
 
+  // There is no server session or refresh token to revoke: the browser holds
+  // only the Google ID token. Signing out drops it and every cached piece of
+  // dashboard state, and stops Google from silently signing the user back in.
+  // DashboardShell then redirects to "/".
   const logout = useCallback(() => {
     setUser(null);
     setToken(null);
@@ -153,7 +188,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     localStorage.removeItem(STORAGE_KEY_USER);
     localStorage.removeItem(STORAGE_KEY_TOKEN);
     localStorage.removeItem(STORAGE_KEY_ACTIVE_WS);
+    try {
+      googleLogout();
+    } catch {
+      /* Google script not loaded: nothing to clear */
+    }
   }, []);
+
+  // A 401 on an authenticated call means the token is no longer accepted.
+  useEffect(() => setUnauthorizedHandler(logout), [logout]);
+
+  // Sign out when the token expires while the page stays open.
+  useEffect(() => {
+    if (!token) return;
+    const expiresAt = tokenExpiresAt(token);
+    if (expiresAt === null) return;
+    const delay = Math.max(0, expiresAt - EXPIRY_SKEW_MS - Date.now());
+    const timer = window.setTimeout(logout, delay);
+    return () => window.clearTimeout(timer);
+  }, [token, logout]);
 
   const addWorkspace = useCallback((ws: Workspace) => {
     setWorkspaces((prev) =>

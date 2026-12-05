@@ -2,14 +2,16 @@
 
 import { useState } from "react";
 import { useToast } from "@/components/ui/Toast";
-import type { ApiKey } from "@/types";
+import { RecordStatus, type ApiKey } from "@/types";
 
 export default function ApiKeyTable({
   keys,
-  onRevoke
+  onRevoke,
+  onShowUsage
 }: {
   keys: ApiKey[];
-  onRevoke: (keyId: number) => void;
+  onRevoke: (keyId: number) => Promise<boolean>;
+  onShowUsage: (key: ApiKey) => void;
 }) {
   if (keys.length === 0) return null;
 
@@ -26,7 +28,7 @@ export default function ApiKeyTable({
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "1fr 1.5fr 100px 140px 120px",
+          gridTemplateColumns: "1fr 1.3fr 90px 120px 220px",
           padding: "10px 20px",
           fontSize: 11,
           fontWeight: 600,
@@ -46,7 +48,7 @@ export default function ApiKeyTable({
 
       {/* Rows */}
       {keys.map((key) => (
-        <ApiKeyRow key={key.id} entry={key} onRevoke={onRevoke} />
+        <ApiKeyRow key={key.id} entry={key} onRevoke={onRevoke} onShowUsage={onShowUsage} />
       ))}
     </div>
   );
@@ -54,26 +56,33 @@ export default function ApiKeyTable({
 
 function ApiKeyRow({
   entry,
-  onRevoke
+  onRevoke,
+  onShowUsage
 }: {
   entry: ApiKey;
-  onRevoke: (keyId: number) => void;
+  onRevoke: (keyId: number) => Promise<boolean>;
+  onShowUsage: (key: ApiKey) => void;
 }) {
   const { addToast } = useToast();
   const [revoking, setRevoking] = useState(false);
 
-  function handleCopy() {
-    navigator.clipboard.writeText(entry.prefix + "••••••••");
-    addToast("info", "Key prefix copied to clipboard.");
+  // Only the prefix is stored; the full key was shown once, at creation.
+  async function handleCopyPrefix() {
+    try {
+      await navigator.clipboard.writeText(entry.prefix);
+      addToast("info", "Key prefix copied. The full key cannot be shown again.");
+    } catch {
+      addToast("error", "Could not copy the prefix.");
+    }
   }
 
   async function handleRevoke() {
+    if (!window.confirm(`Revoke "${entry.key_name}"? Requests using it will fail immediately.`)) return;
     setRevoking(true);
     try {
-      onRevoke(entry.id);
-      addToast("info", `Key "${entry.key_name}" revoked.`);
-    } catch {
-      addToast("error", "Failed to revoke key.");
+      if (await onRevoke(entry.id)) {
+        addToast("info", `Key "${entry.key_name}" revoked.`);
+      }
     } finally {
       setRevoking(false);
     }
@@ -85,13 +94,13 @@ function ApiKeyRow({
     year: "numeric"
   });
 
-  const isActive = entry.status === "active";
+  const isActive = entry.status === RecordStatus.Active;
 
   return (
     <div
       style={{
         display: "grid",
-        gridTemplateColumns: "1fr 1.5fr 100px 140px 120px",
+        gridTemplateColumns: "1fr 1.3fr 90px 120px 220px",
         padding: "14px 20px",
         fontSize: 13,
         borderBottom: "1px solid var(--border)",
@@ -127,14 +136,30 @@ function ApiKeyRow({
             border: `1px solid ${isActive ? "rgba(22, 163, 74, 0.2)" : "var(--border)"}`,
           }}
         >
-          {entry.status}
+          {isActive ? "active" : "paused"}
         </span>
       </div>
       <div style={{ fontSize: 12, color: "var(--text-3)" }}>{createdDate}</div>
       <div style={{ display: "flex", justifyContent: "flex-end", gap: 6 }}>
         <button
-          onClick={handleCopy}
-          aria-label={`Copy key prefix ${entry.key_name}`}
+          onClick={() => onShowUsage(entry)}
+          aria-label={`Show usage of ${entry.key_name}`}
+          style={{
+            padding: "5px 10px",
+            borderRadius: "var(--radius-sm)",
+            border: "1px solid var(--border)",
+            background: "transparent",
+            fontSize: 12,
+            color: "var(--text-2)",
+            cursor: "pointer"
+          }}
+        >
+          Usage
+        </button>
+        <button
+          onClick={handleCopyPrefix}
+          aria-label={`Copy key prefix of ${entry.key_name}`}
+          title="Copies only the key prefix, to identify the key. The full key is shown once, when it is created."
           style={{
             padding: "5px 10px",
             borderRadius: "var(--radius-sm)",
@@ -148,7 +173,7 @@ function ApiKeyRow({
           onMouseEnter={(e) => (e.currentTarget.style.background = "var(--surface-hover)")}
           onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
         >
-          Copy
+          Copy prefix
         </button>
         {isActive && (
           <button
