@@ -169,63 +169,223 @@ function ErrorBanner({ message, onRetry }: { message: string; onRetry?: () => vo
 }
 
 // ─── Chart configs ────────────────────────────────────────────────────────────
+// Input and output colors, validated as a pair (lightness, chroma,
+// colour-blind separation, contrast on the white card): brand green + blue.
+const INPUT_COLOR = "#2d9467";
+const OUTPUT_COLOR = "#257de0";
+
+// Canvas cannot read CSS variables, so resolve the design tokens once.
+function cssVar(name: string, fallback: string): string {
+  if (typeof window === "undefined") return fallback;
+  const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return value || fallback;
+}
+
+function chartInks() {
+  return {
+    text: cssVar("--text-3", "#8a877e"),
+    grid: cssVar("--border", "#e8e5df"),
+    surface: cssVar("--surface", "#ffffff")
+  };
+}
+
 const chartDefaults = {
   responsive: true,
   maintainAspectRatio: false,
   plugins: { legend: { display: false } },
 };
 
-function buildBarData(usage: WorkspaceUsage[]) {
-  const sorted = [...usage].sort(
-    (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
-  );
-  return {
-    labels: sorted.map((r) => `#${r.id} ${formatTime(r.created_at)}`),
+function formatTokens(v: number) {
+  if (v >= 1_000_000) return (v / 1_000_000).toFixed(1) + "M";
+  if (v >= 1000) return (v / 1000).toFixed(1) + "K";
+  return String(v);
+}
+
+// ─── Time buckets for the tokens chart ──────────────────────────────────────
+// One bar per request stops being readable after a few dozen requests, so
+// requests are summed into time buckets. The smallest bucket that keeps the
+// chart at or under MAX_BUCKETS bars is used, and empty buckets are kept so
+// the time axis stays even.
+const MAX_BUCKETS = 48;
+const MINUTE = 60_000;
+const BUCKET_SIZES = [
+  { ms: MINUTE, label: "minute" },
+  { ms: 5 * MINUTE, label: "5 minutes" },
+  { ms: 15 * MINUTE, label: "15 minutes" },
+  { ms: 60 * MINUTE, label: "hour" },
+  { ms: 6 * 60 * MINUTE, label: "6 hours" },
+  { ms: 24 * 60 * MINUTE, label: "day" },
+  { ms: 7 * 24 * 60 * MINUTE, label: "week" },
+];
+
+interface UsageBucket {
+  start: number;
+  end: number;
+  input: number;
+  output: number;
+  requests: number;
+  errors: number;
+}
+
+function bucketUsage(usage: WorkspaceUsage[]) {
+  const times = usage.map((r) => new Date(r.created_at).getTime()).filter((t) => !Number.isNaN(t));
+  if (times.length === 0) return { buckets: [] as UsageBucket[], size: BUCKET_SIZES[0] };
+  const first = Math.min(...times);
+  const last = Math.max(...times);
+  const size =
+    BUCKET_SIZES.find((b) => Math.floor(last / b.ms) - Math.floor(first / b.ms) + 1 <= MAX_BUCKETS) ??
+    BUCKET_SIZES[BUCKET_SIZES.length - 1];
+  // Buckets follow the local clock (e.g. hours start at :00 in UTC+5:30 too).
+  const offset = new Date(first).getTimezoneOffset() * MINUTE;
+  const floor = (t: number) => Math.floor((t - offset) / size.ms) * size.ms + offset;
+
+  const start = floor(first);
+  const count = Math.floor((floor(last) - start) / size.ms) + 1;
+  const buckets: UsageBucket[] = Array.from({ length: count }, (_, i) => ({
+    start: start + i * size.ms,
+    end: start + (i + 1) * size.ms,
+    input: 0,
+    output: 0,
+    requests: 0,
+    errors: 0,
+  }));
+  for (const r of usage) {
+    const t = new Date(r.created_at).getTime();
+    if (Number.isNaN(t)) continue;
+    const bucket = buckets[Math.floor((floor(t) - start) / size.ms)];
+    if (!bucket) continue;
+    bucket.input += r.input_tokens;
+    bucket.output += r.output_tokens;
+    bucket.requests += 1;
+    if (r.status !== "success" && r.status !== "completed") bucket.errors += 1;
+  }
+  return { buckets, size };
+}
+
+function bucketLabel(t: number, sizeMs: number, spansDays: boolean) {
+  const d = new Date(t);
+  if (sizeMs >= 24 * 60 * MINUTE) return d.toLocaleDateString([], { month: "short", day: "numeric" });
+  const time = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  return spansDays ? `${d.toLocaleDateString([], { month: "short", day: "numeric" })} ${time}` : time;
+}
+
+function bucketRange(bucket: UsageBucket, sizeMs: number) {
+  const start = new Date(bucket.start);
+  const end = new Date(bucket.end - 1);
+  if (sizeMs >= 24 * 60 * MINUTE) {
+    const day = (d: Date) => d.toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" });
+    return sizeMs > 24 * 60 * MINUTE ? `${day(start)} – ${day(end)}` : day(start);
+  }
+  const date = start.toLocaleDateString([], { month: "short", day: "numeric" });
+  const time = (d: Date) => d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  return sizeMs === MINUTE ? `${date}, ${time(start)}` : `${date}, ${time(start)} – ${time(new Date(bucket.end))}`;
+}
+
+function buildBucketChart(usage: WorkspaceUsage[]) {
+  const { buckets, size } = bucketUsage(usage);
+  const spansDays =
+    buckets.length > 0 && new Date(buckets[0].start).toDateString() !== new Date(buckets[buckets.length - 1].start).toDateString();
+  const inks = chartInks();
+  const data = {
+    labels: buckets.map((b) => bucketLabel(b.start, size.ms, spansDays)),
     datasets: [
       {
         label: "Input tokens",
-        data: sorted.map((r) => r.input_tokens),
-        backgroundColor: "#2d9467", // accent-mid
-        borderRadius: 4,
-        borderSkipped: false,
+        data: buckets.map((b) => b.input),
+        backgroundColor: INPUT_COLOR,
+        // A 2px surface line separates the stacked segments.
+        borderColor: inks.surface,
+        borderWidth: { top: 2, right: 0, bottom: 0, left: 0 },
+        borderSkipped: false as const,
+        borderRadius: 0,
+        stack: "tokens",
+        maxBarThickness: 28,
       },
       {
         label: "Output tokens",
-        data: sorted.map((r) => r.output_tokens),
-        backgroundColor: "#8a877e", // text-3
-        borderRadius: 4,
-        borderSkipped: false,
+        data: buckets.map((b) => b.output),
+        backgroundColor: OUTPUT_COLOR,
+        borderRadius: { topLeft: 4, topRight: 4, bottomLeft: 0, bottomRight: 0 },
+        borderSkipped: "bottom" as const,
+        stack: "tokens",
+        maxBarThickness: 28,
       },
     ],
   };
+  const options = {
+    ...chartDefaults,
+    interaction: { mode: "index" as const, intersect: false },
+    plugins: {
+      ...chartDefaults.plugins,
+      tooltip: {
+        callbacks: {
+          title: (items: any[]) => (items.length ? bucketRange(buckets[items[0].dataIndex], size.ms) : ""),
+          label: (ctx: any) => ` ${ctx.dataset.label}: ${Number(ctx.parsed.y).toLocaleString()}`,
+          footer: (items: any[]) => {
+            if (!items.length) return "";
+            const b = buckets[items[0].dataIndex];
+            const lines = [`${b.requests.toLocaleString()} request${b.requests === 1 ? "" : "s"}`];
+            if (b.errors > 0) lines.push(`${b.errors.toLocaleString()} failed`);
+            return lines;
+          },
+        },
+      },
+    },
+    scales: {
+      x: {
+        stacked: true,
+        grid: { display: false },
+        ticks: {
+          font: { size: 11 },
+          color: inks.text,
+          maxRotation: 0,
+          autoSkip: true,
+          autoSkipPadding: 16,
+          maxTicksLimit: 8,
+        },
+      },
+      y: {
+        stacked: true,
+        beginAtZero: true,
+        grid: { color: inks.grid },
+        border: { display: false },
+        ticks: { font: { size: 11 }, color: inks.text, maxTicksLimit: 5, callback: (v: any) => formatTokens(Number(v)) },
+      },
+    },
+  };
+  return { data, options, size, bucketCount: buckets.length };
 }
 
 function buildLineData(daily: DailyUsage[]) {
   const sorted = [...daily].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+  // Point markers only while they can be told apart; hover still shows them.
+  const pointRadius = sorted.length > 14 ? 0 : 3;
   return {
     labels: sorted.map((d) => formatDate(d.date)),
     datasets: [
       {
         label: "Prompt tokens",
         data: sorted.map((d) => d.prompt_tokens),
-        borderColor: "#1a6b4a", // accent
-        backgroundColor: "rgba(26, 107, 74, 0.08)",
+        borderColor: INPUT_COLOR,
+        backgroundColor: "rgba(45, 148, 103, 0.08)",
         fill: true,
-        tension: 0.4,
-        pointRadius: 4,
-        pointBackgroundColor: "#1a6b4a",
+        tension: 0.3,
+        pointRadius,
+        pointHoverRadius: 5,
+        pointBackgroundColor: INPUT_COLOR,
         borderWidth: 2,
         borderDash: [],
       },
       {
         label: "Completion tokens",
         data: sorted.map((d) => d.completion_tokens),
-        borderColor: "#4a4740", // text-2
-        backgroundColor: "rgba(74, 71, 64, 0.08)",
+        borderColor: OUTPUT_COLOR,
+        backgroundColor: "rgba(37, 125, 224, 0.06)",
         fill: true,
-        tension: 0.4,
-        pointRadius: 4,
-        pointBackgroundColor: "#4a4740",
+        tension: 0.3,
+        pointRadius,
+        pointHoverRadius: 5,
+        pointBackgroundColor: OUTPUT_COLOR,
         borderWidth: 2,
         borderDash: [5, 3],
       },
@@ -253,46 +413,31 @@ function buildModelData(usage: WorkspaceUsage[]) {
   };
 }
 
-const barOptions = {
-  ...chartDefaults,
-  plugins: {
-    ...chartDefaults.plugins,
-    tooltip: { mode: "index" as const, intersect: false },
-  },
-  scales: {
-    x: {
-      grid: { display: false },
-      ticks: { font: { size: 10, family: "var(--font-mono)" }, color: "var(--text-3)", maxRotation: 30, autoSkip: false },
-    },
-    y: {
-      grid: { color: "var(--border)" },
-      ticks: { font: { size: 11, family: "var(--font-mono)" }, color: "var(--text-3)" },
-      beginAtZero: true,
-    },
-  },
-};
-
-const lineOptions = {
-  ...chartDefaults,
-  plugins: {
-    ...chartDefaults.plugins,
-    tooltip: { mode: "index" as const, intersect: false },
-  },
-  scales: {
-    x: {
-      grid: { display: false },
-      ticks: { font: { size: 11, family: "var(--font-mono)" }, color: "var(--text-3)" },
-    },
-    y: {
-      grid: { color: "var(--border)" },
-      ticks: {
-        font: { size: 11, family: "var(--font-mono)" },
-        color: "var(--text-3)",
-        callback: (v: any) => (v >= 1000 ? (v / 1000).toFixed(1) + "K" : v),
+function buildLineOptions() {
+  const inks = chartInks();
+  return {
+    ...chartDefaults,
+    interaction: { mode: "index" as const, intersect: false },
+    plugins: {
+      ...chartDefaults.plugins,
+      tooltip: {
+        callbacks: { label: (ctx: any) => ` ${ctx.dataset.label}: ${Number(ctx.parsed.y).toLocaleString()}` },
       },
     },
-  },
-};
+    scales: {
+      x: {
+        grid: { display: false },
+        ticks: { font: { size: 11 }, color: inks.text, maxRotation: 0, autoSkip: true, autoSkipPadding: 16, maxTicksLimit: 6 },
+      },
+      y: {
+        beginAtZero: true,
+        grid: { color: inks.grid },
+        border: { display: false },
+        ticks: { font: { size: 11 }, color: inks.text, maxTicksLimit: 5, callback: (v: any) => formatTokens(Number(v)) },
+      },
+    },
+  };
+}
 
 const donutOptions = {
   ...chartDefaults,
@@ -374,6 +519,7 @@ export default function UsageDashboard() {
   const topModel = Object.entries(modelTokens).sort((a, b) => b[1] - a[1])[0];
 
   const maxOutput = Math.max(...usage.map((r) => r.output_tokens), 1);
+  const tokenChart = usage.length > 0 ? buildBucketChart(usage) : null;
 
   // ── Render helpers ───────────────────────────────────────────────────────
   const LegendItem = ({ items }: { items: { label: string; color: string; dashed?: boolean }[] }) => (
@@ -461,29 +607,33 @@ export default function UsageDashboard() {
         )}
       </div>
 
-      {/* ── Bar chart: input vs output per request ── */}
+      {/* ── Stacked bars: input + output tokens per time bucket ── */}
       <SectionCard
-        title="Tokens per request"
-        sub="Input vs output — chronological order"
+        title="Tokens over time"
+        sub={
+          tokenChart
+            ? `Input and output tokens per ${tokenChart.size.label} · ${usage.length.toLocaleString()} most recent requests`
+            : "Input and output tokens over time"
+        }
         right={
           <LegendItem
             items={[
-              { label: "Input", color: "#2d9467" },
-              { label: "Output", color: "#8a877e" },
+              { label: "Input", color: INPUT_COLOR },
+              { label: "Output", color: OUTPUT_COLOR },
             ]}
           />
         }
       >
         {loading ? (
           <SkeletonBlock height={220} />
-        ) : usage.length === 0 ? (
+        ) : !tokenChart ? (
           <EmptyState message="No requests yet" />
         ) : (
           <div style={{ position: "relative", width: "100%", height: 220 }}>
             <Bar
-              data={buildBarData(usage)}
-              options={barOptions}
-              aria-label="Grouped bar chart of input and output tokens per request"
+              data={tokenChart.data}
+              options={tokenChart.options}
+              aria-label={`Stacked bar chart of input and output tokens per ${tokenChart.size.label}, ${tokenChart.bucketCount} bars`}
             />
           </div>
         )}
@@ -497,8 +647,8 @@ export default function UsageDashboard() {
           right={
             <LegendItem
               items={[
-                { label: "Prompt", color: "#1a6b4a" },
-                { label: "Completion", color: "#4a4740", dashed: true },
+                { label: "Prompt", color: INPUT_COLOR },
+                { label: "Completion", color: OUTPUT_COLOR, dashed: true },
               ]}
             />
           }
@@ -511,7 +661,7 @@ export default function UsageDashboard() {
             <div style={{ position: "relative", width: "100%", height: 180 }}>
               <Line
                 data={buildLineData(daily)}
-                options={lineOptions}
+                options={buildLineOptions()}
                 aria-label="Line chart of prompt and completion tokens over days"
               />
             </div>
