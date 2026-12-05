@@ -1,3 +1,17 @@
+// ─── Status ──────────────────────────────────────────
+
+/**
+ * Lifecycle status of users, workspaces, memberships and API keys. Mirrors
+ * the router's constants.Status. A deleted row (revoked key, deleted
+ * workspace) is inactive and is no longer returned by the API.
+ */
+export const RecordStatus = {
+  Active: "active",
+  Inactive: "inactive"
+} as const;
+
+export type RecordStatus = (typeof RecordStatus)[keyof typeof RecordStatus];
+
 // ─── Auth ────────────────────────────────────────────
 
 export interface User {
@@ -5,7 +19,7 @@ export interface User {
   email: string;
   name: string;
   google_id: string;
-  status: string;
+  status: RecordStatus;
 }
 
 export interface GoogleLoginResponse {
@@ -29,7 +43,7 @@ export interface Workspace {
   id: number;
   workspace_code: string;
   name: string;
-  status: string;
+  status: RecordStatus;
   inference_mode?: InferenceMode;
 }
 
@@ -41,10 +55,14 @@ export interface CreateWorkspaceResponse {
 }
 
 export interface BYOKCredential {
+  credential_id: number;
   provider: string;
   name?: string;
   key_suffix: string;
+  /** 1 is tried first; inference falls through the provider's keys in order. */
+  priority: number;
   is_active: boolean;
+  created_at?: string;
 }
 
 export interface BYOKCredentialsResponse {
@@ -58,6 +76,58 @@ export interface BYOKCredentialResponse {
   success: boolean;
   data: {
     credential: BYOKCredential;
+  };
+}
+
+export interface ReorderBYOKCredentialsResponse {
+  success: boolean;
+  data: {
+    credentials: BYOKCredential[];
+  };
+}
+
+// ─── Workspace models (GET /workspace/:id/models) ────
+
+export interface WorkspaceModel {
+  tag: string;
+  name: string;
+  provider: string;
+  type: string;
+  available: boolean;
+  unavailable_reason?: string;
+}
+
+export interface ProviderModels {
+  provider: string;
+  models: WorkspaceModel[];
+}
+
+export interface WorkspaceModelsResponse {
+  success: boolean;
+  data: {
+    inference_mode: InferenceMode;
+    providers: ProviderModels[];
+  };
+}
+
+// ─── Navigation (GET /workspace/:id/navigation) ──────
+
+export interface NavigationItem {
+  key: string;
+  label: string;
+  href: string;
+  icon: string;
+  section: string;
+  sort_order: number;
+}
+
+export interface NavigationResponse {
+  success: boolean;
+  data: {
+    workspace_id: number;
+    inference_mode: InferenceMode;
+    role: string;
+    items: NavigationItem[];
   };
 }
 
@@ -120,9 +190,9 @@ export interface ApiKey {
   workspace_id: number;
   key_name: string;
   prefix: string;
-  status: string;
+  status: RecordStatus;
+  last_used_at?: string | null;
   created_at: string;
-  updated_at: string;
 }
 
 export interface ApiKeyListResponse {
@@ -205,6 +275,33 @@ export interface WalletTransaction {
   balance_after?: number | null;
   description?: string;
   created_at: string;
+}
+
+// ─── Per-key usage (GET /dashboard/workspace/:id/usage/by-key) ─
+
+export type UsageKeyType = "api_key" | "byok_credential";
+
+export interface KeyUsageTotals {
+  requests: number;
+  success_requests: number;
+  error_requests: number;
+  prompt_tokens: number;
+  completion_tokens: number;
+  total_tokens: number;
+  total_cost: number;
+  avg_latency_ms: number;
+  last_used_at: string | null;
+}
+
+export interface KeyUsageResponse {
+  success: boolean;
+  data: {
+    key_type: UsageKeyType;
+    key_id: number;
+    days: number;
+    totals: KeyUsageTotals;
+    daily: DailyUsage[];
+  };
 }
 
 export interface WorkspaceListResponse {
