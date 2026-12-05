@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Basktre frontend: marketing site + authenticated dashboard for an LLM router / unified AI API gateway. Next.js 14 App Router, React 18, TypeScript (strict), Tailwind 3 (empty theme; utilities with arbitrary values on CSS tokens — see Styling). The actual business logic lives in a separate Go API gateway; this app is a UI plus a thin BFF proxy in front of it. Deployed on Vercel (`main` → production, `dev` → preview).
+Basktre frontend: marketing site + authenticated dashboard for an LLM router / unified AI API gateway. Next.js 14 App Router, React 18, TypeScript (strict), Tailwind 3 (utilities with arbitrary values on CSS tokens — see Styling). The actual business logic lives in a separate Go API gateway; this app is a UI plus a thin BFF proxy in front of it. Deployed on Vercel (`main` → production, `dev` → preview).
 
 ## Commands
 
@@ -54,8 +54,12 @@ Single `request<T>()` helper; every authenticated function takes the bearer `tok
 
 ## Styling
 
-Design tokens are CSS custom properties in `app/globals.css` (`--bg`, `--text`, `--text-2/3`, `--border`, `--accent`, `--sidebar-*`, `--danger`, etc.), along with a few global classes (e.g. `.spinner`). The Tailwind theme is intentionally empty: components use Tailwind utilities with arbitrary values pointing at the tokens (`text-[var(--text-2)]`, `border-[var(--border)]`), and the dashboard also uses inline `style={{ ... }}` objects that reference the same variables. Use the tokens, not hard-coded colors.
+Design tokens are CSS custom properties in `app/globals.css`: surfaces and text (`--bg`, `--surface`, `--surface-sunken`, `--text`, `--text-2/3`, `--border`, `--ink`), brand violet (`--accent`, `--accent-light`, `--accent-border`), semantic colours (`--success`, `--warn`, `--danger`, each with `-light` and `-border` variants), shape (`--radius-sm/md/lg`, `--shadow-sm/md/lg/xl`), the light sidebar (`--sidebar-*`), and one colour per model provider (`--p-openai`, `--p-anthropic`, `--p-google`, `--p-meta`, `--p-deepseek`, `--p-qwen`, `--p-other`). Use the tokens, not hard-coded colors. Violet marks tools, agents and focus; graphite (`--ink`, `--ink-hover`) is the primary button colour.
 
-Fonts: `app/layout.tsx` loads Geist Sans/Mono (`--font-geist-sans`, `--font-geist-mono`) and Instrument Serif (`--font-serif`). Caution: in Tailwind 3 a bare `font-[var(--x)]` compiles to `font-weight`, not `font-family`, so the existing `font-[var(--font-geist)]` (body) and `font-[var(--font-serif)]` classes set no typeface. Use `font-[family-name:var(--x)]` in Tailwind, or `fontFamily: "var(--x)"` inline. `--font-mono` is referenced in a few inline styles but is not defined.
+Components use Tailwind utilities with arbitrary values pointing at the tokens (`text-[var(--text-2)]`, `border-[var(--border)]`); the dashboard also uses inline `style={{ ... }}` objects with the same variables. The Tailwind theme only maps `font-sans` and `font-mono` to the font variables. Shared classes in `globals.css`: `.font-display` (headings), `.section`, `.btn-primary/secondary/accent/danger`, `.provider-line` (the small coloured bar beside a model), `.receipt` (torn-paper edges), `.seo-content` (prose on SEO pages), `.spinner`, `.skeleton`.
+
+Provider colours: always get them from `providerColor(tag)` or `brandColor(brand)` in `lib/pricing.ts`, so a provider looks the same in tables, pickers and charts. Chart.js cannot read CSS variables, so `UsageDashboard` resolves them with its `cssVar()` helper. To add a provider, update all three: the `--p-*` token, `providerBrand()` and `BRAND_COLOR` in `lib/pricing.ts`.
+
+Fonts: Instrument Sans (`--font-sans`, applied on `<body>` via `font-sans`) and JetBrains Mono (`--font-mono`, for code, model tags and figures), loaded in `app/layout.tsx`. In Tailwind a bare `font-[var(--x)]` compiles to `font-weight`, not `font-family`: use `font-sans` / `font-mono`, `font-[family-name:var(--x)]`, or `fontFamily` inline.
 
 Also, `@/*` maps to the repo root (`@/lib/api`, `@/components/...`).
