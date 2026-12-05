@@ -125,7 +125,7 @@ export default function WalletPage() {
             borderRadius: "var(--radius-sm)",
             fontSize: 13,
             marginBottom: 24,
-            border: "1px solid #f1c7c9",
+            border: "1px solid var(--danger-border)",
           }}
         >
           {error}
@@ -231,7 +231,7 @@ export default function WalletPage() {
                             borderRadius: "var(--radius-sm)",
                             background: isCredit ? "var(--success-light)" : "var(--tag-bg)",
                             color: isCredit ? "var(--success)" : "var(--text-2)",
-                            border: `1px solid ${isCredit ? "#cbe6d6" : "var(--border)"}`,
+                            border: `1px solid ${isCredit ? "var(--success-border)" : "var(--border)"}`,
                           }}
                         >
                           {isCredit ? "Added" : "Deducted"}

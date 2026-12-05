@@ -16,6 +16,7 @@
   --text-2: #4b4f58;
   --text-3: #6b7079;
   --ink: #1c1e24;
+  --ink-hover: #33363f;
   --tag-bg: #f4f4f5;
 
   /* ─── Brand: violet marks tools, agents and focus ── */
@@ -35,10 +36,13 @@
   /* ─── Semantic ─────────────────────────────────── */
   --danger: #c0262d;
   --danger-light: #fdf0f0;
+  --danger-border: #f1c7c9;
   --success: #1e8a4c;
   --success-light: #edf7f1;
+  --success-border: #cbe6d6;
   --warn: #b4570a;
   --warn-light: #fdf5ee;
+  --warn-border: #f0d6bf;
   /* Cost figures, as on a receipt */
   --cost: #1c1e24;
 
@@ -49,7 +53,6 @@
   --p-meta: #0891b2;
   --p-deepseek: #be185d;
   --p-qwen: #ca8a04;
-  --p-xai: #3f3f46;
   --p-other: #8b8f98;
 
   /* ─── Shape ────────────────────────────────────── */
@@ -62,9 +65,6 @@
   --radius-lg: 12px;
 
   --sidebar-width: 248px;
-
-  /* Kept for components that still name the old serif face. */
-  --font-serif: var(--font-sans);
 }
 
 html {
@@ -144,7 +144,7 @@ body {
     border: 1px solid var(--ink);
   }
   .btn-primary:hover {
-    background: #33363f;
+    background: var(--ink-hover);
   }
 
   .btn-secondary {
@@ -170,7 +170,7 @@ body {
     font-size: 13px;
     background: var(--surface);
     color: var(--danger);
-    border: 1px solid #f1c7c9;
+    border: 1px solid var(--danger-border);
   }
   .btn-danger:hover {
     background: var(--danger-light);

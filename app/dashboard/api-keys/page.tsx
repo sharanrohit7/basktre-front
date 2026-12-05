@@ -162,7 +162,7 @@ export default function ApiKeysPage() {
             borderRadius: "var(--radius-sm)",
             fontSize: 13,
             marginBottom: 24,
-            border: "1px solid #f1c7c9",
+            border: "1px solid var(--danger-border)",
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center"
@@ -174,7 +174,7 @@ export default function ApiKeysPage() {
             style={{
               padding: "4px 10px",
               borderRadius: "var(--radius-sm)",
-              border: "1px solid #eab4b7",
+              border: "1px solid var(--danger)",
               background: "transparent",
               color: "var(--danger)",
               fontSize: 12,

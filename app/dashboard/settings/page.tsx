@@ -349,13 +349,13 @@ export default function SettingsPage() {
       )}
 
       {error && (
-        <div style={{ background: "var(--danger-light)", color: "var(--danger)", padding: "12px 16px", borderRadius: "var(--radius-sm)", fontSize: 13, marginBottom: 24, border: "1px solid #f1c7c9" }}>
+        <div style={{ background: "var(--danger-light)", color: "var(--danger)", padding: "12px 16px", borderRadius: "var(--radius-sm)", fontSize: 13, marginBottom: 24, border: "1px solid var(--danger-border)" }}>
           {error}
         </div>
       )}
       
       {success && (
-        <div style={{ background: "var(--success-light)", color: "var(--success)", padding: "12px 16px", borderRadius: "var(--radius-sm)", fontSize: 13, marginBottom: 24, border: "1px solid #cbe6d6" }}>
+        <div style={{ background: "var(--success-light)", color: "var(--success)", padding: "12px 16px", borderRadius: "var(--radius-sm)", fontSize: 13, marginBottom: 24, border: "1px solid var(--success-border)" }}>
           {success}
         </div>
       )}
@@ -484,19 +484,19 @@ export default function SettingsPage() {
         )}
 
         {modelsError && (
-          <div style={{ background: "var(--danger-light)", color: "var(--danger)", padding: "10px 14px", borderRadius: "var(--radius-sm)", fontSize: 13, marginBottom: 16, border: "1px solid #f1c7c9" }}>
+          <div style={{ background: "var(--danger-light)", color: "var(--danger)", padding: "10px 14px", borderRadius: "var(--radius-sm)", fontSize: 13, marginBottom: 16, border: "1px solid var(--danger-border)" }}>
             {modelsError}
           </div>
         )}
 
         {fallbackAccessError && (
-          <div style={{ background: "var(--danger-light)", color: "var(--danger)", padding: "10px 14px", borderRadius: "var(--radius-sm)", fontSize: 13, marginBottom: 16, border: "1px solid #f1c7c9" }}>
+          <div style={{ background: "var(--danger-light)", color: "var(--danger)", padding: "10px 14px", borderRadius: "var(--radius-sm)", fontSize: 13, marginBottom: 16, border: "1px solid var(--danger-border)" }}>
             {fallbackAccessError}
           </div>
         )}
 
         {fallbackWarnings.length > 0 && (
-          <div style={{ background: "var(--warn-light)", color: "var(--warn)", padding: "12px 16px", borderRadius: "var(--radius-sm)", fontSize: 13, marginBottom: 16, border: "1px solid rgba(245, 158, 11, 0.3)" }}>
+          <div style={{ background: "var(--warn-light)", color: "var(--warn)", padding: "12px 16px", borderRadius: "var(--radius-sm)", fontSize: 13, marginBottom: 16, border: "1px solid var(--warn-border)" }}>
             <div style={{ fontWeight: 600, marginBottom: 4 }}>Warnings</div>
             <ul style={{ margin: 0, paddingLeft: 18 }}>
               {fallbackWarnings.map((warning, idx) => (
@@ -683,7 +683,7 @@ export default function SettingsPage() {
       </div>
 
       {/* Danger Zone */}
-      <div style={{ border: "1px solid #f1c7c9", borderRadius: "var(--radius-lg)", padding: 24 }}>
+      <div style={{ border: "1px solid var(--danger-border)", borderRadius: "var(--radius-lg)", padding: 24 }}>
         <h2 style={{ fontSize: 17, fontWeight: 600, color: "var(--danger)", marginBottom: 8 }}>
           Danger Zone
         </h2>

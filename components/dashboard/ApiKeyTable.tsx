@@ -132,7 +132,7 @@ function ApiKeyRow({
             borderRadius: "var(--radius-sm)",
             background: isActive ? "var(--success-light)" : "var(--tag-bg)",
             color: isActive ? "var(--success)" : "var(--text-3)",
-            border: `1px solid ${isActive ? "#cbe6d6" : "var(--border)"}`,
+            border: `1px solid ${isActive ? "var(--success-border)" : "var(--border)"}`,
           }}
         >
           {isActive ? "active" : "paused"}

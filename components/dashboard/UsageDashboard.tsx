@@ -135,7 +135,7 @@ function ErrorBanner({ message, onRetry }: { message: string; onRetry?: () => vo
     <div
       style={{
         background: "var(--danger-light)",
-        border: "1px solid #f1c7c9",
+        border: "1px solid var(--danger-border)",
         borderRadius: "var(--radius-md)",
         padding: "12px 16px",
         display: "flex",
@@ -175,8 +175,8 @@ function cssVar(name: string, fallback: string): string {
 
 function chartInks() {
   return {
-    text: cssVar("--text-3", "#8a877e"),
-    grid: cssVar("--border", "#e8e5df"),
+    text: cssVar("--text-3", "#6b7079"),
+    grid: cssVar("--border", "#e4e4e7"),
     surface: cssVar("--surface", "#ffffff")
   };
 }

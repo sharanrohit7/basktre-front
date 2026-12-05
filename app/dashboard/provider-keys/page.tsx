@@ -179,12 +179,12 @@ export default function ProviderKeysPage() {
       </div>
 
       {error && (
-        <div style={{ background: "var(--danger-light)", color: "var(--danger)", padding: "12px 16px", borderRadius: "var(--radius-sm)", fontSize: 13, marginBottom: 20, border: "1px solid #f1c7c9" }}>
+        <div style={{ background: "var(--danger-light)", color: "var(--danger)", padding: "12px 16px", borderRadius: "var(--radius-sm)", fontSize: 13, marginBottom: 20, border: "1px solid var(--danger-border)" }}>
           {error}
         </div>
       )}
       {success && (
-        <div style={{ background: "var(--success-light)", color: "var(--success)", padding: "12px 16px", borderRadius: "var(--radius-sm)", fontSize: 13, marginBottom: 20, border: "1px solid #cbe6d6" }}>
+        <div style={{ background: "var(--success-light)", color: "var(--success)", padding: "12px 16px", borderRadius: "var(--radius-sm)", fontSize: 13, marginBottom: 20, border: "1px solid var(--success-border)" }}>
           {success}
         </div>
       )}
