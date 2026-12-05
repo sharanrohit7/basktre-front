@@ -151,6 +151,9 @@ export default function SettingsPage() {
       prevWorkspaceIdRef.current = activeWorkspaceId;
       setError(null);
       setSuccess(null);
+      // Drop the previous workspace's credentials right away so they are never
+      // shown (or deletable) under the newly selected workspace.
+      setCredentials([]);
       setCredentialRows([createCredentialRow("openai")]);
       setFallbackWarnings([]);
       setFallbackAccessError(null);
@@ -158,6 +161,9 @@ export default function SettingsPage() {
       setFallbackModels([]);
       setFallbackModelInput("");
       setFallbackActive(true);
+      // A save/delete still in flight for the previous workspace skips its own
+      // reset (it checks the workspace id), so clear the flag here.
+      setFallbackSaving(false);
     }
 
     if (!activeWorkspaceId || !token) {
@@ -306,6 +312,7 @@ export default function SettingsPage() {
       seenProviders.add(row.provider);
     }
 
+    const wsId = activeWorkspace!.id;
     setCredentialLoading(true);
     setError(null);
     setSuccess(null);
@@ -319,7 +326,7 @@ export default function SettingsPage() {
         try {
           const response = await upsertBYOKCredential(
             token!,
-            activeWorkspace!.id,
+            wsId,
             row.provider,
             row.apiKey.trim(),
             row.name.trim() || undefined
@@ -332,6 +339,10 @@ export default function SettingsPage() {
           }
         }
       }
+
+      // The user switched workspace mid-save: don't merge this workspace's
+      // results into the newly selected one.
+      if (prevWorkspaceIdRef.current !== wsId) return;
 
       if (savedList.length > 0) {
         const savedByProvider = new Map(savedList.map((item) => [item.provider, item]));
@@ -360,13 +371,16 @@ export default function SettingsPage() {
 
   async function handleCredentialDelete(providerToDelete: string) {
     if (!window.confirm(`Delete the ${providerToDelete} credential?`)) return;
+    const wsId = activeWorkspace!.id;
     setCredentialLoading(true);
     setError(null);
     try {
-      await deleteBYOKCredential(token!, activeWorkspace!.id, providerToDelete);
+      await deleteBYOKCredential(token!, wsId, providerToDelete);
+      if (prevWorkspaceIdRef.current !== wsId) return;
       setCredentials((current) => current.filter((item) => item.provider !== providerToDelete));
       setSuccess(`${providerToDelete} credential deleted.`);
     } catch (err) {
+      if (prevWorkspaceIdRef.current !== wsId) return;
       setError(formatMutationError(err, "Failed to delete BYOK credential."));
     } finally {
       setCredentialLoading(false);
