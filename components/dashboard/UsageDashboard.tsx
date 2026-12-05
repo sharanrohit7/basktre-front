@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -314,25 +314,39 @@ export default function UsageDashboard() {
   const [error, setError] = useState<string | null>(null);
   const [lastRefresh, setLastRefresh] = useState<Date | null>(null);
 
+  const activeWsIdRef = useRef<number | undefined>(activeWorkspace?.id);
+  activeWsIdRef.current = activeWorkspace?.id;
+
   const load = useCallback(async () => {
     if (!activeWorkspace || !token) return;
-    
+    const wsId = activeWorkspace.id;
+
     setLoading(true);
     setError(null);
     try {
       const [u, d] = await Promise.all([
-        getWorkspaceUsage(token, activeWorkspace.id),
-        getDailyUsage(token, activeWorkspace.id),
+        getWorkspaceUsage(token, wsId),
+        getDailyUsage(token, wsId),
       ]);
+      if (activeWsIdRef.current !== wsId) return;
       setUsage(u.data?.usage || []);
       setDaily(d.data?.daily_usage || []);
       setLastRefresh(new Date());
     } catch (e: any) {
+      if (activeWsIdRef.current !== wsId) return;
       setError(e.message || "Failed to load usage data");
     } finally {
+      if (activeWsIdRef.current !== wsId) return;
       setLoading(false);
     }
   }, [activeWorkspace, token]);
+
+  useEffect(() => {
+    setUsage([]);
+    setDaily([]);
+    setError(null);
+    setLastRefresh(null);
+  }, [activeWorkspace?.id]);
 
   useEffect(() => {
     load();

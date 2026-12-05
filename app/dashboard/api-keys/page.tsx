@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useAuth } from "@/lib/auth";
 import { getApiKeys, revokeApiKey } from "@/lib/api";
 import type { ApiKey } from "@/types";
 import ApiKeyTable from "@/components/dashboard/ApiKeyTable";
 import CreateApiKeyModal from "@/components/dashboard/CreateApiKeyModal";
+import CreateWorkspaceModal from "@/components/dashboard/CreateWorkspaceModal";
 import EmptyState from "@/components/dashboard/EmptyState";
 
 export default function ApiKeysPage() {
@@ -14,22 +15,35 @@ export default function ApiKeysPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
+  const [showCreateWs, setShowCreateWs] = useState(false);
+
+  const activeWsIdRef = useRef<number | undefined>(activeWorkspace?.id);
+  activeWsIdRef.current = activeWorkspace?.id;
 
   const fetchKeys = useCallback(async () => {
     if (!activeWorkspace || !token) return;
+    const wsId = activeWorkspace.id;
     setLoading(true);
     setError(null);
     try {
-      const res = await getApiKeys(token, activeWorkspace.id);
+      const res = await getApiKeys(token, wsId);
+      if (activeWsIdRef.current !== wsId) return;
       // Filter out soft-deleted keys
       const activeKeys = (res.data?.api_keys ?? []).filter((k) => k.status !== "deleted");
       setKeys(activeKeys);
     } catch (e: any) {
+      if (activeWsIdRef.current !== wsId) return;
       setError(e.message || "Failed to load API keys");
     } finally {
+      if (activeWsIdRef.current !== wsId) return;
       setLoading(false);
     }
   }, [activeWorkspace, token]);
+
+  useEffect(() => {
+    setKeys([]);
+    setError(null);
+  }, [activeWorkspace?.id]);
 
   useEffect(() => {
     fetchKeys();
@@ -37,11 +51,14 @@ export default function ApiKeysPage() {
 
   async function handleRevoke(keyId: number) {
     if (!activeWorkspace || !token) return;
+    const wsId = activeWorkspace.id;
     try {
-      await revokeApiKey(token, activeWorkspace.id, keyId);
+      await revokeApiKey(token, wsId, keyId);
+      if (activeWsIdRef.current !== wsId) return;
       // Remove from local state
       setKeys((prev) => prev.filter((k) => k.id !== keyId));
     } catch (e: any) {
+      if (activeWsIdRef.current !== wsId) return;
       setError(e.message || "Failed to revoke key");
     }
   }
@@ -87,7 +104,19 @@ export default function ApiKeysPage() {
               </svg>
             </div>
           }
+          action={
+            <button
+              onClick={() => setShowCreateWs(true)}
+              className="btn-accent"
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              </svg>
+              Create a workspace
+            </button>
+          }
         />
+        <CreateWorkspaceModal open={showCreateWs} onClose={() => setShowCreateWs(false)} />
       </>
     );
   }
@@ -208,7 +237,8 @@ export default function ApiKeysPage() {
         />
       )}
 
-      <CreateApiKeyModal open={showCreate} onClose={() => setShowCreate(false)} onKeyCreated={handleKeyCreated} />
+      <CreateApiKeyModal key={activeWorkspace.id} open={showCreate} onClose={() => setShowCreate(false)} onKeyCreated={handleKeyCreated} />
+      <CreateWorkspaceModal open={showCreateWs} onClose={() => setShowCreateWs(false)} />
     </>
   );
 }

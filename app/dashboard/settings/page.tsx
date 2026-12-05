@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import {
   updateWorkspace,
@@ -11,13 +11,22 @@ import {
 } from "@/lib/api";
 import type { BYOKCredential } from "@/types";
 import EmptyState from "@/components/dashboard/EmptyState";
+import CreateWorkspaceModal from "@/components/dashboard/CreateWorkspaceModal";
+import { useRouter } from "next/navigation";
 
 export default function SettingsPage() {
-  const { activeWorkspace, token, setActiveWorkspace } = useAuth();
-  const activeWorkspaceId = activeWorkspace?.id;
-  const activeWorkspaceName = activeWorkspace?.name;
+  const {
+    activeWorkspace,
+    workspaces,
+    token,
+    setActiveWorkspace,
+    updateWorkspaceInState,
+    removeWorkspace
+  } = useAuth();
+  const router = useRouter();
+  const activeWorkspaceId = activeWorkspace?.id ?? null;
+  const activeWorkspaceName = activeWorkspace?.name ?? "";
   const activeWorkspaceMode = activeWorkspace?.inference_mode;
-  
   const [name, setName] = useState(activeWorkspace?.name || "");
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -28,10 +37,18 @@ export default function SettingsPage() {
   const [credentialName, setCredentialName] = useState("");
   const [apiKey, setApiKey] = useState("");
   const [credentialLoading, setCredentialLoading] = useState(false);
+  const [showCreateWs, setShowCreateWs] = useState(false);
+
+  const prevWorkspaceIdRef = useRef<number | null>(activeWorkspace?.id ?? null);
 
   // Sync state if activeWorkspace changes
   useEffect(() => {
-    setName(activeWorkspaceName || "");
+    setName(activeWorkspaceName);
+    if (prevWorkspaceIdRef.current !== activeWorkspaceId) {
+      prevWorkspaceIdRef.current = activeWorkspaceId;
+      setError(null);
+      setSuccess(null);
+    }
     setCredentials([]);
     if (!activeWorkspaceId || activeWorkspaceMode !== "byok" || !token) return;
 
@@ -48,45 +65,60 @@ export default function SettingsPage() {
 
   if (!activeWorkspace || !token) {
     return (
-      <EmptyState
-        headline="No workspace selected"
-        subtext="Please select or create a workspace to view its settings."
-      />
+      <>
+        <EmptyState
+          headline="No workspace selected"
+          subtext="Please select or create a workspace to view its settings."
+          action={
+            <button
+              type="button"
+              onClick={() => setShowCreateWs(true)}
+              className="btn-accent"
+            >
+              + Create a workspace
+            </button>
+          }
+        />
+        <CreateWorkspaceModal open={showCreateWs} onClose={() => setShowCreateWs(false)} />
+      </>
     );
   }
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
-    if (!name.trim() || name === activeWorkspace?.name) return;
-    
+    const trimmedName = name.trim();
+    if (!trimmedName || trimmedName === activeWorkspace?.name) return;
+
     setSaving(true);
     setError(null);
     setSuccess(null);
     try {
-      await updateWorkspace(token!, activeWorkspace!.id, { name });
-      setActiveWorkspace({ ...activeWorkspace!, name });
+      await updateWorkspace(token!, activeWorkspace!.id, { workspace_name: trimmedName });
+      updateWorkspaceInState({ ...activeWorkspace!, name: trimmedName });
       setSuccess("Workspace updated successfully.");
-    } catch (err: any) {
-      setError(err.message || "Failed to update workspace.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to update workspace.");
     } finally {
       setSaving(false);
     }
   }
 
   async function handleDelete() {
-    if (!window.confirm(`Are you sure you want to delete ${activeWorkspace?.name}? This action cannot be undone.`)) {
+    if (!activeWorkspace || !token) return;
+    if (!window.confirm(`Are you sure you want to delete ${activeWorkspace.name}? This action cannot be undone.`)) {
       return;
     }
-    
+
     setDeleting(true);
     setError(null);
+    setSuccess(null);
     try {
-      await deleteWorkspace(token!, activeWorkspace!.id);
-      // Let auth provider handle logout or workspace switch on next load
-      // For now, redirect to dashboard root
-      window.location.href = "/dashboard";
-    } catch (err: any) {
-      setError(err.message || "Failed to delete workspace.");
+      await deleteWorkspace(token, activeWorkspace.id);
+      removeWorkspace(activeWorkspace.id);
+      router.push("/dashboard");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to delete workspace.");
+    } finally {
       setDeleting(false);
     }
   }
@@ -134,12 +166,64 @@ export default function SettingsPage() {
 
   return (
     <div style={{ maxWidth: 600, width: "100%" }}>
-      <div style={{ marginBottom: 32 }}>
-        <h1 style={{ fontSize: 20, fontWeight: 600, marginBottom: 4 }}>Workspace Settings</h1>
-        <p style={{ fontSize: 13, color: "var(--text-3)" }}>
-          Manage configuration and limits for {activeWorkspace.name}
-        </p>
+      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16, flexWrap: "wrap", marginBottom: 32 }}>
+        <div>
+          <h1 style={{ fontSize: 20, fontWeight: 600, marginBottom: 4 }}>Workspace Settings</h1>
+          <p style={{ fontSize: 13, color: "var(--text-3)" }}>
+            Manage configuration and limits for {activeWorkspace.name}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowCreateWs(true)}
+          className="btn-secondary"
+          style={{ fontSize: 13, padding: "8px 14px", whiteSpace: "nowrap" }}
+        >
+          + New workspace
+        </button>
       </div>
+
+      {/* Workspaces Switcher */}
+      {workspaces.length > 0 && (
+        <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)", padding: 24, marginBottom: 24, boxShadow: "var(--shadow-sm)" }}>
+          <h2 style={{ fontSize: 16, fontWeight: 500, fontFamily: "var(--font-serif)", marginBottom: 12 }}>
+            Workspaces
+          </h2>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+            {workspaces.map((ws) => {
+              const isActive = ws.id === activeWorkspace.id;
+              return (
+                <button
+                  key={ws.id}
+                  type="button"
+                  onClick={() => setActiveWorkspace(ws)}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 6,
+                    padding: "7px 12px",
+                    borderRadius: "var(--radius-sm)",
+                    border: `1px solid ${isActive ? "var(--accent)" : "var(--border)"}`,
+                    background: isActive ? "var(--accent-light)" : "var(--surface)",
+                    color: isActive ? "var(--accent)" : "var(--text-2)",
+                    fontSize: 13,
+                    fontWeight: isActive ? 600 : 500,
+                    cursor: "pointer",
+                    transition: "background 0.15s ease, border-color 0.15s ease, color 0.15s ease"
+                  }}
+                >
+                  <span>{ws.name}</span>
+                  {ws.inference_mode && (
+                    <span style={{ fontSize: 12, opacity: 0.85 }}>
+                      ({ws.inference_mode})
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {error && (
         <div style={{ background: "var(--danger-light)", color: "var(--danger)", padding: "12px 16px", borderRadius: "var(--radius-sm)", fontSize: 13, marginBottom: 24, border: "1px solid rgba(220, 38, 38, 0.2)" }}>
@@ -180,31 +264,64 @@ export default function SettingsPage() {
             />
           </div>
           
-          <div style={{ marginBottom: 20 }}>
-            <label style={{ display: "block", fontSize: 13, color: "var(--text-2)", marginBottom: 8 }}>
-              Workspace Code (Identifier)
-            </label>
-            <input
-              type="text"
-              value={activeWorkspace.workspace_code}
-              disabled
-              style={{
-                width: "100%",
-                padding: "10px 12px",
-                border: "1px solid var(--border)",
-                borderRadius: "var(--radius-sm)",
-                fontSize: 14,
-                background: "var(--surface-hover)",
-                color: "var(--text-3)",
-                cursor: "not-allowed"
-              }}
-            />
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginBottom: 20 }}>
+            <div>
+              <label style={{ display: "block", fontSize: 13, color: "var(--text-2)", marginBottom: 8 }}>
+                Workspace Code (Identifier)
+              </label>
+              <input
+                type="text"
+                value={activeWorkspace.workspace_code}
+                disabled
+                style={{
+                  width: "100%",
+                  padding: "10px 12px",
+                  border: "1px solid var(--border)",
+                  borderRadius: "var(--radius-sm)",
+                  fontSize: 14,
+                  background: "var(--surface-hover)",
+                  color: "var(--text-3)",
+                  cursor: "not-allowed"
+                }}
+              />
+            </div>
+
+            <div>
+              <label style={{ display: "block", fontSize: 13, color: "var(--text-2)", marginBottom: 8 }}>
+                Inference Mode
+              </label>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  padding: "10px 12px",
+                  border: "1px solid var(--border)",
+                  borderRadius: "var(--radius-sm)",
+                  background: "var(--surface-hover)",
+                  minHeight: 42
+                }}
+              >
+                <span
+                  style={{
+                    display: "inline-block",
+                    padding: "2px 8px",
+                    borderRadius: "var(--radius-sm)",
+                    fontSize: 12,
+                    fontWeight: 500,
+                    background: "var(--accent-light)",
+                    color: "var(--accent)"
+                  }}
+                >
+                  {activeWorkspace.inference_mode ?? "—"}
+                </span>
+              </div>
+            </div>
           </div>
 
           <button
             type="submit"
             className="btn-primary"
-            disabled={saving || name === activeWorkspace.name}
+            disabled={saving || !name.trim() || name.trim() === activeWorkspace.name}
           >
             {saving ? "Saving..." : "Save Changes"}
           </button>
@@ -272,6 +389,8 @@ export default function SettingsPage() {
           {deleting ? "Deleting..." : "Delete Workspace"}
         </button>
       </div>
+
+      <CreateWorkspaceModal open={showCreateWs} onClose={() => setShowCreateWs(false)} />
     </div>
   );
 }

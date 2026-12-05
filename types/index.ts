@@ -41,10 +41,12 @@ export interface AuthState {
 
 // ─── Workspace ───────────────────────────────────────
 
+export type InferenceMode = "managed" | "byok";
+
 export interface CreateWorkspaceRequest {
   workspace_code: string;
   workspace_name: string;
-  inference_mode: "managed" | "byok";
+  inference_mode: InferenceMode;
 }
 
 export interface Workspace {
@@ -52,7 +54,7 @@ export interface Workspace {
   workspace_code: string;
   name: string;
   status: string;
-  inference_mode: "managed" | "byok";
+  inference_mode?: InferenceMode;
 }
 
 export interface CreateWorkspaceResponse {
@@ -175,11 +177,14 @@ export interface WorkspaceWallet {
 
 export interface WalletTransaction {
   id: number;
-  wallet_id: number;
+  wallet_id?: number;
   amount: number;
   transaction_type: string;
+  reference_type?: string;
   reference_id: string;
-  description: string;
+  balance_before?: number | null;
+  balance_after?: number | null;
+  description?: string;
   created_at: string;
 }
 

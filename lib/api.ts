@@ -3,6 +3,7 @@ import type {
   WaitlistResponse,
   GoogleLoginResponse,
   CreateWorkspaceResponse,
+  InferenceMode,
   ApiKeyResponse,
   ApiKeyListResponse,
   ApiKeyDeleteResponse,
@@ -86,7 +87,7 @@ export async function createWorkspace(
   token: string,
   workspaceCode: string,
   workspaceName: string,
-  inferenceMode: "managed" | "byok"
+  inferenceMode: InferenceMode = "managed"
 ): Promise<CreateWorkspaceResponse> {
   return request<CreateWorkspaceResponse>("/workspace", {
     method: "POST",
@@ -146,7 +147,7 @@ export async function getWorkspacesByUser(token: string, userId: number): Promis
 export async function updateWorkspace(
   token: string,
   workspaceId: number,
-  updates: { name?: string; rate_limit_per_min?: number; monthly_token_limit?: number }
+  updates: { workspace_name?: string; rate_limit_per_min?: number; monthly_token_limit?: number }
 ): Promise<{ success: boolean }> {
   return request<{ success: boolean }>(`/workspace/${workspaceId}`, {
     method: "PUT",

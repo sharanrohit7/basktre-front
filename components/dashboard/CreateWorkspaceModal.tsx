@@ -6,6 +6,20 @@ import Spinner from "@/components/ui/Spinner";
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/components/ui/Toast";
 import { createWorkspace } from "@/lib/api";
+import type { InferenceMode } from "@/types";
+
+const INFERENCE_MODE_OPTIONS: { value: InferenceMode; label: string; description: string }[] = [
+  {
+    value: "managed",
+    label: "Managed",
+    description: "Prepaid wallet & Basktre-managed keys"
+  },
+  {
+    value: "byok",
+    label: "BYOK",
+    description: "Bring your own provider API keys"
+  }
+];
 
 export default function CreateWorkspaceModal({
   open,
@@ -17,7 +31,7 @@ export default function CreateWorkspaceModal({
   const { token, user, addWorkspace } = useAuth();
   const { addToast } = useToast();
   const [name, setName] = useState("");
-  const [inferenceMode, setInferenceMode] = useState<"managed" | "byok">("managed");
+  const [inferenceMode, setInferenceMode] = useState<InferenceMode>("managed");
   const [loading, setLoading] = useState(false);
 
   function generateCode(name: string): string {
@@ -55,7 +69,7 @@ export default function CreateWorkspaceModal({
   return (
     <Modal open={open} onClose={onClose} title="New Workspace">
       <form onSubmit={handleSubmit}>
-        <div style={{ marginBottom: 20 }}>
+        <div style={{ marginBottom: 18 }}>
           <label
             htmlFor="workspace-name"
             style={{
@@ -91,33 +105,91 @@ export default function CreateWorkspaceModal({
           />
         </div>
 
-        <div style={{ marginBottom: 20 }}>
+        <div style={{ marginBottom: 22 }}>
           <label
-            htmlFor="inference-mode"
-            style={{ display: "block", fontSize: 13, fontWeight: 500, marginBottom: 6, color: "var(--text-2)" }}
-          >
-            Credential mode
-          </label>
-          <select
-            id="inference-mode"
-            value={inferenceMode}
-            onChange={(event) => setInferenceMode(event.target.value as "managed" | "byok")}
-            disabled={loading}
             style={{
-              width: "100%",
-              padding: "10px 14px",
-              borderRadius: "var(--radius-md)",
-              border: "1px solid var(--border)",
-              background: "var(--bg)",
-              fontSize: 14
+              display: "block",
+              fontSize: 13,
+              fontWeight: 500,
+              marginBottom: 8,
+              color: "var(--text-2)"
             }}
           >
-            <option value="managed">Managed — Basktre credentials and billing</option>
-            <option value="byok">BYOK — use my provider credentials</option>
-          </select>
-          <p style={{ marginTop: 6, fontSize: 12, color: "var(--text-3)" }}>
-            BYOK workspaces require you to add provider API keys after creation.
-          </p>
+            Inference mode
+          </label>
+          <div
+            role="radiogroup"
+            aria-label="Inference mode"
+            style={{
+              display: "grid",
+              gridTemplateColumns: "1fr 1fr",
+              gap: 10
+            }}
+          >
+            {INFERENCE_MODE_OPTIONS.map((option) => {
+              const selected = inferenceMode === option.value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  disabled={loading}
+                  onClick={() => setInferenceMode(option.value)}
+                  style={{
+                    padding: "12px 14px",
+                    borderRadius: "var(--radius-md)",
+                    border: selected ? "1.5px solid var(--accent)" : "1px solid var(--border)",
+                    background: selected ? "var(--accent-light)" : "var(--bg)",
+                    textAlign: "left",
+                    cursor: loading ? "not-allowed" : "pointer",
+                    transition: "border-color 0.15s, background 0.15s"
+                  }}
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: 8,
+                      marginBottom: 4
+                    }}
+                  >
+                    <span
+                      style={{
+                        fontSize: 13.5,
+                        fontWeight: 600,
+                        color: selected ? "var(--accent)" : "var(--text)"
+                      }}
+                    >
+                      {option.label}
+                    </span>
+                    <span
+                      style={{
+                        width: 14,
+                        height: 14,
+                        borderRadius: "50%",
+                        border: selected
+                          ? "4px solid var(--accent)"
+                          : "1.5px solid var(--border-dark)",
+                        background: "var(--surface)",
+                        flexShrink: 0
+                      }}
+                    />
+                  </div>
+                  <div
+                    style={{
+                      fontSize: 12,
+                      lineHeight: 1.4,
+                      color: selected ? "var(--text-2)" : "var(--text-3)"
+                    }}
+                  >
+                    {option.description}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
