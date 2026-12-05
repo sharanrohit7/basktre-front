@@ -89,6 +89,23 @@ export interface PutFallbackResponse {
   };
 }
 
+export interface ProviderModelOption {
+  id: string;
+  name: string;
+  provider?: string;
+  context_limit?: number;
+  type?: string;
+  is_tools_supported?: boolean;
+}
+
+export interface ModelsByProvidersResponse {
+  success: boolean;
+  data: {
+    provider_tags: string[];
+    models: ProviderModelOption[];
+  };
+}
+
 // ─── API Keys ────────────────────────────────────────
 
 export interface ApiKeyResponse {

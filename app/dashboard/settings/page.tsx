@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import {
   updateWorkspace,
@@ -12,13 +12,42 @@ import {
   putFallback,
   deleteFallback,
   listProviders,
+  getModelsByProviders,
   formatMutationError,
   isForbiddenError
 } from "@/lib/api";
-import type { BYOKCredential, Provider, WorkspaceFallback } from "@/types";
+import type { BYOKCredential, WorkspaceFallback } from "@/types";
 import EmptyState from "@/components/dashboard/EmptyState";
 import CreateWorkspaceModal from "@/components/dashboard/CreateWorkspaceModal";
 import { useRouter } from "next/navigation";
+
+const BYOK_PROVIDERS = [
+  { value: "openai", label: "OpenAI" },
+  { value: "anthropic", label: "Anthropic" },
+  { value: "deepseek", label: "DeepSeek" }
+] as const;
+
+interface CredentialDraftRow {
+  id: string;
+  provider: string;
+  name: string;
+  apiKey: string;
+}
+
+interface FallbackModelOption {
+  tag: string;
+  name: string;
+  provider?: string;
+}
+
+function createCredentialRow(provider = "openai"): CredentialDraftRow {
+  return {
+    id: `${provider}-${Math.random().toString(36).slice(2, 9)}`,
+    provider,
+    name: "",
+    apiKey: ""
+  };
+}
 
 export default function SettingsPage() {
   const {
@@ -39,9 +68,9 @@ export default function SettingsPage() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [credentials, setCredentials] = useState<BYOKCredential[]>([]);
-  const [provider, setProvider] = useState("openai");
-  const [credentialName, setCredentialName] = useState("");
-  const [apiKey, setApiKey] = useState("");
+  const [credentialRows, setCredentialRows] = useState<CredentialDraftRow[]>(() => [
+    createCredentialRow("openai")
+  ]);
   const [credentialLoading, setCredentialLoading] = useState(false);
 
   const [fallbacks, setFallbacks] = useState<WorkspaceFallback[]>([]);
@@ -53,23 +82,67 @@ export default function SettingsPage() {
   const [fallbackModels, setFallbackModels] = useState<string[]>([]);
   const [fallbackModelInput, setFallbackModelInput] = useState("");
   const [fallbackActive, setFallbackActive] = useState(true);
-  const [availableModels, setAvailableModels] = useState<Provider[]>([]);
+  const [availableModels, setAvailableModels] = useState<FallbackModelOption[]>([]);
 
   const [showCreateWs, setShowCreateWs] = useState(false);
 
   const prevWorkspaceIdRef = useRef<number | null>(activeWorkspace?.id ?? null);
 
+  const byokProviderTags = useMemo(() => {
+    if (activeWorkspaceMode !== "byok") return [];
+    const tags = new Set<string>();
+    for (const credential of credentials) {
+      if (credential.is_active !== false && credential.provider.trim()) {
+        tags.add(credential.provider.trim().toLowerCase());
+      }
+    }
+    for (const row of credentialRows) {
+      if (row.apiKey.trim() && row.provider.trim()) {
+        tags.add(row.provider.trim().toLowerCase());
+      }
+    }
+    return Array.from(tags).sort();
+  }, [activeWorkspaceMode, credentials, credentialRows]);
+
+  const byokProviderKey = byokProviderTags.join(",");
+
   useEffect(() => {
     let cancelled = false;
+    if (activeWorkspaceMode === "byok") {
+      if (!byokProviderKey || !token) {
+        setAvailableModels([]);
+        return;
+      }
+      const tags = byokProviderKey.split(",").filter(Boolean);
+      getModelsByProviders(token, tags)
+        .then((res) => {
+          if (!cancelled && Array.isArray(res.data?.models)) {
+            setAvailableModels(
+              res.data.models.map((m) => ({
+                tag: m.id,
+                name: m.name,
+                provider: m.provider
+              }))
+            );
+          }
+        })
+        .catch(() => {
+          if (!cancelled) setAvailableModels([]);
+        });
+      return () => {
+        cancelled = true;
+      };
+    }
+
     listProviders()
       .then((res) => {
         if (!cancelled && Array.isArray(res.data)) {
-          setAvailableModels(res.data);
+          setAvailableModels(res.data.map((m) => ({ tag: m.tag, name: m.name })));
         }
       })
       .catch(() => { /* optional suggestions */ });
     return () => { cancelled = true; };
-  }, []);
+  }, [activeWorkspaceMode, byokProviderKey, token]);
 
   // Sync state if activeWorkspace changes
   useEffect(() => {
@@ -78,6 +151,7 @@ export default function SettingsPage() {
       prevWorkspaceIdRef.current = activeWorkspaceId;
       setError(null);
       setSuccess(null);
+      setCredentialRows([createCredentialRow("openai")]);
       setFallbackWarnings([]);
       setFallbackAccessError(null);
       setPrimaryModelTag("");
@@ -188,27 +262,97 @@ export default function SettingsPage() {
     }
   }
 
+  function handleAddCredentialRow() {
+    setCredentialRows((current) => {
+      if (current.length >= BYOK_PROVIDERS.length) return current;
+      const usedProviders = new Set(current.map((row) => row.provider));
+      const nextProvider =
+        BYOK_PROVIDERS.find((item) => !usedProviders.has(item.value))?.value ??
+        BYOK_PROVIDERS[0].value;
+      return [...current, createCredentialRow(nextProvider)];
+    });
+  }
+
+  function handleRemoveCredentialRow(rowId: string) {
+    setCredentialRows((current) => {
+      if (current.length <= 1) return current;
+      return current.filter((row) => row.id !== rowId);
+    });
+  }
+
+  function handleCredentialRowChange(
+    rowId: string,
+    patch: Partial<Pick<CredentialDraftRow, "provider" | "name" | "apiKey">>
+  ) {
+    setCredentialRows((current) =>
+      current.map((row) => (row.id === rowId ? { ...row, ...patch } : row))
+    );
+  }
+
   async function handleCredentialSave(event: React.FormEvent) {
     event.preventDefault();
-    if (!apiKey.trim()) return;
+    const rowsToSave = credentialRows.filter((row) => row.apiKey.trim() !== "");
+    if (rowsToSave.length === 0) {
+      setError("Enter an API key for at least one provider.");
+      return;
+    }
+
+    const seenProviders = new Set<string>();
+    for (const row of rowsToSave) {
+      if (seenProviders.has(row.provider)) {
+        setError(`Duplicate provider selected: ${row.provider}. Each provider accepts one active credential.`);
+        return;
+      }
+      seenProviders.add(row.provider);
+    }
+
     setCredentialLoading(true);
     setError(null);
     setSuccess(null);
+
+    const savedList: BYOKCredential[] = [];
+    const succeededIds = new Set<string>();
+    let firstError: string | null = null;
+
     try {
-      const response = await upsertBYOKCredential(
-        token!,
-        activeWorkspace!.id,
-        provider,
-        apiKey.trim(),
-        credentialName.trim() || undefined
-      );
-      const saved = response.data.credential;
-      setCredentials((current) => [...current.filter((item) => item.provider !== saved.provider), saved]);
-      setApiKey("");
-      setCredentialName("");
-      setSuccess(`${saved.provider} credential saved.`);
-    } catch (err) {
-      setError(formatMutationError(err, "Failed to save BYOK credential."));
+      for (const row of rowsToSave) {
+        try {
+          const response = await upsertBYOKCredential(
+            token!,
+            activeWorkspace!.id,
+            row.provider,
+            row.apiKey.trim(),
+            row.name.trim() || undefined
+          );
+          savedList.push(response.data.credential);
+          succeededIds.add(row.id);
+        } catch (err) {
+          if (!firstError) {
+            firstError = formatMutationError(err, `Failed to save ${row.provider} credential.`);
+          }
+        }
+      }
+
+      if (savedList.length > 0) {
+        const savedByProvider = new Map(savedList.map((item) => [item.provider, item]));
+        setCredentials((current) => [
+          ...current.filter((item) => !savedByProvider.has(item.provider)),
+          ...savedList
+        ]);
+        setCredentialRows((current) => {
+          const remaining = current.filter((row) => !succeededIds.has(row.id) && row.apiKey.trim() !== "");
+          return remaining.length > 0 ? remaining : [createCredentialRow("openai")];
+        });
+        setSuccess(
+          savedList.length === 1
+            ? `${savedList[0].provider} credential saved.`
+            : `${savedList.length} provider credentials saved (${savedList.map((item) => item.provider).join(", ")}).`
+        );
+      }
+
+      if (firstError) {
+        setError(firstError);
+      }
     } finally {
       setCredentialLoading(false);
     }
@@ -538,20 +682,116 @@ export default function SettingsPage() {
             </div>
           )}
 
-          <form onSubmit={handleCredentialSave} style={{ display: "grid", gap: 12 }}>
-            <label htmlFor="byok-provider" style={{ fontSize: 13, color: "var(--text-2)" }}>Provider</label>
-            <select id="byok-provider" value={provider} onChange={(event) => setProvider(event.target.value)} disabled={credentialLoading} style={{ padding: "10px 12px", border: "1px solid var(--border)", borderRadius: "var(--radius-sm)", background: "var(--surface)" }}>
-              <option value="openai">OpenAI</option>
-              <option value="anthropic">Anthropic</option>
-              <option value="deepseek">DeepSeek</option>
-            </select>
-            <label htmlFor="byok-name" style={{ fontSize: 13, color: "var(--text-2)" }}>Credential name (optional)</label>
-            <input id="byok-name" type="text" value={credentialName} onChange={(event) => setCredentialName(event.target.value)} placeholder="Production key" disabled={credentialLoading} style={{ padding: "10px 12px", border: "1px solid var(--border)", borderRadius: "var(--radius-sm)" }} />
-            <label htmlFor="byok-api-key" style={{ fontSize: 13, color: "var(--text-2)" }}>Provider API key</label>
-            <input id="byok-api-key" type="password" value={apiKey} onChange={(event) => setApiKey(event.target.value)} placeholder="Enter API key" autoComplete="off" required disabled={credentialLoading} style={{ padding: "10px 12px", border: "1px solid var(--border)", borderRadius: "var(--radius-sm)" }} />
-            <button type="submit" className="btn-primary" disabled={credentialLoading || !apiKey.trim()}>
-              {credentialLoading ? "Saving..." : "Save Credential"}
-            </button>
+          <form onSubmit={handleCredentialSave} style={{ display: "grid", gap: 14 }}>
+            {credentialRows.map((row, idx) => {
+              const selectedElsewhere = new Set(
+                credentialRows.filter((other) => other.id !== row.id).map((other) => other.provider)
+              );
+              return (
+                <div
+                  key={row.id}
+                  style={{
+                    display: "grid",
+                    gap: 10,
+                    padding: 14,
+                    border: "1px solid var(--border)",
+                    borderRadius: "var(--radius-sm)",
+                    background: "var(--surface-hover)"
+                  }}
+                >
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <span style={{ fontSize: 12, fontWeight: 600, color: "var(--text-2)" }}>
+                      Provider #{idx + 1}
+                    </span>
+                    {credentialRows.length > 1 && (
+                      <button
+                        type="button"
+                        className="btn-danger"
+                        style={{ fontSize: 12, padding: "4px 10px" }}
+                        disabled={credentialLoading}
+                        onClick={() => handleRemoveCredentialRow(row.id)}
+                      >
+                        Remove
+                      </button>
+                    )}
+                  </div>
+
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+                    <div>
+                      <label htmlFor={`byok-provider-${row.id}`} style={{ display: "block", fontSize: 13, color: "var(--text-2)", marginBottom: 6 }}>
+                        Provider
+                      </label>
+                      <select
+                        id={`byok-provider-${row.id}`}
+                        value={row.provider}
+                        onChange={(event) => handleCredentialRowChange(row.id, { provider: event.target.value })}
+                        disabled={credentialLoading}
+                        style={{ width: "100%", padding: "10px 12px", border: "1px solid var(--border)", borderRadius: "var(--radius-sm)", background: "var(--surface)" }}
+                      >
+                        {BYOK_PROVIDERS.map((option) => (
+                          <option
+                            key={option.value}
+                            value={option.value}
+                            disabled={selectedElsewhere.has(option.value)}
+                          >
+                            {option.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label htmlFor={`byok-name-${row.id}`} style={{ display: "block", fontSize: 13, color: "var(--text-2)", marginBottom: 6 }}>
+                        Credential name (optional)
+                      </label>
+                      <input
+                        id={`byok-name-${row.id}`}
+                        type="text"
+                        value={row.name}
+                        onChange={(event) => handleCredentialRowChange(row.id, { name: event.target.value })}
+                        placeholder="Production key"
+                        disabled={credentialLoading}
+                        style={{ width: "100%", padding: "10px 12px", border: "1px solid var(--border)", borderRadius: "var(--radius-sm)", background: "var(--surface)" }}
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label htmlFor={`byok-api-key-${row.id}`} style={{ display: "block", fontSize: 13, color: "var(--text-2)", marginBottom: 6 }}>
+                      Provider API key
+                    </label>
+                    <input
+                      id={`byok-api-key-${row.id}`}
+                      type="password"
+                      value={row.apiKey}
+                      onChange={(event) => handleCredentialRowChange(row.id, { apiKey: event.target.value })}
+                      placeholder="Enter API key"
+                      autoComplete="off"
+                      disabled={credentialLoading}
+                      style={{ width: "100%", padding: "10px 12px", border: "1px solid var(--border)", borderRadius: "var(--radius-sm)", background: "var(--surface)" }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={handleAddCredentialRow}
+                disabled={credentialLoading || credentialRows.length >= BYOK_PROVIDERS.length}
+              >
+                + Add more
+              </button>
+              <button
+                type="submit"
+                className="btn-primary"
+                disabled={credentialLoading || !credentialRows.some((row) => row.apiKey.trim() !== "")}
+              >
+                {credentialLoading ? "Saving..." : credentialRows.filter((row) => row.apiKey.trim() !== "").length > 1 ? "Save Credentials" : "Save Credential"}
+              </button>
+            </div>
           </form>
         </div>
       )}
@@ -561,9 +801,17 @@ export default function SettingsPage() {
         <h2 style={{ fontSize: 16, fontWeight: 500, fontFamily: "var(--font-serif)", marginBottom: 8 }}>
           Model Fallbacks
         </h2>
-        <p style={{ fontSize: 13, color: "var(--text-3)", marginBottom: 20 }}>
+        <p style={{ fontSize: 13, color: "var(--text-3)", marginBottom: activeWorkspaceMode === "byok" ? 10 : 20 }}>
           Configure ordered fallback models (up to 3) when a primary model fails before streaming starts. Requires workspace owner or admin access.
         </p>
+
+        {activeWorkspaceMode === "byok" && (
+          <p style={{ fontSize: 12, color: "var(--text-2)", marginBottom: 18 }}>
+            {byokProviderTags.length > 0
+              ? `Showing models for configured BYOK providers: ${byokProviderTags.join(", ")}.`
+              : "Add at least one provider API key above to load its available models for fallbacks."}
+          </p>
+        )}
 
         {fallbackAccessError && (
           <div style={{ background: "var(--danger-light)", color: "var(--danger)", padding: "10px 14px", borderRadius: "var(--radius-sm)", fontSize: 13, marginBottom: 16, border: "1px solid rgba(220, 38, 38, 0.2)" }}>
@@ -648,7 +896,7 @@ export default function SettingsPage() {
           <datalist id="fallback-model-tags">
             {availableModels.map((model) => (
               <option key={model.tag} value={model.tag}>
-                {model.name}
+                {model.provider ? `${model.name} (${model.provider})` : model.name}
               </option>
             ))}
           </datalist>

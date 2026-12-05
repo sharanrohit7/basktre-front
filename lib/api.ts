@@ -16,7 +16,8 @@ import type {
   BYOKCredentialResponse,
   WorkspaceFallbacksResponse,
   PutFallbackRequest,
-  PutFallbackResponse
+  PutFallbackResponse,
+  ModelsByProvidersResponse
 } from "@/types";
 
 export class ApiError extends Error {
@@ -207,6 +208,20 @@ export async function upsertBYOKCredential(
 export async function deleteBYOKCredential(token: string, workspaceId: number, provider: string): Promise<void> {
   await request(`/workspace/${workspaceId}/byok/credentials/${provider}`, {
     method: "DELETE",
+    headers: { Authorization: `Bearer ${token}` }
+  });
+}
+
+export async function getModelsByProviders(
+  token: string,
+  providerTags: string[]
+): Promise<ModelsByProvidersResponse> {
+  const tags = Array.from(
+    new Set(providerTags.map((tag) => tag.trim().toLowerCase()).filter(Boolean))
+  );
+  const query = new URLSearchParams({ provider_tags: tags.join(",") });
+  return request<ModelsByProvidersResponse>(`/models/by-providers?${query.toString()}`, {
+    method: "GET",
     headers: { Authorization: `Bearer ${token}` }
   });
 }
