@@ -7,9 +7,15 @@ import {
   deleteWorkspace,
   getBYOKCredentials,
   upsertBYOKCredential,
-  deleteBYOKCredential
+  deleteBYOKCredential,
+  listFallbacks,
+  putFallback,
+  deleteFallback,
+  listProviders,
+  formatMutationError,
+  isForbiddenError
 } from "@/lib/api";
-import type { BYOKCredential } from "@/types";
+import type { BYOKCredential, Provider, WorkspaceFallback } from "@/types";
 import EmptyState from "@/components/dashboard/EmptyState";
 import CreateWorkspaceModal from "@/components/dashboard/CreateWorkspaceModal";
 import { useRouter } from "next/navigation";
@@ -37,9 +43,33 @@ export default function SettingsPage() {
   const [credentialName, setCredentialName] = useState("");
   const [apiKey, setApiKey] = useState("");
   const [credentialLoading, setCredentialLoading] = useState(false);
+
+  const [fallbacks, setFallbacks] = useState<WorkspaceFallback[]>([]);
+  const [fallbacksLoading, setFallbacksLoading] = useState(false);
+  const [fallbackSaving, setFallbackSaving] = useState(false);
+  const [fallbackAccessError, setFallbackAccessError] = useState<string | null>(null);
+  const [fallbackWarnings, setFallbackWarnings] = useState<string[]>([]);
+  const [primaryModelTag, setPrimaryModelTag] = useState("");
+  const [fallbackModels, setFallbackModels] = useState<string[]>([]);
+  const [fallbackModelInput, setFallbackModelInput] = useState("");
+  const [fallbackActive, setFallbackActive] = useState(true);
+  const [availableModels, setAvailableModels] = useState<Provider[]>([]);
+
   const [showCreateWs, setShowCreateWs] = useState(false);
 
   const prevWorkspaceIdRef = useRef<number | null>(activeWorkspace?.id ?? null);
+
+  useEffect(() => {
+    let cancelled = false;
+    listProviders()
+      .then((res) => {
+        if (!cancelled && Array.isArray(res.data)) {
+          setAvailableModels(res.data);
+        }
+      })
+      .catch(() => { /* optional suggestions */ });
+    return () => { cancelled = true; };
+  }, []);
 
   // Sync state if activeWorkspace changes
   useEffect(() => {
@@ -48,18 +78,53 @@ export default function SettingsPage() {
       prevWorkspaceIdRef.current = activeWorkspaceId;
       setError(null);
       setSuccess(null);
+      setFallbackWarnings([]);
+      setFallbackAccessError(null);
+      setPrimaryModelTag("");
+      setFallbackModels([]);
+      setFallbackModelInput("");
+      setFallbackActive(true);
     }
-    setCredentials([]);
-    if (!activeWorkspaceId || activeWorkspaceMode !== "byok" || !token) return;
+
+    if (!activeWorkspaceId || !token) {
+      setCredentials([]);
+      setFallbacks([]);
+      return;
+    }
 
     let cancelled = false;
-    getBYOKCredentials(token, activeWorkspaceId)
+
+    if (activeWorkspaceMode === "byok") {
+      getBYOKCredentials(token, activeWorkspaceId)
+        .then((response) => {
+          if (!cancelled) setCredentials(response.data.credentials ?? []);
+        })
+        .catch((err) => {
+          if (!cancelled) setError(formatMutationError(err, "Failed to load BYOK credentials."));
+        });
+    } else {
+      setCredentials([]);
+    }
+
+    setFallbacksLoading(true);
+    setFallbackAccessError(null);
+    listFallbacks(token, activeWorkspaceId)
       .then((response) => {
-        if (!cancelled) setCredentials(response.data.credentials ?? []);
+        if (!cancelled) setFallbacks(response.data.fallbacks ?? []);
       })
       .catch((err) => {
-        if (!cancelled) setError(err instanceof Error ? err.message : "Failed to load BYOK credentials.");
+        if (cancelled) return;
+        setFallbacks([]);
+        if (isForbiddenError(err)) {
+          setFallbackAccessError(formatMutationError(err, "Workspace owner or admin access is required."));
+        } else {
+          setError(formatMutationError(err, "Failed to load fallback rules."));
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setFallbacksLoading(false);
       });
+
     return () => { cancelled = true; };
   }, [activeWorkspaceId, activeWorkspaceMode, activeWorkspaceName, token]);
 
@@ -97,7 +162,7 @@ export default function SettingsPage() {
       updateWorkspaceInState({ ...activeWorkspace!, name: trimmedName });
       setSuccess("Workspace updated successfully.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to update workspace.");
+      setError(formatMutationError(err, "Failed to update workspace."));
     } finally {
       setSaving(false);
     }
@@ -117,7 +182,7 @@ export default function SettingsPage() {
       removeWorkspace(activeWorkspace.id);
       router.push("/dashboard");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to delete workspace.");
+      setError(formatMutationError(err, "Failed to delete workspace."));
     } finally {
       setDeleting(false);
     }
@@ -143,7 +208,7 @@ export default function SettingsPage() {
       setCredentialName("");
       setSuccess(`${saved.provider} credential saved.`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to save BYOK credential.");
+      setError(formatMutationError(err, "Failed to save BYOK credential."));
     } finally {
       setCredentialLoading(false);
     }
@@ -158,9 +223,129 @@ export default function SettingsPage() {
       setCredentials((current) => current.filter((item) => item.provider !== providerToDelete));
       setSuccess(`${providerToDelete} credential deleted.`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to delete BYOK credential.");
+      setError(formatMutationError(err, "Failed to delete BYOK credential."));
     } finally {
       setCredentialLoading(false);
+    }
+  }
+
+  function parseFallbackInput(raw: string): string[] {
+    return raw
+      .split(",")
+      .map((item) => item.trim())
+      .filter(Boolean);
+  }
+
+  function handleAddFallbackModel() {
+    const incoming = parseFallbackInput(fallbackModelInput);
+    if (incoming.length === 0) return;
+    setFallbackModels((current) => {
+      const next = [...current];
+      for (const tag of incoming) {
+        if (!next.includes(tag) && next.length < 3) {
+          next.push(tag);
+        }
+      }
+      return next;
+    });
+    setFallbackModelInput("");
+  }
+
+  function handleMoveFallbackModel(index: number, direction: -1 | 1) {
+    setFallbackModels((current) => {
+      const target = index + direction;
+      if (target < 0 || target >= current.length) return current;
+      const next = [...current];
+      const [moved] = next.splice(index, 1);
+      next.splice(target, 0, moved);
+      return next;
+    });
+  }
+
+  function handleRemoveFallbackModel(tag: string) {
+    setFallbackModels((current) => current.filter((item) => item !== tag));
+  }
+
+  function handleEditFallback(rule: WorkspaceFallback) {
+    setPrimaryModelTag(rule.primary_model);
+    setFallbackModels(rule.fallback_models ?? []);
+    setFallbackModelInput("");
+    setFallbackActive(rule.is_active);
+    setFallbackWarnings([]);
+    setError(null);
+  }
+
+  async function handleFallbackSave(event: React.FormEvent) {
+    event.preventDefault();
+    const primary = primaryModelTag.trim();
+    const pendingTags = parseFallbackInput(fallbackModelInput);
+    const orderedFallbacks = [...fallbackModels];
+    for (const tag of pendingTags) {
+      if (!orderedFallbacks.includes(tag) && orderedFallbacks.length < 3) {
+        orderedFallbacks.push(tag);
+      }
+    }
+    if (!primary || orderedFallbacks.length === 0 || !activeWorkspace || !token) return;
+
+    const wsId = activeWorkspace.id;
+    setFallbackSaving(true);
+    setError(null);
+    setSuccess(null);
+    setFallbackWarnings([]);
+    try {
+      const res = await putFallback(token, wsId, primary, {
+        fallback_models: orderedFallbacks,
+        is_active: fallbackActive
+      });
+      if (prevWorkspaceIdRef.current !== wsId) return;
+      const saved = res.data.fallback;
+      setFallbacks((current) => [
+        ...current.filter((item) => item.primary_model !== saved.primary_model),
+        saved
+      ]);
+      setFallbackWarnings(res.data.warnings ?? []);
+      setPrimaryModelTag("");
+      setFallbackModels([]);
+      setFallbackModelInput("");
+      setFallbackActive(true);
+      setSuccess(`Fallback rule for "${saved.primary_model}" saved.`);
+    } catch (err) {
+      if (prevWorkspaceIdRef.current !== wsId) return;
+      setError(formatMutationError(err, "Failed to save fallback rule."));
+    } finally {
+      if (prevWorkspaceIdRef.current === wsId) {
+        setFallbackSaving(false);
+      }
+    }
+  }
+
+  async function handleFallbackDelete(primaryToDelete: string) {
+    if (!activeWorkspace || !token) return;
+    if (!window.confirm(`Delete the fallback rule for "${primaryToDelete}"?`)) return;
+
+    const wsId = activeWorkspace.id;
+    setFallbackSaving(true);
+    setError(null);
+    setSuccess(null);
+    setFallbackWarnings([]);
+    try {
+      await deleteFallback(token, wsId, primaryToDelete);
+      if (prevWorkspaceIdRef.current !== wsId) return;
+      setFallbacks((current) => current.filter((item) => item.primary_model !== primaryToDelete));
+      if (primaryModelTag.trim() === primaryToDelete) {
+        setPrimaryModelTag("");
+        setFallbackModels([]);
+        setFallbackModelInput("");
+        setFallbackActive(true);
+      }
+      setSuccess(`Fallback rule for "${primaryToDelete}" deleted.`);
+    } catch (err) {
+      if (prevWorkspaceIdRef.current !== wsId) return;
+      setError(formatMutationError(err, "Failed to delete fallback rule."));
+    } finally {
+      if (prevWorkspaceIdRef.current === wsId) {
+        setFallbackSaving(false);
+      }
     }
   }
 
@@ -370,6 +555,229 @@ export default function SettingsPage() {
           </form>
         </div>
       )}
+
+      {/* Model Fallbacks */}
+      <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)", padding: 24, marginBottom: 32, boxShadow: "var(--shadow-sm)" }}>
+        <h2 style={{ fontSize: 16, fontWeight: 500, fontFamily: "var(--font-serif)", marginBottom: 8 }}>
+          Model Fallbacks
+        </h2>
+        <p style={{ fontSize: 13, color: "var(--text-3)", marginBottom: 20 }}>
+          Configure ordered fallback models (up to 3) when a primary model fails before streaming starts. Requires workspace owner or admin access.
+        </p>
+
+        {fallbackAccessError && (
+          <div style={{ background: "var(--danger-light)", color: "var(--danger)", padding: "10px 14px", borderRadius: "var(--radius-sm)", fontSize: 13, marginBottom: 16, border: "1px solid rgba(220, 38, 38, 0.2)" }}>
+            {fallbackAccessError}
+          </div>
+        )}
+
+        {fallbackWarnings.length > 0 && (
+          <div style={{ background: "rgba(245, 158, 11, 0.12)", color: "#b45309", padding: "12px 16px", borderRadius: "var(--radius-sm)", fontSize: 13, marginBottom: 16, border: "1px solid rgba(245, 158, 11, 0.3)" }}>
+            <div style={{ fontWeight: 600, marginBottom: 4 }}>Warnings</div>
+            <ul style={{ margin: 0, paddingLeft: 18 }}>
+              {fallbackWarnings.map((warning, idx) => (
+                <li key={idx}>{warning}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {fallbacksLoading ? (
+          <div style={{ fontSize: 13, color: "var(--text-3)", marginBottom: 16 }}>Loading fallback rules...</div>
+        ) : fallbacks.length > 0 && (
+          <div style={{ display: "grid", gap: 10, marginBottom: 20 }}>
+            {fallbacks.map((rule) => (
+              <div
+                key={rule.primary_model}
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  gap: 12,
+                  padding: "12px 14px",
+                  border: "1px solid var(--border)",
+                  borderRadius: "var(--radius-sm)"
+                }}
+              >
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4, flexWrap: "wrap" }}>
+                    <code style={{ fontSize: 13, fontWeight: 600 }}>{rule.primary_model}</code>
+                    <span
+                      style={{
+                        fontSize: 11,
+                        fontWeight: 500,
+                        padding: "2px 7px",
+                        borderRadius: "var(--radius-sm)",
+                        background: rule.is_active ? "var(--success-light)" : "var(--surface-hover)",
+                        color: rule.is_active ? "var(--success)" : "var(--text-3)"
+                      }}
+                    >
+                      {rule.is_active ? "Active" : "Inactive"}
+                    </span>
+                  </div>
+                  <div style={{ fontSize: 12, color: "var(--text-3)", wordBreak: "break-word" }}>
+                    Fallbacks: {(rule.fallback_models ?? []).map((m, i) => `${i + 1}. ${m}`).join(" → ")}
+                  </div>
+                </div>
+                <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
+                  <button
+                    type="button"
+                    className="btn-secondary"
+                    style={{ fontSize: 12, padding: "6px 10px" }}
+                    disabled={fallbackSaving}
+                    onClick={() => handleEditFallback(rule)}
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-danger"
+                    style={{ fontSize: 12, padding: "6px 10px" }}
+                    disabled={fallbackSaving}
+                    onClick={() => handleFallbackDelete(rule.primary_model)}
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <form onSubmit={handleFallbackSave} style={{ display: "grid", gap: 12 }}>
+          <datalist id="fallback-model-tags">
+            {availableModels.map((model) => (
+              <option key={model.tag} value={model.tag}>
+                {model.name}
+              </option>
+            ))}
+          </datalist>
+
+          <div>
+            <label htmlFor="fallback-primary-model" style={{ display: "block", fontSize: 13, color: "var(--text-2)", marginBottom: 6 }}>
+              Primary model tag
+            </label>
+            <input
+              id="fallback-primary-model"
+              type="text"
+              list="fallback-model-tags"
+              value={primaryModelTag}
+              onChange={(event) => setPrimaryModelTag(event.target.value)}
+              placeholder="e.g. gpt-4o"
+              required
+              disabled={fallbackSaving}
+              style={{ width: "100%", padding: "10px 12px", border: "1px solid var(--border)", borderRadius: "var(--radius-sm)", background: "var(--surface)" }}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="fallback-model-add" style={{ display: "block", fontSize: 13, color: "var(--text-2)", marginBottom: 6 }}>
+              Ordered fallback models (max 3)
+            </label>
+            <div style={{ display: "flex", gap: 8 }}>
+              <input
+                id="fallback-model-add"
+                type="text"
+                list="fallback-model-tags"
+                value={fallbackModelInput}
+                onChange={(event) => setFallbackModelInput(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    handleAddFallbackModel();
+                  }
+                }}
+                placeholder="e.g. deepseek-v4-flash (press Add)"
+                disabled={fallbackSaving || fallbackModels.length >= 3}
+                style={{ flex: 1, padding: "10px 12px", border: "1px solid var(--border)", borderRadius: "var(--radius-sm)", background: "var(--surface)" }}
+              />
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={handleAddFallbackModel}
+                disabled={fallbackSaving || !fallbackModelInput.trim() || fallbackModels.length >= 3}
+                style={{ fontSize: 13, padding: "8px 14px", whiteSpace: "nowrap" }}
+              >
+                Add
+              </button>
+            </div>
+
+            {fallbackModels.length > 0 && (
+              <div style={{ display: "grid", gap: 6, marginTop: 10 }}>
+                {fallbackModels.map((tag, index) => (
+                  <div
+                    key={tag}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: 8,
+                      padding: "8px 10px",
+                      border: "1px solid var(--border)",
+                      borderRadius: "var(--radius-sm)",
+                      background: "var(--surface-hover)"
+                    }}
+                  >
+                    <span style={{ fontSize: 13 }}>
+                      <strong>{index + 1}.</strong> <code>{tag}</code>
+                    </span>
+                    <div style={{ display: "flex", gap: 4 }}>
+                      <button
+                        type="button"
+                        className="btn-secondary"
+                        style={{ fontSize: 11, padding: "3px 7px" }}
+                        disabled={fallbackSaving || index === 0}
+                        onClick={() => handleMoveFallbackModel(index, -1)}
+                        aria-label={`Move ${tag} up`}
+                      >
+                        ↑
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-secondary"
+                        style={{ fontSize: 11, padding: "3px 7px" }}
+                        disabled={fallbackSaving || index === fallbackModels.length - 1}
+                        onClick={() => handleMoveFallbackModel(index, 1)}
+                        aria-label={`Move ${tag} down`}
+                      >
+                        ↓
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-danger"
+                        style={{ fontSize: 11, padding: "3px 7px" }}
+                        disabled={fallbackSaving}
+                        onClick={() => handleRemoveFallbackModel(tag)}
+                        aria-label={`Remove ${tag}`}
+                      >
+                        ×
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <label style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 13, color: "var(--text-2)", cursor: "pointer" }}>
+            <input
+              type="checkbox"
+              checked={fallbackActive}
+              onChange={(event) => setFallbackActive(event.target.checked)}
+              disabled={fallbackSaving}
+            />
+            Active rule
+          </label>
+
+          <button
+            type="submit"
+            className="btn-primary"
+            disabled={fallbackSaving || !primaryModelTag.trim() || (fallbackModels.length === 0 && !fallbackModelInput.trim())}
+          >
+            {fallbackSaving ? "Saving..." : "Save Fallback Rule"}
+          </button>
+        </form>
+      </div>
 
       {/* Danger Zone */}
       <div style={{ border: "1px solid rgba(220, 38, 38, 0.2)", borderRadius: "var(--radius-lg)", padding: 24 }}>

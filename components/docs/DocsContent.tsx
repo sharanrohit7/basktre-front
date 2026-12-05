@@ -281,6 +281,147 @@ data: [DONE]`
       "request_id": "36a70b2591f3670581b9d9ad4cce85fd",
       "success": false
     }
+  },
+  {
+    id: "openai-chat-completions",
+    category: "Compatibility",
+    name: "OpenAI Chat Completions",
+    method: "POST",
+    path: "/v1/chat/completions",
+    description: "OpenAI-compatible Chat Completions endpoint for drop-in use with OpenAI SDKs (set base_url to https://api.basktre.in/v1). Always responds with Server-Sent Events (SSE); the 'stream' field is accepted for SDK compatibility.",
+    headers: [
+      { name: "Authorization", required: true, description: "Bearer <YOUR_API_KEY> (your Basktre workspace API key)." },
+      { name: "Content-Type", required: true, description: "application/json" },
+      { name: "x-session-id", required: false, description: "Conversation ID (max 256 characters) that keeps the model chosen by 'auto' stable across turns." }
+    ],
+    params: [
+      { name: "model", type: "string", required: true, description: "Model tag (e.g., 'gpt-4o', 'deepseek-v4-flash') or 'auto'." },
+      { name: "messages", type: "array", required: true, description: "OpenAI chat messages array (system, developer, user, assistant, tool)." },
+      { name: "max_tokens", type: "number", required: false, description: "Maximum tokens to generate (or use max_completion_tokens; do not send both)." },
+      { name: "max_completion_tokens", type: "number", required: false, description: "OpenAI alias for max_tokens." },
+      { name: "temperature", type: "number", required: false, description: "Sampling temperature." },
+      { name: "top_p", type: "number", required: false, description: "Nucleus sampling threshold." },
+      { name: "stop", type: "string | array", required: false, description: "Stop sequence or array of stop sequences." },
+      { name: "tools", type: "array", required: false, description: "OpenAI tool definitions and supported built-in web search tools." },
+      { name: "tool_choice", type: "string | object", required: false, description: "'auto', 'none', 'required', or a named function tool object." },
+      { name: "parallel_tool_calls", type: "boolean", required: false, description: "Allow multiple tool calls in a single turn." },
+      { name: "reasoning_effort", type: "string", required: false, description: "Reasoning effort level ('none' through 'max')." },
+      { name: "reasoning", type: "object", required: false, description: "{\"effort\", \"max_tokens\", \"enabled\", \"exclude\"}." },
+      { name: "response_format", type: "object", required: false, description: "{\"type\": \"text\" | \"json_object\" | \"json_schema\"}." },
+      { name: "stream_options", type: "object", required: false, description: "Set {\"include_usage\": true} to include token usage on the final chunk." },
+      { name: "session_id", type: "string", required: false, description: "Conversation ID for sticky 'auto' routing (falls back to x-session-id header and prompt_cache_key)." },
+      { name: "stream", type: "boolean", required: false, description: "Accepted for SDK compatibility; responses always stream as SSE." }
+    ],
+    code: `curl --location --no-buffer 'https://api.basktre.in/v1/chat/completions' \\
+--header 'Authorization: Bearer <YOUR_API_KEY>' \\
+--header 'Content-Type: application/json' \\
+--header 'x-session-id: conv-123' \\
+--data '{
+  "model": "gpt-4o",
+  "messages": [
+    { "role": "user", "content": "Explain SSE streaming in one sentence." }
+  ],
+  "stream": true,
+  "stream_options": { "include_usage": true }
+}'`,
+    response: `data: {"id":"chatcmpl-9d4e...","object":"chat.completion.chunk","created":1735689600,"model":"gpt-4o","choices":[{"index":0,"delta":{"role":"assistant","content":""},"finish_reason":null,"logprobs":null}]}
+
+data: {"id":"chatcmpl-9d4e...","object":"chat.completion.chunk","created":1735689600,"model":"gpt-4o","choices":[{"index":0,"delta":{"content":"Server-Sent Events push incremental updates over a single HTTP connection."},"finish_reason":null,"logprobs":null}]}
+
+data: {"id":"chatcmpl-9d4e...","object":"chat.completion.chunk","created":1735689600,"model":"gpt-4o","choices":[{"index":0,"delta":{},"finish_reason":"stop","logprobs":null}],"usage":{"prompt_tokens":14,"completion_tokens":13,"total_tokens":27}}
+
+data: [DONE]`
+  },
+  {
+    id: "openai-list-models",
+    category: "Compatibility",
+    name: "OpenAI List Models",
+    method: "GET",
+    path: "/v1/models",
+    description: "OpenAI-compatible model listing endpoint returning active models in standard OpenAI list format for OpenAI SDKs and clients.",
+    headers: [
+      { name: "Authorization", required: true, description: "Bearer <YOUR_API_KEY> (your Basktre workspace API key)." }
+    ],
+    params: [],
+    code: `curl --location 'https://api.basktre.in/v1/models' \\
+--header 'Authorization: Bearer <YOUR_API_KEY>'`,
+    response: {
+      "object": "list",
+      "data": [
+        {
+          "id": "gpt-4o",
+          "object": "model",
+          "created": 1735689600,
+          "owned_by": "openai"
+        },
+        {
+          "id": "deepseek-v4-flash",
+          "object": "model",
+          "created": 1735689600,
+          "owned_by": "deepseek"
+        }
+      ]
+    }
+  },
+  {
+    id: "anthropic-messages",
+    category: "Compatibility",
+    name: "Anthropic Messages",
+    method: "POST",
+    path: "/v1/messages",
+    description: "Anthropic-compatible Messages endpoint for drop-in use with Anthropic SDKs (set base_url to https://api.basktre.in). Accepts x-api-key or Authorization: Bearer <api-key> and always streams responses as Anthropic SSE events.",
+    headers: [
+      { name: "x-api-key", required: false, description: "Your Basktre API key. Provide either x-api-key or Authorization: Bearer <YOUR_API_KEY> (if both are sent, they must match)." },
+      { name: "Authorization", required: false, description: "Bearer <YOUR_API_KEY>. Accepted when x-api-key is omitted." },
+      { name: "anthropic-version", required: false, description: "Anthropic API version header (for example, 2023-06-01)." },
+      { name: "x-session-id", required: false, description: "Conversation ID (max 256 characters) that keeps the model chosen by 'auto' stable across turns." },
+      { name: "Content-Type", required: true, description: "application/json" }
+    ],
+    params: [
+      { name: "model", type: "string", required: true, description: "Model tag (e.g., 'claude-sonnet-4-5', 'deepseek-v4-flash') or 'auto'." },
+      { name: "max_tokens", type: "number", required: true, description: "Maximum number of output tokens to generate (must be positive)." },
+      { name: "messages", type: "array", required: true, description: "Anthropic conversation messages (user/assistant content strings or blocks including text, image, tool_use, tool_result)." },
+      { name: "system", type: "string | array", required: false, description: "Optional system prompt string or array of text blocks." },
+      { name: "temperature", type: "number", required: false, description: "Sampling temperature." },
+      { name: "top_p", type: "number", required: false, description: "Nucleus sampling threshold." },
+      { name: "stop_sequences", type: "array", required: false, description: "Custom stop sequences." },
+      { name: "tools", type: "array", required: false, description: "Anthropic tool definitions." },
+      { name: "tool_choice", type: "object", required: false, description: "{\"type\": \"auto\" | \"any\" | \"tool\" | \"none\", \"name\"?: \"...\"}." },
+      { name: "thinking", type: "object", required: false, description: "Extended thinking configuration ({\"type\": \"enabled\" | \"disabled\", \"budget_tokens\"?: number})." },
+      { name: "output_config", type: "object", required: false, description: "{\"effort\": \"low\" | \"medium\" | \"high\" | \"max\"}." },
+      { name: "session_id", type: "string", required: false, description: "Conversation ID for sticky 'auto' routing (falls back to x-session-id header)." },
+      { name: "stream", type: "boolean", required: false, description: "Accepted for SDK compatibility; responses always stream as SSE." }
+    ],
+    code: `curl --location --no-buffer 'https://api.basktre.in/v1/messages' \\
+--header 'x-api-key: <YOUR_API_KEY>' \\
+--header 'anthropic-version: 2023-06-01' \\
+--header 'x-session-id: conv-123' \\
+--header 'Content-Type: application/json' \\
+--data '{
+  "model": "claude-sonnet-4-5",
+  "max_tokens": 300,
+  "stream": true,
+  "messages": [
+    { "role": "user", "content": "Explain SSE streaming in one sentence." }
+  ]
+}'`,
+    response: `event: message_start
+data: {"type":"message_start","message":{"id":"msg_9d4e...","type":"message","role":"assistant","model":"claude-sonnet-4-5","content":[],"stop_reason":null,"stop_sequence":null,"usage":{"input_tokens":14,"output_tokens":0}}}
+
+event: content_block_start
+data: {"type":"content_block_start","index":0,"content_block":{"type":"text","text":""}}
+
+event: content_block_delta
+data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"Server-Sent Events push incremental updates over a single HTTP connection."}}
+
+event: content_block_stop
+data: {"type":"content_block_stop","index":0}
+
+event: message_delta
+data: {"type":"message_delta","delta":{"stop_reason":"end_turn","stop_sequence":null},"usage":{"output_tokens":13}}
+
+event: message_stop
+data: {"type":"message_stop"}`
   }
 ];
 
@@ -379,31 +520,33 @@ export default function DocsContent() {
             ))}
           </div>
 
-          <div>
-            <h3 className="text-[10px] uppercase tracking-wider text-[var(--text-3)] font-semibold mb-3 px-2">
-              Models
-            </h3>
-            <div className="space-y-1">
-              {ENDPOINTS.map((endpoint) => (
-                <a
-                  key={endpoint.id}
-                  href={`#${endpoint.id}`}
-                  onClick={() => setActiveSection(endpoint.id)}
-                  className={`flex items-center gap-2.5 px-2 py-1.5 rounded-md text-[13px] transition-all ${
-                    activeSection === endpoint.id
-                      ? "bg-[var(--surface-hover)] text-[var(--text)] font-medium"
-                      : "text-[var(--text-2)] hover:text-[var(--text)] hover:bg-[var(--surface-hover)]"
-                  } ${endpoint.deprecated ? "line-through opacity-60" : ""}`}
-                >
-                  <span
-                    className="w-1.5 h-1.5 rounded-full"
-                    style={{ backgroundColor: methodColors[endpoint.method] }}
-                  />
-                  {endpoint.name}
-                </a>
-              ))}
+          {["Models", "Compatibility"].map((category) => (
+            <div key={category}>
+              <h3 className="text-[10px] uppercase tracking-wider text-[var(--text-3)] font-semibold mb-3 px-2">
+                {category}
+              </h3>
+              <div className="space-y-1">
+                {ENDPOINTS.filter((endpoint) => endpoint.category === category).map((endpoint) => (
+                  <a
+                    key={endpoint.id}
+                    href={`#${endpoint.id}`}
+                    onClick={() => setActiveSection(endpoint.id)}
+                    className={`flex items-center gap-2.5 px-2 py-1.5 rounded-md text-[13px] transition-all ${
+                      activeSection === endpoint.id
+                        ? "bg-[var(--surface-hover)] text-[var(--text)] font-medium"
+                        : "text-[var(--text-2)] hover:text-[var(--text)] hover:bg-[var(--surface-hover)]"
+                    } ${endpoint.deprecated ? "line-through opacity-60" : ""}`}
+                  >
+                    <span
+                      className="w-1.5 h-1.5 rounded-full"
+                      style={{ backgroundColor: methodColors[endpoint.method] }}
+                    />
+                    {endpoint.name}
+                  </a>
+                ))}
+              </div>
             </div>
-          </div>
+          ))}
         </div>
       </div>
 
@@ -428,17 +571,30 @@ export default function DocsContent() {
         <section id="authentication" className="space-y-4">
           <h2 className="text-2xl font-semibold text-[var(--text)]">Authentication</h2>
           <p className="text-[var(--text-2)] leading-relaxed">
-            Requests to the model endpoints (<code className="text-[13px] font-mono text-[var(--text)]">/api/v1/models/*</code>) must include your workspace API key in the <code className="text-[13px] font-mono text-[var(--text)]">api-key</code> header. You can create and revoke API keys in the <a href="/dashboard/api-keys" className="text-[var(--accent)] hover:underline">Dashboard</a>; a new key is shown only once, so store it securely and keep it server-side. Listing providers is public and does not require an API key.
+            Requests to native model endpoints (<code className="text-[13px] font-mono text-[var(--text)]">/api/v1/models/*</code>) require your workspace API key in the <code className="text-[13px] font-mono text-[var(--text)]">api-key</code> header. OpenAI-compatible endpoints (<code className="text-[13px] font-mono text-[var(--text)]">/v1/chat/completions</code>, <code className="text-[13px] font-mono text-[var(--text)]">/v1/models</code>) accept <code className="text-[13px] font-mono text-[var(--text)]">Authorization: Bearer &lt;YOUR_API_KEY&gt;</code>, and the Anthropic-compatible endpoint (<code className="text-[13px] font-mono text-[var(--text)]">/v1/messages</code>) accepts either <code className="text-[13px] font-mono text-[var(--text)]">x-api-key</code> or <code className="text-[13px] font-mono text-[var(--text)]">Authorization: Bearer &lt;YOUR_API_KEY&gt;</code>. You can create and revoke API keys in the <a href="/dashboard/api-keys" className="text-[var(--accent)] hover:underline">Dashboard</a>; a new key is shown only once, so store it securely and keep it server-side. Listing providers is public and does not require an API key.
           </p>
-          <div className="bg-[#1c1c1c] rounded-xl p-5 font-mono text-sm overflow-x-auto border border-white/5 shadow-lg">
+          <div className="bg-[#1c1c1c] rounded-xl p-5 font-mono text-sm overflow-x-auto border border-white/5 shadow-lg space-y-1.5">
             <div className="flex items-center gap-2 mb-3 border-b border-white/10 pb-3">
               <span className="w-2 h-2 rounded-full bg-red-400" />
               <span className="w-2 h-2 rounded-full bg-yellow-400" />
               <span className="w-2 h-2 rounded-full bg-green-400" />
-              <span className="ml-2 text-white/20 text-[11px] uppercase tracking-wider">Header Example</span>
+              <span className="ml-2 text-white/20 text-[11px] uppercase tracking-wider">Header Examples</span>
             </div>
-            <span className="text-white/40">api-key: </span>
-            <span className="text-[#86efac]">&lt;YOUR_API_KEY&gt;</span>
+            <div>
+              <span className="text-white/40">api-key: </span>
+              <span className="text-[#86efac]">&lt;YOUR_API_KEY&gt;</span>
+              <span className="text-white/30">  # /api/v1/models/*</span>
+            </div>
+            <div>
+              <span className="text-white/40">Authorization: </span>
+              <span className="text-[#86efac]">Bearer &lt;YOUR_API_KEY&gt;</span>
+              <span className="text-white/30">  # /v1/chat/completions, /v1/models, /v1/messages</span>
+            </div>
+            <div>
+              <span className="text-white/40">x-api-key: </span>
+              <span className="text-[#86efac]">&lt;YOUR_API_KEY&gt;</span>
+              <span className="text-white/30">  # /v1/messages</span>
+            </div>
           </div>
         </section>
 

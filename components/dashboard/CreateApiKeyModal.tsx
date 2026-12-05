@@ -5,7 +5,7 @@ import Modal from "@/components/ui/Modal";
 import Spinner from "@/components/ui/Spinner";
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/components/ui/Toast";
-import { createApiKey } from "@/lib/api";
+import { createApiKey, formatMutationError } from "@/lib/api";
 
 export default function CreateApiKeyModal({
   open,
@@ -20,6 +20,7 @@ export default function CreateApiKeyModal({
   const { addToast } = useToast();
   const [name, setName] = useState("");
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [createdKey, setCreatedKey] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -32,6 +33,7 @@ export default function CreateApiKeyModal({
     }
 
     setLoading(true);
+    setError(null);
     try {
       const res = await createApiKey(token, activeWorkspace.id, name.trim());
       const key = res.data.token;
@@ -42,7 +44,9 @@ export default function CreateApiKeyModal({
 
       addToast("success", "API key created. Copy it now — you won't see it again.");
     } catch (err) {
-      addToast("error", err instanceof Error ? err.message : "Failed to create API key.");
+      const msg = formatMutationError(err, "Failed to create API key.");
+      setError(msg);
+      addToast("error", msg);
     } finally {
       setLoading(false);
     }
@@ -50,6 +54,7 @@ export default function CreateApiKeyModal({
 
   function handleClose() {
     setName("");
+    setError(null);
     setCreatedKey(null);
     setCopied(false);
     onClose();
@@ -161,6 +166,22 @@ export default function CreateApiKeyModal({
               Give your key a descriptive name so you can identify it later.
             </p>
           </div>
+
+          {error && (
+            <div
+              style={{
+                background: "var(--danger-light)",
+                color: "var(--danger)",
+                padding: "10px 12px",
+                borderRadius: "var(--radius-sm)",
+                fontSize: 12.5,
+                marginBottom: 16,
+                border: "1px solid rgba(220, 38, 38, 0.2)"
+              }}
+            >
+              {error}
+            </div>
+          )}
 
           <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
             <button

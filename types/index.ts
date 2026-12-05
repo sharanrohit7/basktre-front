@@ -61,6 +61,34 @@ export interface BYOKCredentialResponse {
   };
 }
 
+export interface WorkspaceFallback {
+  primary_model: string;
+  fallback_models: string[];
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface WorkspaceFallbacksResponse {
+  success: boolean;
+  data: {
+    fallbacks: WorkspaceFallback[];
+  };
+}
+
+export interface PutFallbackRequest {
+  fallback_models: string[];
+  is_active?: boolean;
+}
+
+export interface PutFallbackResponse {
+  success: boolean;
+  data: {
+    fallback: WorkspaceFallback;
+    warnings?: string[];
+  };
+}
+
 // ─── API Keys ────────────────────────────────────────
 
 export interface ApiKeyResponse {
@@ -99,6 +127,8 @@ export interface Provider {
   tag: string;
   input_cost_per_1m: number;
   output_cost_per_1m: number;
+  is_tools_supported?: boolean;
+  capabilities?: Record<string, unknown>;
 }
 
 export interface ProvidersResponse {

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useAuth } from "@/lib/auth";
-import { getApiKeys, revokeApiKey } from "@/lib/api";
+import { getApiKeys, revokeApiKey, formatMutationError } from "@/lib/api";
 import type { ApiKey } from "@/types";
 import ApiKeyTable from "@/components/dashboard/ApiKeyTable";
 import CreateApiKeyModal from "@/components/dashboard/CreateApiKeyModal";
@@ -31,9 +31,9 @@ export default function ApiKeysPage() {
       // Filter out soft-deleted keys
       const activeKeys = (res.data?.api_keys ?? []).filter((k) => k.status !== "deleted");
       setKeys(activeKeys);
-    } catch (e: any) {
+    } catch (e: unknown) {
       if (activeWsIdRef.current !== wsId) return;
-      setError(e.message || "Failed to load API keys");
+      setError(formatMutationError(e, "Failed to load API keys"));
     } finally {
       if (activeWsIdRef.current !== wsId) return;
       setLoading(false);
@@ -57,9 +57,9 @@ export default function ApiKeysPage() {
       if (activeWsIdRef.current !== wsId) return;
       // Remove from local state
       setKeys((prev) => prev.filter((k) => k.id !== keyId));
-    } catch (e: any) {
+    } catch (e: unknown) {
       if (activeWsIdRef.current !== wsId) return;
-      setError(e.message || "Failed to revoke key");
+      setError(formatMutationError(e, "Failed to revoke key"));
     }
   }
 
