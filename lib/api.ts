@@ -1,6 +1,5 @@
 import { env } from "@/config/env";
 import type {
-  WaitlistResponse,
   GoogleLoginResponse,
   CreateWorkspaceResponse,
   InferenceMode,
@@ -13,7 +12,6 @@ import type {
   DailyUsageResponse,
   TransactionsResponse,
   WalletResponse,
-  GetModelsResponse,
   BYOKCredentialsResponse,
   BYOKCredentialResponse
 } from "@/types";
@@ -50,15 +48,6 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   return response.json();
 }
 
-// ─── Waitlist ────────────────────────────────────────
-
-export async function joinWaitlist(email: string): Promise<WaitlistResponse> {
-  return request<WaitlistResponse>("/waitlist", {
-    method: "POST",
-    body: JSON.stringify({ email })
-  });
-}
-
 // ─── Auth ────────────────────────────────────────────
 
 export async function googleLogin(googleIdToken: string): Promise<GoogleLoginResponse> {
@@ -72,13 +61,6 @@ export async function googleLogin(googleIdToken: string): Promise<GoogleLoginRes
 
 export async function listProviders(): Promise<ProvidersResponse> {
   return request<ProvidersResponse>("/providers", { method: "GET" });
-}
-
-export async function getModels(token: string, providerTag: string): Promise<GetModelsResponse> {
-  return request<GetModelsResponse>(`/models/list?tag=${providerTag}`, {
-    method: "GET",
-    headers: { Authorization: `Bearer ${token}` }
-  });
 }
 
 // ─── Workspace ───────────────────────────────────────

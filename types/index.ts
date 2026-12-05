@@ -1,21 +1,3 @@
-export interface WaitlistRequest {
-  email: string;
-}
-
-export interface WaitlistResponse {
-  message: string;
-}
-
-export interface FAQItem {
-  question: string;
-  answer: string;
-}
-
-export interface NavLink {
-  label: string;
-  href: string;
-}
-
 // ─── Auth ────────────────────────────────────────────
 
 export interface User {
@@ -42,12 +24,6 @@ export interface AuthState {
 // ─── Workspace ───────────────────────────────────────
 
 export type InferenceMode = "managed" | "byok";
-
-export interface CreateWorkspaceRequest {
-  workspace_code: string;
-  workspace_name: string;
-  inference_mode: InferenceMode;
-}
 
 export interface Workspace {
   id: number;
@@ -86,10 +62,6 @@ export interface BYOKCredentialResponse {
 }
 
 // ─── API Keys ────────────────────────────────────────
-
-export interface CreateApiKeyRequest {
-  name: string;
-}
 
 export interface ApiKeyResponse {
   success: boolean;
@@ -220,20 +192,5 @@ export interface TransactionsResponse {
   success: boolean;
   data: {
     transactions: WalletTransaction[];
-  };
-}
-
-export interface ModelInfo {
-  id: string;
-  name: string;
-  context_limit?: number;
-  type?: string;
-}
-
-export interface GetModelsResponse {
-  success: boolean;
-  data: {
-    provider: string;
-    models: ModelInfo[];
   };
 }

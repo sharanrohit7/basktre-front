@@ -532,13 +532,6 @@ const styles: Record<string, React.CSSProperties> = {
     color: "var(--text)",
     borderLeftColor: "var(--accent)",
   },
-  sidebarDot: {
-    width: 6,
-    height: 6,
-    borderRadius: "50%",
-    background: "var(--text-3)",
-    flexShrink: 0,
-  },
   sidebarAvatar: {
     width: 22,
     height: 22,
