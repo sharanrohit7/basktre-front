@@ -26,16 +26,11 @@ export default function Hero() {
           0%, 100% { opacity: 1; }
           50%       { opacity: 0.45; }
         }
-        @keyframes ticker {
-          0%   { transform: translateX(0); }
-          100% { transform: translateX(-50%); }
-        }
         .hero-fade { animation: heroFadeUp 0.55s ease both; }
         .hero-fade-1 { animation-delay: 0.05s; }
         .hero-fade-2 { animation-delay: 0.15s; }
         .hero-fade-3 { animation-delay: 0.25s; }
         .hero-fade-4 { animation-delay: 0.35s; }
-        .hero-copy-btn:hover { background: rgba(255,255,255,0.12) !important; }
       `}</style>
 
       <section className="mx-auto grid min-h-[calc(100vh-56px)] max-w-[1080px] grid-cols-1 items-center gap-16 px-12 pb-24 pt-16 lg:grid-cols-2">

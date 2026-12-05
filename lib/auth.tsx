@@ -24,6 +24,8 @@ interface AuthContextValue extends AuthState {
   login: (googleIdToken: string) => Promise<User>;
   logout: () => void;
   addWorkspace: (ws: Workspace) => void;
+  updateWorkspaceInState: (ws: Workspace) => void;
+  removeWorkspace: (workspaceId: number) => void;
   setActiveWorkspace: (ws: Workspace) => void;
   refreshWorkspaces: () => Promise<void>;
 }
@@ -67,6 +69,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         localStorage.removeItem(STORAGE_KEY_ACTIVE_WS);
       }
     } catch (err) {
+      const storedActiveWs = localStorage.getItem(STORAGE_KEY_ACTIVE_WS);
+      if (storedActiveWs) {
+        try {
+          const parsed: Workspace = JSON.parse(storedActiveWs);
+          setWorkspaces((prev) => (prev.length > 0 ? prev : [parsed]));
+        } catch { /* ignore */ }
+      }
       if (process.env.NODE_ENV === "development") {
         console.warn("[basktre:auth] Failed to fetch workspaces:", err);
       }
@@ -147,19 +156,43 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const addWorkspace = useCallback((ws: Workspace) => {
-    setWorkspaces((prev) => {
-      const next = [...prev, ws];
-      return next;
-    });
-    // Auto-select if first workspace
+    setWorkspaces((prev) =>
+      prev.some((existing) => existing.id === ws.id)
+        ? prev.map((existing) => (existing.id === ws.id ? ws : existing))
+        : [...prev, ws]
+    );
+    setActiveWorkspaceState(ws);
+    localStorage.setItem(STORAGE_KEY_ACTIVE_WS, JSON.stringify(ws));
+  }, []);
+
+  const updateWorkspaceInState = useCallback((ws: Workspace) => {
+    setWorkspaces((prev) => prev.map((existing) => (existing.id === ws.id ? ws : existing)));
     setActiveWorkspaceState((current) => {
-      if (!current) {
+      if (current?.id === ws.id) {
         localStorage.setItem(STORAGE_KEY_ACTIVE_WS, JSON.stringify(ws));
         return ws;
       }
       return current;
     });
   }, []);
+
+  const removeWorkspace = useCallback(
+    (workspaceId: number) => {
+      const next = workspaces.filter((existing) => existing.id !== workspaceId);
+      setWorkspaces(next);
+      setActiveWorkspaceState((current) => {
+        if (current?.id !== workspaceId) return current;
+        const fallback = next[0] ?? null;
+        if (fallback) {
+          localStorage.setItem(STORAGE_KEY_ACTIVE_WS, JSON.stringify(fallback));
+        } else {
+          localStorage.removeItem(STORAGE_KEY_ACTIVE_WS);
+        }
+        return fallback;
+      });
+    },
+    [workspaces]
+  );
 
   const setActiveWorkspace = useCallback((ws: Workspace) => {
     setActiveWorkspaceState(ws);
@@ -183,10 +216,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       login,
       logout,
       addWorkspace,
+      updateWorkspaceInState,
+      removeWorkspace,
       setActiveWorkspace,
       refreshWorkspaces
     }),
-    [user, token, workspaces, activeWorkspace, isLoading, login, logout, addWorkspace, setActiveWorkspace, refreshWorkspaces]
+    [
+      user,
+      token,
+      workspaces,
+      activeWorkspace,
+      isLoading,
+      login,
+      logout,
+      addWorkspace,
+      updateWorkspaceInState,
+      removeWorkspace,
+      setActiveWorkspace,
+      refreshWorkspaces
+    ]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

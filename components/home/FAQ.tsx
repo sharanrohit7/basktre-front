@@ -46,10 +46,6 @@ export default function FAQ() {
   return (
     <>
       <style>{`
-        .faq-answer {
-          overflow: hidden;
-          transition: max-height 0.3s ease, opacity 0.25s ease;
-        }
         .faq-icon {
           transition: transform 0.25s ease;
         }

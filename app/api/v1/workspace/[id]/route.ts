@@ -38,6 +38,5 @@ async function proxy(request: NextRequest, { params }: { params: Promise<{ id: s
   }
 }
 
-export const GET = proxy;
 export const PUT = proxy;
 export const DELETE = proxy;

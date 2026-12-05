@@ -1,8 +1,8 @@
 import { env } from "@/config/env";
 import type {
-  WaitlistResponse,
   GoogleLoginResponse,
   CreateWorkspaceResponse,
+  InferenceMode,
   ApiKeyResponse,
   ApiKeyListResponse,
   ApiKeyDeleteResponse,
@@ -12,10 +12,39 @@ import type {
   DailyUsageResponse,
   TransactionsResponse,
   WalletResponse,
-  GetModelsResponse,
   BYOKCredentialsResponse,
-  BYOKCredentialResponse
+  BYOKCredentialResponse,
+  WorkspaceFallbacksResponse,
+  PutFallbackRequest,
+  PutFallbackResponse,
+  ModelsByProvidersResponse
 } from "@/types";
+
+export class ApiError extends Error {
+  status: number;
+  code?: string;
+
+  constructor(message: string, status: number, code?: string) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.code = code;
+  }
+}
+
+export function isForbiddenError(err: unknown): boolean {
+  return err instanceof ApiError && err.status === 403;
+}
+
+export function formatMutationError(err: unknown, fallback: string): string {
+  if (err instanceof ApiError) {
+    if (err.status === 403) {
+      return err.message;
+    }
+    return err.message || fallback;
+  }
+  return err instanceof Error && err.message ? err.message : fallback;
+}
 
 /** Resolve at call time so NEXT_PUBLIC_* is inlined correctly in the client bundle. */
 function apiBaseUrl(): string {
@@ -43,19 +72,20 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     if (process.env.NODE_ENV === "development" && typeof window !== "undefined") {
       console.debug("[basktre:api] error", response.status, error);
     }
-    throw new Error(error?.error?.message ?? error?.message ?? `Request failed: ${response.status}`);
+    const rawMessage: string | undefined = error?.error?.message ?? error?.message;
+    const code: string | undefined = error?.error?.code ?? error?.code;
+    let message = rawMessage ?? `Request failed: ${response.status}`;
+    if (response.status === 403) {
+      if (!rawMessage || /^forbidden$/i.test(rawMessage.trim())) {
+        message = "Permission denied: workspace owner or admin access is required.";
+      } else if (!/owner|admin/i.test(rawMessage)) {
+        message = `Permission denied (owner or admin required): ${rawMessage}`;
+      }
+    }
+    throw new ApiError(message, response.status, code);
   }
 
   return response.json();
-}
-
-// ─── Waitlist ────────────────────────────────────────
-
-export async function joinWaitlist(email: string): Promise<WaitlistResponse> {
-  return request<WaitlistResponse>("/waitlist", {
-    method: "POST",
-    body: JSON.stringify({ email })
-  });
 }
 
 // ─── Auth ────────────────────────────────────────────
@@ -73,20 +103,13 @@ export async function listProviders(): Promise<ProvidersResponse> {
   return request<ProvidersResponse>("/providers", { method: "GET" });
 }
 
-export async function getModels(token: string, providerTag: string): Promise<GetModelsResponse> {
-  return request<GetModelsResponse>(`/models/list?tag=${providerTag}`, {
-    method: "GET",
-    headers: { Authorization: `Bearer ${token}` }
-  });
-}
-
 // ─── Workspace ───────────────────────────────────────
 
 export async function createWorkspace(
   token: string,
   workspaceCode: string,
   workspaceName: string,
-  inferenceMode: "managed" | "byok"
+  inferenceMode: InferenceMode = "managed"
 ): Promise<CreateWorkspaceResponse> {
   return request<CreateWorkspaceResponse>("/workspace", {
     method: "POST",
@@ -146,13 +169,13 @@ export async function getWorkspacesByUser(token: string, userId: number): Promis
 export async function updateWorkspace(
   token: string,
   workspaceId: number,
-  updates: { name?: string; rate_limit_per_min?: number; monthly_token_limit?: number }
+  updates: { workspace_name?: string; rate_limit_per_min?: number; monthly_token_limit?: number }
 ): Promise<{ success: boolean }> {
   return request<{ success: boolean }>(`/workspace/${workspaceId}`, {
     method: "PUT",
     headers: { Authorization: `Bearer ${token}` },
     body: JSON.stringify({
-      workspace_name: updates.name,
+      workspace_name: updates.workspace_name,
       rate_limit_per_min: updates.rate_limit_per_min,
       monthly_token_limit: updates.monthly_token_limit
     })
@@ -187,6 +210,62 @@ export async function deleteBYOKCredential(token: string, workspaceId: number, p
     method: "DELETE",
     headers: { Authorization: `Bearer ${token}` }
   });
+}
+
+export async function getModelsByProviders(
+  token: string,
+  providerTags: string[]
+): Promise<ModelsByProvidersResponse> {
+  const tags = Array.from(
+    new Set(providerTags.map((tag) => tag.trim().toLowerCase()).filter(Boolean))
+  );
+  const query = new URLSearchParams({ provider_tags: tags.join(",") });
+  return request<ModelsByProvidersResponse>(`/models/by-providers?${query.toString()}`, {
+    method: "GET",
+    headers: { Authorization: `Bearer ${token}` }
+  });
+}
+
+// ─── Workspace Fallbacks ─────────────────────────────
+
+export async function listFallbacks(
+  token: string,
+  workspaceId: number
+): Promise<WorkspaceFallbacksResponse> {
+  return request<WorkspaceFallbacksResponse>(`/workspace/${workspaceId}/fallbacks`, {
+    method: "GET",
+    headers: { Authorization: `Bearer ${token}` }
+  });
+}
+
+export async function putFallback(
+  token: string,
+  workspaceId: number,
+  primaryModelTag: string,
+  payload: PutFallbackRequest
+): Promise<PutFallbackResponse> {
+  return request<PutFallbackResponse>(
+    `/workspace/${workspaceId}/fallbacks/${encodeURIComponent(primaryModelTag)}`,
+    {
+      method: "PUT",
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload)
+    }
+  );
+}
+
+export async function deleteFallback(
+  token: string,
+  workspaceId: number,
+  primaryModelTag: string
+): Promise<{ success: boolean; message?: string }> {
+  return request<{ success: boolean; message?: string }>(
+    `/workspace/${workspaceId}/fallbacks/${encodeURIComponent(primaryModelTag)}`,
+    {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${token}` }
+    }
+  );
 }
 
 export async function deleteWorkspace(token: string, workspaceId: number): Promise<{ success: boolean }> {

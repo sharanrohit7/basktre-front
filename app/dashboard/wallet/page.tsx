@@ -1,10 +1,44 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { useAuth } from "@/lib/auth";
 import { getWallet, getWalletTransactions } from "@/lib/api";
 import type { WorkspaceWallet, WalletTransaction } from "@/types";
 import EmptyState from "@/components/dashboard/EmptyState";
+import CreateWorkspaceModal from "@/components/dashboard/CreateWorkspaceModal";
+
+const REFERENCE_TYPE_LABELS: Record<string, string> = {
+  llm_request: "LLM request",
+  manual_credit: "Manual credit",
+  gateway_credit: "Wallet top-up",
+  refund: "Refund",
+  adjustment: "Balance adjustment",
+};
+
+function isCreditTransaction(tx: WalletTransaction): boolean {
+  const type = tx.transaction_type?.toLowerCase();
+  if (type === "credit") return true;
+  if (type === "debit") return false;
+  if (tx.balance_after != null && tx.balance_before != null) {
+    return tx.balance_after >= tx.balance_before;
+  }
+  return tx.amount >= 0;
+}
+
+function formatTransactionAmount(amount: number): string {
+  const abs = Math.abs(Number(amount) || 0);
+  const decimals = abs > 0 && abs < 0.01 ? 6 : 4;
+  return `$${abs.toFixed(decimals)}`;
+}
+
+function formatTransactionDescription(tx: WalletTransaction): string {
+  if (tx.description) return tx.description;
+  const refLabel = tx.reference_type
+    ? (REFERENCE_TYPE_LABELS[tx.reference_type] ?? tx.reference_type.replace(/_/g, " "))
+    : "";
+  if (refLabel && tx.reference_id) return `${refLabel} (${tx.reference_id})`;
+  return refLabel || tx.reference_id || "—";
+}
 
 export default function WalletPage() {
   const { activeWorkspace, token } = useAuth();
@@ -12,25 +46,39 @@ export default function WalletPage() {
   const [transactions, setTransactions] = useState<WalletTransaction[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [showCreateWs, setShowCreateWs] = useState(false);
+
+  const activeWsIdRef = useRef<number | undefined>(activeWorkspace?.id);
+  activeWsIdRef.current = activeWorkspace?.id;
 
   const load = useCallback(async () => {
     if (!activeWorkspace || !token) return;
+    const wsId = activeWorkspace.id;
 
     setLoading(true);
     setError(null);
     try {
       const [walletRes, txRes] = await Promise.all([
-        getWallet(token, activeWorkspace.id),
-        getWalletTransactions(token, activeWorkspace.id),
+        getWallet(token, wsId),
+        getWalletTransactions(token, wsId),
       ]);
+      if (activeWsIdRef.current !== wsId) return;
       setWallet(walletRes.data?.wallet || null);
       setTransactions(txRes.data?.transactions || []);
     } catch (e: any) {
+      if (activeWsIdRef.current !== wsId) return;
       setError(e.message || "Failed to load wallet data");
     } finally {
+      if (activeWsIdRef.current !== wsId) return;
       setLoading(false);
     }
   }, [activeWorkspace, token]);
+
+  useEffect(() => {
+    setWallet(null);
+    setTransactions([]);
+    setError(null);
+  }, [activeWorkspace?.id]);
 
   useEffect(() => {
     load();
@@ -38,10 +86,24 @@ export default function WalletPage() {
 
   if (!activeWorkspace) {
     return (
-      <EmptyState
-        headline="No workspace selected"
-        subtext="Please select or create a workspace to view its wallet."
-      />
+      <>
+        <EmptyState
+          headline="No workspace selected"
+          subtext="Please select or create a workspace to view its wallet."
+          action={
+            <button
+              onClick={() => setShowCreateWs(true)}
+              className="btn-accent"
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              </svg>
+              Create a workspace
+            </button>
+          }
+        />
+        <CreateWorkspaceModal open={showCreateWs} onClose={() => setShowCreateWs(false)} />
+      </>
     );
   }
 
@@ -143,42 +205,59 @@ export default function WalletPage() {
                 </tr>
               </thead>
               <tbody>
-                {transactions.map((tx) => (
-                  <tr key={tx.id} style={{ borderBottom: "1px solid var(--border)" }}>
-                    <td style={{ padding: "14px 12px 14px 0", color: "var(--text-3)", whiteSpace: "nowrap" }}>
-                      {new Date(tx.created_at).toLocaleDateString()}
-                    </td>
-                    <td style={{ padding: "14px 12px 14px 0", color: "var(--text-2)" }}>
-                      {tx.description || tx.reference_id}
-                    </td>
-                    <td style={{ padding: "14px 12px 14px 0", color: "var(--text-2)" }}>
-                      <span style={{
-                        display: "inline-block",
-                        fontSize: 11,
-                        padding: "2px 8px",
-                        borderRadius: "var(--radius-sm)",
-                        background: "var(--tag-bg)",
-                        color: "var(--text-2)"
-                      }}>
-                        {tx.transaction_type}
-                      </span>
-                    </td>
-                    <td style={{ 
-                      padding: "14px 12px 14px 0", 
-                      fontFamily: "var(--font-mono)",
-                      textAlign: "right",
-                      color: tx.amount < 0 ? "var(--text)" : "var(--success)",
-                      fontWeight: 500
-                    }}>
-                      {tx.amount > 0 ? "+" : ""}{tx.amount.toFixed(4)}
-                    </td>
-                  </tr>
-                ))}
+                {transactions.map((tx) => {
+                  const isCredit = isCreditTransaction(tx);
+                  return (
+                    <tr key={tx.id} style={{ borderBottom: "1px solid var(--border)" }}>
+                      <td style={{ padding: "14px 12px 14px 0", color: "var(--text-3)", whiteSpace: "nowrap" }}>
+                        {new Date(tx.created_at).toLocaleString([], {
+                          month: "short",
+                          day: "numeric",
+                          year: "numeric",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </td>
+                      <td style={{ padding: "14px 12px 14px 0", color: "var(--text-2)" }}>
+                        {formatTransactionDescription(tx)}
+                      </td>
+                      <td style={{ padding: "14px 12px 14px 0", color: "var(--text-2)" }}>
+                        <span
+                          style={{
+                            display: "inline-block",
+                            fontSize: 11,
+                            fontWeight: 500,
+                            padding: "2px 8px",
+                            borderRadius: "var(--radius-sm)",
+                            background: isCredit ? "var(--success-light)" : "var(--tag-bg)",
+                            color: isCredit ? "var(--success)" : "var(--text-2)",
+                            border: `1px solid ${isCredit ? "rgba(22, 163, 74, 0.2)" : "var(--border)"}`,
+                          }}
+                        >
+                          {isCredit ? "Added" : "Deducted"}
+                        </span>
+                      </td>
+                      <td
+                        style={{
+                          padding: "14px 12px 14px 0",
+                          fontFamily: "var(--font-mono)",
+                          textAlign: "right",
+                          color: isCredit ? "var(--success)" : "var(--text)",
+                          fontWeight: 500,
+                        }}
+                      >
+                        {formatTransactionAmount(tx.amount)}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
         )}
       </div>
+
+      <CreateWorkspaceModal open={showCreateWs} onClose={() => setShowCreateWs(false)} />
     </div>
   );
 }

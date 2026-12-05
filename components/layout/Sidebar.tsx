@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import type { Workspace } from "@/types";
+import CreateWorkspaceModal from "@/components/dashboard/CreateWorkspaceModal";
 
 const navItems = [
   {
@@ -82,22 +83,48 @@ export default function Sidebar() {
   const pathname = usePathname();
   const { user, workspaces, activeWorkspace, setActiveWorkspace, logout } = useAuth();
   const [wsDropdownOpen, setWsDropdownOpen] = useState(false);
+  const [showCreateWs, setShowCreateWs] = useState(false);
+  const wsWrapperRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!wsDropdownOpen) return;
+
+    function handleMouseDown(e: MouseEvent) {
+      if (wsWrapperRef.current && !wsWrapperRef.current.contains(e.target as Node)) {
+        setWsDropdownOpen(false);
+      }
+    }
+
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setWsDropdownOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handleMouseDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleMouseDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [wsDropdownOpen]);
 
   return (
-    <aside
-      style={{
-        position: "fixed",
-        top: 0,
-        left: 0,
-        bottom: 0,
-        width: "var(--sidebar-width)",
-        background: "var(--sidebar-bg)",
-        display: "flex",
-        flexDirection: "column",
-        zIndex: 50,
-        borderRight: "1px solid var(--sidebar-border)"
-      }}
-    >
+    <>
+      <aside
+        style={{
+          position: "fixed",
+          top: 0,
+          left: 0,
+          bottom: 0,
+          width: "var(--sidebar-width)",
+          background: "var(--sidebar-bg)",
+          display: "flex",
+          flexDirection: "column",
+          zIndex: 50,
+          borderRight: "1px solid var(--sidebar-border)"
+        }}
+      >
       {/* ─── Top: Logo + workspace ─── */}
       <div
         style={{
@@ -137,8 +164,20 @@ export default function Sidebar() {
         </Link>
 
         {/* Workspace switcher */}
-        <div style={{ position: "relative" }}>
+        <div
+          style={{
+            fontSize: 10,
+            letterSpacing: "0.08em",
+            textTransform: "uppercase",
+            color: "rgba(255,255,255,0.45)",
+            marginBottom: 6
+          }}
+        >
+          Workspace
+        </div>
+        <div ref={wsWrapperRef} style={{ position: "relative" }}>
           <button
+            type="button"
             onClick={() => setWsDropdownOpen(!wsDropdownOpen)}
             aria-label="Switch workspace"
             aria-expanded={wsDropdownOpen}
@@ -158,8 +197,30 @@ export default function Sidebar() {
               transition: "background 0.15s"
             }}
           >
-            <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-              {activeWorkspace?.name ?? "No workspace"}
+            <span
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 5,
+                minWidth: 0,
+                flex: 1,
+                textAlign: "left"
+              }}
+            >
+              <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                {activeWorkspace ? activeWorkspace.name : "No workspace"}
+              </span>
+              {activeWorkspace?.inference_mode && (
+                <span
+                  style={{
+                    flexShrink: 0,
+                    fontSize: 11.5,
+                    color: "rgba(255,255,255,0.45)"
+                  }}
+                >
+                  ({activeWorkspace.inference_mode})
+                </span>
+              )}
             </span>
             <svg width="12" height="12" viewBox="0 0 12 12" fill="none" style={{ flexShrink: 0 }}>
               <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
@@ -182,55 +243,137 @@ export default function Sidebar() {
                 boxShadow: "var(--shadow-lg)"
               }}
             >
-              {workspaces.map((ws: Workspace) => (
-                <button
-                  key={ws.id}
-                  onClick={() => {
-                    setActiveWorkspace(ws);
-                    setWsDropdownOpen(false);
-                  }}
-                  style={{
-                    display: "block",
-                    width: "100%",
-                    padding: "8px 12px",
-                    border: "none",
-                    background:
-                      activeWorkspace?.id === ws.id ? "rgba(255,255,255,0.08)" : "transparent",
-                    color:
-                      activeWorkspace?.id === ws.id
-                        ? "var(--sidebar-text-active)"
-                        : "var(--sidebar-text)",
-                    fontSize: 13,
-                    textAlign: "left",
-                    cursor: "pointer",
-                    transition: "background 0.15s"
-                  }}
-                  onMouseEnter={(e) => {
-                    if (activeWorkspace?.id !== ws.id) {
-                      e.currentTarget.style.background = "rgba(255,255,255,0.05)";
-                    }
-                  }}
-                  onMouseLeave={(e) => {
-                    if (activeWorkspace?.id !== ws.id) {
-                      e.currentTarget.style.background = "transparent";
-                    }
-                  }}
-                >
-                  {ws.name}
-                </button>
-              ))}
-              {workspaces.length === 0 && (
-                <div
-                  style={{
-                    padding: "12px",
-                    color: "rgba(255,255,255,0.4)",
-                    fontSize: 12,
-                    textAlign: "center"
-                  }}
-                >
-                  No workspaces yet
-                </div>
-              )}
+              <div style={{ maxHeight: 240, overflowY: "auto" }}>
+                {workspaces.map((ws: Workspace) => {
+                  const isActive = activeWorkspace?.id === ws.id;
+                  return (
+                    <button
+                      key={ws.id}
+                      type="button"
+                      onClick={() => {
+                        setActiveWorkspace(ws);
+                        setWsDropdownOpen(false);
+                      }}
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: 8,
+                        width: "100%",
+                        padding: "8px 12px",
+                        border: "none",
+                        background: isActive ? "rgba(255,255,255,0.08)" : "transparent",
+                        color: isActive ? "var(--sidebar-text-active)" : "var(--sidebar-text)",
+                        fontSize: 13,
+                        textAlign: "left",
+                        cursor: "pointer",
+                        transition: "background 0.15s"
+                      }}
+                      onMouseEnter={(e) => {
+                        if (!isActive) {
+                          e.currentTarget.style.background = "rgba(255,255,255,0.05)";
+                        }
+                      }}
+                      onMouseLeave={(e) => {
+                        if (!isActive) {
+                          e.currentTarget.style.background = "transparent";
+                        }
+                      }}
+                    >
+                      <span
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 5,
+                          minWidth: 0,
+                          flex: 1
+                        }}
+                      >
+                        <span
+                          style={{
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap"
+                          }}
+                        >
+                          {ws.name}
+                        </span>
+                        {ws.inference_mode && (
+                          <span
+                            style={{
+                              flexShrink: 0,
+                              fontSize: 11.5,
+                              color: "rgba(255,255,255,0.45)"
+                            }}
+                          >
+                            ({ws.inference_mode})
+                          </span>
+                        )}
+                      </span>
+                      {isActive && (
+                        <svg
+                          width="13"
+                          height="13"
+                          viewBox="0 0 14 14"
+                          fill="none"
+                          style={{ flexShrink: 0, color: "var(--sidebar-accent)" }}
+                        >
+                          <path
+                            d="M3 7.5L5.5 10L11 4.5"
+                            stroke="currentColor"
+                            strokeWidth="1.75"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      )}
+                    </button>
+                  );
+                })}
+                {workspaces.length === 0 && (
+                  <div
+                    style={{
+                      padding: "12px",
+                      color: "rgba(255,255,255,0.4)",
+                      fontSize: 12,
+                      textAlign: "center"
+                    }}
+                  >
+                    No workspaces yet
+                  </div>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setWsDropdownOpen(false);
+                  setShowCreateWs(true);
+                }}
+                style={{
+                  display: "block",
+                  width: "100%",
+                  padding: "8px 12px",
+                  border: "none",
+                  borderTop: "1px solid var(--sidebar-border)",
+                  background: "transparent",
+                  color: "var(--sidebar-text)",
+                  fontSize: 12.5,
+                  fontWeight: 500,
+                  textAlign: "left",
+                  cursor: "pointer",
+                  transition: "background 0.15s, color 0.15s"
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.background = "rgba(255,255,255,0.05)";
+                  e.currentTarget.style.color = "var(--sidebar-text-active)";
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = "transparent";
+                  e.currentTarget.style.color = "var(--sidebar-text)";
+                }}
+              >
+                + New workspace
+              </button>
             </div>
           )}
         </div>
@@ -369,6 +512,8 @@ export default function Sidebar() {
           Sign out
         </button>
       </div>
-    </aside>
+      </aside>
+      <CreateWorkspaceModal open={showCreateWs} onClose={() => setShowCreateWs(false)} />
+    </>
   );
 }

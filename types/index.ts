@@ -1,21 +1,3 @@
-export interface WaitlistRequest {
-  email: string;
-}
-
-export interface WaitlistResponse {
-  message: string;
-}
-
-export interface FAQItem {
-  question: string;
-  answer: string;
-}
-
-export interface NavLink {
-  label: string;
-  href: string;
-}
-
 // ─── Auth ────────────────────────────────────────────
 
 export interface User {
@@ -41,18 +23,14 @@ export interface AuthState {
 
 // ─── Workspace ───────────────────────────────────────
 
-export interface CreateWorkspaceRequest {
-  workspace_code: string;
-  workspace_name: string;
-  inference_mode: "managed" | "byok";
-}
+export type InferenceMode = "managed" | "byok";
 
 export interface Workspace {
   id: number;
   workspace_code: string;
   name: string;
   status: string;
-  inference_mode: "managed" | "byok";
+  inference_mode?: InferenceMode;
 }
 
 export interface CreateWorkspaceResponse {
@@ -83,11 +61,52 @@ export interface BYOKCredentialResponse {
   };
 }
 
-// ─── API Keys ────────────────────────────────────────
-
-export interface CreateApiKeyRequest {
-  name: string;
+export interface WorkspaceFallback {
+  primary_model: string;
+  fallback_models: string[];
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
 }
+
+export interface WorkspaceFallbacksResponse {
+  success: boolean;
+  data: {
+    fallbacks: WorkspaceFallback[];
+  };
+}
+
+export interface PutFallbackRequest {
+  fallback_models: string[];
+  is_active?: boolean;
+}
+
+export interface PutFallbackResponse {
+  success: boolean;
+  data: {
+    fallback: WorkspaceFallback;
+    warnings?: string[];
+  };
+}
+
+export interface ProviderModelOption {
+  id: string;
+  name: string;
+  provider?: string;
+  context_limit?: number;
+  type?: string;
+  is_tools_supported?: boolean;
+}
+
+export interface ModelsByProvidersResponse {
+  success: boolean;
+  data: {
+    provider_tags: string[];
+    models: ProviderModelOption[];
+  };
+}
+
+// ─── API Keys ────────────────────────────────────────
 
 export interface ApiKeyResponse {
   success: boolean;
@@ -125,6 +144,8 @@ export interface Provider {
   tag: string;
   input_cost_per_1m: number;
   output_cost_per_1m: number;
+  is_tools_supported?: boolean;
+  capabilities?: Record<string, unknown>;
 }
 
 export interface ProvidersResponse {
@@ -175,11 +196,14 @@ export interface WorkspaceWallet {
 
 export interface WalletTransaction {
   id: number;
-  wallet_id: number;
+  wallet_id?: number;
   amount: number;
   transaction_type: string;
+  reference_type?: string;
   reference_id: string;
-  description: string;
+  balance_before?: number | null;
+  balance_after?: number | null;
+  description?: string;
   created_at: string;
 }
 
@@ -215,20 +239,5 @@ export interface TransactionsResponse {
   success: boolean;
   data: {
     transactions: WalletTransaction[];
-  };
-}
-
-export interface ModelInfo {
-  id: string;
-  name: string;
-  context_limit?: number;
-  type?: string;
-}
-
-export interface GetModelsResponse {
-  success: boolean;
-  data: {
-    provider: string;
-    models: ModelInfo[];
   };
 }

@@ -1,9 +1,30 @@
 import type { Provider, ProvidersResponse } from "@/types";
 
-export function isProvider(value: unknown): value is Provider {
+function isProvider(value: unknown): value is Provider {
   if (!value || typeof value !== "object") return false;
   const p = value as Record<string, unknown>;
-  return typeof p.name === "string" && typeof p.tag === "string" && typeof p.input_cost_per_1m === "number" && Number.isFinite(p.input_cost_per_1m) && p.input_cost_per_1m >= 0 && typeof p.output_cost_per_1m === "number" && Number.isFinite(p.output_cost_per_1m) && p.output_cost_per_1m >= 0;
+  if (
+    typeof p.name !== "string" ||
+    typeof p.tag !== "string" ||
+    typeof p.input_cost_per_1m !== "number" ||
+    !Number.isFinite(p.input_cost_per_1m) ||
+    p.input_cost_per_1m < 0 ||
+    typeof p.output_cost_per_1m !== "number" ||
+    !Number.isFinite(p.output_cost_per_1m) ||
+    p.output_cost_per_1m < 0
+  ) {
+    return false;
+  }
+  if (p.is_tools_supported !== undefined && typeof p.is_tools_supported !== "boolean") {
+    return false;
+  }
+  if (
+    p.capabilities !== undefined &&
+    (p.capabilities === null || typeof p.capabilities !== "object" || Array.isArray(p.capabilities))
+  ) {
+    return false;
+  }
+  return true;
 }
 
 export function normalizeProviders(value: unknown): Provider[] {
