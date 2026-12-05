@@ -63,7 +63,7 @@ export default function Modal({ open, onClose, title, children, maxWidth = 440 }
         style={{
           position: "fixed",
           inset: 0,
-          background: "rgba(0,0,0,0.4)",
+          background: "rgba(28,30,36,0.35)",
           backdropFilter: "blur(2px)",
           animation: "modal-backdrop-enter 0.2s ease-out"
         }}

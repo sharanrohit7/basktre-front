@@ -76,7 +76,7 @@ export default function ApiKeysPage() {
     return (
       <>
         <div style={{ marginBottom: 32 }}>
-          <h1 style={{ fontSize: 20, fontWeight: 600, marginBottom: 4 }}>Gateway Keys</h1>
+          <h1 className="font-display" style={{ fontSize: 28, lineHeight: 1.1, marginBottom: 6 }}>Gateway keys</h1>
           <p style={{ fontSize: 13, color: "var(--text-3)" }}>Basktre API keys your apps use to call the gateway</p>
         </div>
         <EmptyState
@@ -137,7 +137,7 @@ export default function ApiKeysPage() {
         }}
       >
         <div>
-          <h1 style={{ fontSize: 20, fontWeight: 600, marginBottom: 4 }}>Gateway Keys</h1>
+          <h1 className="font-display" style={{ fontSize: 28, lineHeight: 1.1, marginBottom: 6 }}>Gateway keys</h1>
           <p style={{ fontSize: 13, color: "var(--text-3)" }}>
             Basktre API keys for <strong>{activeWorkspace.name}</strong>. Send one in the <code>api-key</code> header
             (or as <code>Authorization: Bearer</code> on the OpenAI and Anthropic routes).
@@ -162,7 +162,7 @@ export default function ApiKeysPage() {
             borderRadius: "var(--radius-sm)",
             fontSize: 13,
             marginBottom: 24,
-            border: "1px solid rgba(220, 38, 38, 0.2)",
+            border: "1px solid #f1c7c9",
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center"
@@ -174,7 +174,7 @@ export default function ApiKeysPage() {
             style={{
               padding: "4px 10px",
               borderRadius: "var(--radius-sm)",
-              border: "1px solid rgba(220, 38, 38, 0.3)",
+              border: "1px solid #eab4b7",
               background: "transparent",
               color: "var(--danger)",
               fontSize: 12,

@@ -88,8 +88,8 @@ function ToastItem({
     info: "var(--surface)"
   };
   const borderColors: Record<TType, string> = {
-    success: "rgba(22,163,74,0.2)",
-    error: "rgba(220,38,38,0.2)",
+    success: "#cbe6d6",
+    error: "#f1c7c9",
     info: "var(--border)"
   };
   const textColors: Record<TType, string> = {

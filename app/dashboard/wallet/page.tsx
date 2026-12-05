@@ -110,7 +110,7 @@ export default function WalletPage() {
   return (
     <div style={{ maxWidth: 900, width: "100%" }}>
       <div style={{ marginBottom: 32 }}>
-        <h1 style={{ fontSize: 20, fontWeight: 600, marginBottom: 4 }}>Workspace Wallet</h1>
+        <h1 className="font-display" style={{ fontSize: 28, lineHeight: 1.1, marginBottom: 6 }}>Wallet</h1>
         <p style={{ fontSize: 13, color: "var(--text-3)" }}>
           Manage your balance and view transaction history for {activeWorkspace.name}
         </p>
@@ -125,7 +125,7 @@ export default function WalletPage() {
             borderRadius: "var(--radius-sm)",
             fontSize: 13,
             marginBottom: 24,
-            border: "1px solid rgba(220, 38, 38, 0.2)",
+            border: "1px solid #f1c7c9",
           }}
         >
           {error}
@@ -146,7 +146,7 @@ export default function WalletPage() {
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <div>
             <div style={{ fontSize: 13, color: "var(--text-2)", marginBottom: 8 }}>Available Balance</div>
-            <div style={{ fontSize: 36, fontWeight: 500, color: "var(--text)", fontFamily: "var(--font-serif)" }}>
+            <div style={{ fontSize: 40, fontWeight: 600, letterSpacing: "-0.03em", color: "var(--text)", fontVariantNumeric: "tabular-nums" }}>
               {loading ? (
                 <div className="skeleton" style={{ width: 120, height: 40 }} />
               ) : wallet ? (
@@ -179,7 +179,7 @@ export default function WalletPage() {
           boxShadow: "var(--shadow-sm)",
         }}
       >
-        <h2 style={{ fontSize: 16, fontWeight: 500, fontFamily: "var(--font-serif)", marginBottom: 16 }}>
+        <h2 style={{ fontSize: 17, fontWeight: 600, marginBottom: 16 }}>
           Recent Transactions
         </h2>
 
@@ -231,7 +231,7 @@ export default function WalletPage() {
                             borderRadius: "var(--radius-sm)",
                             background: isCredit ? "var(--success-light)" : "var(--tag-bg)",
                             color: isCredit ? "var(--success)" : "var(--text-2)",
-                            border: `1px solid ${isCredit ? "rgba(22, 163, 74, 0.2)" : "var(--border)"}`,
+                            border: `1px solid ${isCredit ? "#cbe6d6" : "var(--border)"}`,
                           }}
                         >
                           {isCredit ? "Added" : "Deducted"}

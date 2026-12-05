@@ -18,6 +18,8 @@ import { Bar, Line, Doughnut } from "react-chartjs-2";
 import { useAuth } from "@/lib/auth";
 import { getWorkspaceUsage, getDailyUsage } from "@/lib/api";
 import type { WorkspaceUsage, DailyUsage } from "@/types";
+import { providerColor } from "@/lib/pricing";
+import RequestReceipt from "./RequestReceipt";
 
 ChartJS.register(
   CategoryScale,
@@ -92,13 +94,13 @@ function StatusBadge({ status }: { status: string }) {
     <span
       style={{
         display: "inline-block",
-        fontSize: 11,
+        fontSize: 12,
         fontWeight: 500,
         padding: "2px 8px",
         borderRadius: "var(--radius-sm)",
         background: isSuccess ? "var(--success-light)" : "var(--danger-light)",
         color: isSuccess ? "var(--success)" : "var(--danger)",
-        border: `1px solid ${isSuccess ? "rgba(22, 163, 74, 0.2)" : "rgba(220, 38, 38, 0.2)"}`,
+        
       }}
     >
       {status}
@@ -108,18 +110,8 @@ function StatusBadge({ status }: { status: string }) {
 
 function ModelBadge({ model }: { model: string }) {
   return (
-    <span
-      style={{
-        display: "inline-block",
-        fontSize: 11,
-        fontWeight: 500,
-        padding: "2px 8px",
-        borderRadius: "var(--radius-sm)",
-        background: "var(--tag-bg)",
-        color: "var(--text-2)",
-        border: "1px solid var(--border)",
-      }}
-    >
+    <span style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 13, fontFamily: "var(--font-mono)", color: "var(--text)" }}>
+      <span className="provider-line" style={{ background: providerColor(model), height: 14 }} aria-hidden="true" />
       {model}
     </span>
   );
@@ -143,7 +135,7 @@ function ErrorBanner({ message, onRetry }: { message: string; onRetry?: () => vo
     <div
       style={{
         background: "var(--danger-light)",
-        border: "1px solid rgba(220, 38, 38, 0.2)",
+        border: "1px solid #f1c7c9",
         borderRadius: "var(--radius-md)",
         padding: "12px 16px",
         display: "flex",
@@ -169,10 +161,10 @@ function ErrorBanner({ message, onRetry }: { message: string; onRetry?: () => vo
 }
 
 // ─── Chart configs ────────────────────────────────────────────────────────────
-// Input and output colors, validated as a pair (lightness, chroma,
-// colour-blind separation, contrast on the white card): brand green + blue.
-const INPUT_COLOR = "#2d9467";
-const OUTPUT_COLOR = "#257de0";
+// Input and output colors: graphite and brand violet, separable by lightness
+// for colour-blind readers and both above 3:1 on the white card.
+const INPUT_COLOR = "#3f4350";
+const OUTPUT_COLOR = "#7a62e3";
 
 // Canvas cannot read CSS variables, so resolve the design tokens once.
 function cssVar(name: string, fallback: string): string {
@@ -367,7 +359,7 @@ function buildLineData(daily: DailyUsage[]) {
         label: "Prompt tokens",
         data: sorted.map((d) => d.prompt_tokens),
         borderColor: INPUT_COLOR,
-        backgroundColor: "rgba(45, 148, 103, 0.08)",
+        backgroundColor: "rgba(63, 67, 80, 0.06)",
         fill: true,
         tension: 0.3,
         pointRadius,
@@ -380,7 +372,7 @@ function buildLineData(daily: DailyUsage[]) {
         label: "Completion tokens",
         data: sorted.map((d) => d.completion_tokens),
         borderColor: OUTPUT_COLOR,
-        backgroundColor: "rgba(37, 125, 224, 0.06)",
+        backgroundColor: "rgba(122, 98, 227, 0.08)",
         fill: true,
         tension: 0.3,
         pointRadius,
@@ -393,19 +385,37 @@ function buildLineData(daily: DailyUsage[]) {
   };
 }
 
+/**
+ * Each model takes its provider's colour; a second or third model from the
+ * same provider gets a lighter tint so slices stay distinguishable.
+ */
+function modelColors(models: string[]): Record<string, string> {
+  const seen: Record<string, number> = {};
+  const alphas = ["", "b3", "73", "4d"];
+  const out: Record<string, string> = {};
+  for (const m of models) {
+    const varName = providerColor(m).slice(4, -1);
+    const base = cssVar(varName, "#8b8f98");
+    const n = seen[varName] ?? 0;
+    seen[varName] = n + 1;
+    out[m] = base.startsWith("#") && base.length === 7 ? base + alphas[Math.min(n, alphas.length - 1)] : base;
+  }
+  return out;
+}
+
 function buildModelData(usage: WorkspaceUsage[]) {
   const counts: Record<string, number> = {};
   usage.forEach((r) => {
     counts[r.model_tag] = (counts[r.model_tag] || 0) + r.total_tokens;
   });
   const labels = Object.keys(counts);
-  const palette = ["#1a6b4a", "#2d9467", "#4a4740", "#8a877e", "#d4d0c8"];
+  const colors = modelColors(labels);
   return {
     labels,
     datasets: [
       {
         data: labels.map((l) => counts[l]),
-        backgroundColor: labels.map((_, i) => palette[i % palette.length]),
+        backgroundColor: labels.map((l) => colors[l]),
         borderWidth: 0,
         hoverOffset: 4,
       },
@@ -458,6 +468,7 @@ export default function UsageDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [lastRefresh, setLastRefresh] = useState<Date | null>(null);
+  const [receipt, setReceipt] = useState<WorkspaceUsage | null>(null);
 
   const activeWsIdRef = useRef<number | undefined>(activeWorkspace?.id);
   activeWsIdRef.current = activeWorkspace?.id;
@@ -550,8 +561,8 @@ export default function UsageDashboard() {
       {/* ── Header ── */}
       <div style={styles.header}>
         <div>
-          <div style={styles.sectionLabel}>Workspace Analytics</div>
-          <h1 style={{ fontSize: 24, fontWeight: 500, fontFamily: "var(--font-serif)", marginTop: 4 }}>
+          <div style={styles.sectionLabel}>Overview</div>
+          <h1 className="font-display" style={{ fontSize: 28, lineHeight: 1.1, marginTop: 4 }}>
             {activeWorkspace.name}
           </h1>
           {lastRefresh && (
@@ -561,7 +572,7 @@ export default function UsageDashboard() {
           )}
         </div>
         <button onClick={load} disabled={loading} className="btn-secondary">
-          {loading ? "Loading…" : "Refresh Data"}
+          {loading ? "Refreshing…" : "Refresh"}
         </button>
       </div>
 
@@ -679,12 +690,12 @@ export default function UsageDashboard() {
           ) : (
             <>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginBottom: 16 }}>
-                {Object.entries(modelTokens).map(([model, tokens], i) => {
-                  const palette = ["#1a6b4a", "#2d9467", "#4a4740", "#8a877e", "#d4d0c8"];
+                {Object.entries(modelTokens).map(([model, tokens]) => {
+                  const colors = modelColors(Object.keys(modelTokens));
                   const pct = Math.round((tokens / totalTokens) * 100);
                   return (
                     <span key={model} style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, color: "var(--text-2)" }}>
-                      <span style={{ width: 10, height: 10, borderRadius: 2, background: palette[i % palette.length], display: "inline-block" }} />
+                      <span style={{ width: 10, height: 10, borderRadius: 2, background: colors[model], display: "inline-block" }} />
                       {model} <span style={{ color: "var(--text-3)", marginLeft: 2 }}>{pct}%</span>
                     </span>
                   );
@@ -706,7 +717,7 @@ export default function UsageDashboard() {
       {!loading && todayDaily && (
         <SectionCard
           title="Today's summary"
-          sub={`From /usage/daily — ${formatDate(todayDaily.date)}`}
+          sub={formatDate(todayDaily.date)}
         >
           <div style={styles.dailyGrid}>
             {[
@@ -730,8 +741,7 @@ export default function UsageDashboard() {
       {/* ── Request log table ── */}
       <SectionCard
         title="Request log"
-        sub={`${usage.length} requests from /usage`}
-        right={usage.length > 0 && <ModelBadge model={usage[0].model_tag} />}
+        sub={`${usage.length.toLocaleString()} most recent requests. Select a row to see its receipt.`}
       >
         {loading ? (
           <div style={{ display: "flex", flexDirection: "column", gap: 1 }}>
@@ -751,7 +761,20 @@ export default function UsageDashboard() {
               </thead>
               <tbody>
                 {usage.map((r) => (
-                  <tr key={r.id} style={{ borderBottom: "1px solid var(--border)" }}>
+                  <tr
+                    key={r.id}
+                    tabIndex={0}
+                    onClick={() => setReceipt(r)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setReceipt(r);
+                      }
+                    }}
+                    aria-label={`Request ${r.id}, ${r.model_tag}. Open receipt`}
+                    className="cursor-pointer hover:bg-[var(--surface-hover)] focus-visible:bg-[var(--surface-hover)]"
+                    style={{ borderBottom: "1px solid var(--border)" }}
+                  >
                     <td style={{ ...styles.td, fontFamily: "var(--font-mono)", fontWeight: 500, color: "var(--text)" }}>
                       #{r.id}
                     </td>
@@ -779,6 +802,7 @@ export default function UsageDashboard() {
           </div>
         )}
       </SectionCard>
+      <RequestReceipt request={receipt} onClose={() => setReceipt(null)} />
     </div>
   );
 }
@@ -801,14 +825,13 @@ const styles: Record<string, React.CSSProperties> = {
     display: "flex",
     justifyContent: "space-between",
     alignItems: "flex-end",
+    flexWrap: "wrap",
+    gap: 16,
     marginBottom: 32,
   },
   sectionLabel: {
-    fontSize: 12,
-    fontWeight: 500,
-    letterSpacing: "0.05em",
-    textTransform: "uppercase",
-    color: "var(--accent)",
+    fontSize: 14,
+    color: "var(--text-3)",
   },
   metricGrid: {
     display: "grid",
@@ -821,10 +844,9 @@ const styles: Record<string, React.CSSProperties> = {
     border: "1px solid var(--border)",
     borderRadius: "var(--radius-lg)",
     padding: "20px",
-    boxShadow: "var(--shadow-sm)",
   },
   metricLabel: { fontSize: 13, color: "var(--text-2)", marginBottom: 8 },
-  metricValue: { fontSize: 28, fontWeight: 500, color: "var(--text)", fontFamily: "var(--font-serif)" },
+  metricValue: { fontSize: 26, fontWeight: 600, letterSpacing: "-0.02em", color: "var(--text)", fontVariantNumeric: "tabular-nums", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
   metricSub: { fontSize: 12, marginTop: 4 },
   card: {
     background: "var(--surface)",
@@ -832,7 +854,6 @@ const styles: Record<string, React.CSSProperties> = {
     borderRadius: "var(--radius-lg)",
     padding: "24px",
     marginBottom: 24,
-    boxShadow: "var(--shadow-sm)",
   },
   cardHeader: {
     display: "flex",
@@ -842,7 +863,7 @@ const styles: Record<string, React.CSSProperties> = {
     flexWrap: "wrap",
     gap: 12,
   },
-  cardTitle: { fontSize: 16, fontWeight: 500, color: "var(--text)", fontFamily: "var(--font-serif)" },
+  cardTitle: { fontSize: 17, fontWeight: 600, color: "var(--text)" },
   cardSub: { fontSize: 13, color: "var(--text-3)", marginTop: 4 },
   twoCol: {
     display: "grid",
@@ -856,20 +877,20 @@ const styles: Record<string, React.CSSProperties> = {
     gap: 12,
   },
   dailyItem: {
-    background: "var(--surface-hover)",
+    background: "var(--surface-sunken)",
     borderRadius: "var(--radius-md)",
     padding: "16px",
     border: "1px solid var(--border)",
   },
   dailyItemLabel: { fontSize: 12, color: "var(--text-3)", marginBottom: 4 },
-  dailyItemValue: { fontSize: 20, fontWeight: 500, color: "var(--text)", fontFamily: "var(--font-serif)" },
-  table: { width: "100%", borderCollapse: "collapse", fontSize: 13, textAlign: "left" },
+  dailyItemValue: { fontSize: 20, fontWeight: 600, color: "var(--text)", fontVariantNumeric: "tabular-nums" },
+  table: { width: "100%", borderCollapse: "collapse", fontSize: 14, textAlign: "left", fontVariantNumeric: "tabular-nums" },
   th: {
     fontWeight: 500,
     color: "var(--text-3)",
-    fontSize: 12,
+    fontSize: 13,
     padding: "0 12px 12px 0",
-    borderBottom: "1px solid var(--border-dark)",
+    borderBottom: "1px solid var(--border)",
     whiteSpace: "nowrap",
   },
   td: {

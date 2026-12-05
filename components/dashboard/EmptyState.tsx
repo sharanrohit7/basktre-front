@@ -49,8 +49,8 @@ export default function EmptyState({
         style={{
           fontSize: 22,
           fontWeight: 600,
-          marginBottom: 8,
-          fontFamily: "var(--font-serif)"
+          letterSpacing: "-0.02em",
+          marginBottom: 8
         }}
       >
         {headline}

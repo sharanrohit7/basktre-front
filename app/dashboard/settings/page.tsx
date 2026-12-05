@@ -291,7 +291,7 @@ export default function SettingsPage() {
     <div style={{ maxWidth: 600, width: "100%" }}>
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16, flexWrap: "wrap", marginBottom: 32 }}>
         <div>
-          <h1 style={{ fontSize: 20, fontWeight: 600, marginBottom: 4 }}>Workspace Settings</h1>
+          <h1 className="font-display" style={{ fontSize: 28, lineHeight: 1.1, marginBottom: 6 }}>Workspace settings</h1>
           <p style={{ fontSize: 13, color: "var(--text-3)" }}>
             Manage configuration and limits for {activeWorkspace.name}
           </p>
@@ -309,7 +309,7 @@ export default function SettingsPage() {
       {/* Workspaces Switcher */}
       {workspaces.length > 0 && (
         <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)", padding: 24, marginBottom: 24, boxShadow: "var(--shadow-sm)" }}>
-          <h2 style={{ fontSize: 16, fontWeight: 500, fontFamily: "var(--font-serif)", marginBottom: 12 }}>
+          <h2 style={{ fontSize: 17, fontWeight: 600, marginBottom: 12 }}>
             Workspaces
           </h2>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
@@ -349,20 +349,20 @@ export default function SettingsPage() {
       )}
 
       {error && (
-        <div style={{ background: "var(--danger-light)", color: "var(--danger)", padding: "12px 16px", borderRadius: "var(--radius-sm)", fontSize: 13, marginBottom: 24, border: "1px solid rgba(220, 38, 38, 0.2)" }}>
+        <div style={{ background: "var(--danger-light)", color: "var(--danger)", padding: "12px 16px", borderRadius: "var(--radius-sm)", fontSize: 13, marginBottom: 24, border: "1px solid #f1c7c9" }}>
           {error}
         </div>
       )}
       
       {success && (
-        <div style={{ background: "var(--success-light)", color: "var(--success)", padding: "12px 16px", borderRadius: "var(--radius-sm)", fontSize: 13, marginBottom: 24, border: "1px solid rgba(22, 163, 74, 0.2)" }}>
+        <div style={{ background: "var(--success-light)", color: "var(--success)", padding: "12px 16px", borderRadius: "var(--radius-sm)", fontSize: 13, marginBottom: 24, border: "1px solid #cbe6d6" }}>
           {success}
         </div>
       )}
 
       {/* General Settings */}
       <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)", padding: 24, marginBottom: 32, boxShadow: "var(--shadow-sm)" }}>
-        <h2 style={{ fontSize: 16, fontWeight: 500, fontFamily: "var(--font-serif)", marginBottom: 16 }}>
+        <h2 style={{ fontSize: 17, fontWeight: 600, marginBottom: 16 }}>
           General
         </h2>
         <form onSubmit={handleSave}>
@@ -454,7 +454,7 @@ export default function SettingsPage() {
       {activeWorkspaceMode === "byok" && (
         <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)", padding: 24, marginBottom: 32, boxShadow: "var(--shadow-sm)", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
           <div>
-            <h2 style={{ fontSize: 16, fontWeight: 500, fontFamily: "var(--font-serif)", marginBottom: 4 }}>
+            <h2 style={{ fontSize: 17, fontWeight: 600, marginBottom: 4 }}>
               Provider Keys (BYOK)
             </h2>
             <p style={{ fontSize: 13, color: "var(--text-3)" }}>
@@ -469,7 +469,7 @@ export default function SettingsPage() {
 
       {/* Model Fallbacks */}
       <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)", padding: 24, marginBottom: 32, boxShadow: "var(--shadow-sm)" }}>
-        <h2 style={{ fontSize: 16, fontWeight: 500, fontFamily: "var(--font-serif)", marginBottom: 8 }}>
+        <h2 style={{ fontSize: 17, fontWeight: 600, marginBottom: 8 }}>
           Model Fallbacks
         </h2>
         <p style={{ fontSize: 13, color: "var(--text-3)", marginBottom: activeWorkspaceMode === "byok" ? 10 : 20 }}>
@@ -484,19 +484,19 @@ export default function SettingsPage() {
         )}
 
         {modelsError && (
-          <div style={{ background: "var(--danger-light)", color: "var(--danger)", padding: "10px 14px", borderRadius: "var(--radius-sm)", fontSize: 13, marginBottom: 16, border: "1px solid rgba(220, 38, 38, 0.2)" }}>
+          <div style={{ background: "var(--danger-light)", color: "var(--danger)", padding: "10px 14px", borderRadius: "var(--radius-sm)", fontSize: 13, marginBottom: 16, border: "1px solid #f1c7c9" }}>
             {modelsError}
           </div>
         )}
 
         {fallbackAccessError && (
-          <div style={{ background: "var(--danger-light)", color: "var(--danger)", padding: "10px 14px", borderRadius: "var(--radius-sm)", fontSize: 13, marginBottom: 16, border: "1px solid rgba(220, 38, 38, 0.2)" }}>
+          <div style={{ background: "var(--danger-light)", color: "var(--danger)", padding: "10px 14px", borderRadius: "var(--radius-sm)", fontSize: 13, marginBottom: 16, border: "1px solid #f1c7c9" }}>
             {fallbackAccessError}
           </div>
         )}
 
         {fallbackWarnings.length > 0 && (
-          <div style={{ background: "rgba(245, 158, 11, 0.12)", color: "#b45309", padding: "12px 16px", borderRadius: "var(--radius-sm)", fontSize: 13, marginBottom: 16, border: "1px solid rgba(245, 158, 11, 0.3)" }}>
+          <div style={{ background: "var(--warn-light)", color: "var(--warn)", padding: "12px 16px", borderRadius: "var(--radius-sm)", fontSize: 13, marginBottom: 16, border: "1px solid rgba(245, 158, 11, 0.3)" }}>
             <div style={{ fontWeight: 600, marginBottom: 4 }}>Warnings</div>
             <ul style={{ margin: 0, paddingLeft: 18 }}>
               {fallbackWarnings.map((warning, idx) => (
@@ -683,8 +683,8 @@ export default function SettingsPage() {
       </div>
 
       {/* Danger Zone */}
-      <div style={{ border: "1px solid rgba(220, 38, 38, 0.2)", borderRadius: "var(--radius-lg)", padding: 24 }}>
-        <h2 style={{ fontSize: 16, fontWeight: 500, fontFamily: "var(--font-serif)", color: "var(--danger)", marginBottom: 8 }}>
+      <div style={{ border: "1px solid #f1c7c9", borderRadius: "var(--radius-lg)", padding: 24 }}>
+        <h2 style={{ fontSize: 17, fontWeight: 600, color: "var(--danger)", marginBottom: 8 }}>
           Danger Zone
         </h2>
         <p style={{ fontSize: 13, color: "var(--text-3)", marginBottom: 16 }}>

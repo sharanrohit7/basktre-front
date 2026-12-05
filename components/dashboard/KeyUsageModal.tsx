@@ -118,7 +118,7 @@ export default function KeyUsageModal({ open, onClose, token, workspaceId, keyTy
 function Stat({ label, value, detail }: { label: string; value: string; detail: string }) {
   return (
     <div style={{ border: "1px solid var(--border)", borderRadius: "var(--radius-sm)", padding: "10px 12px" }}>
-      <div style={{ fontSize: 11, color: "var(--text-3)", textTransform: "uppercase", letterSpacing: "0.5px" }}>{label}</div>
+      <div style={{ fontSize: 11, color: "var(--text-3)" }}>{label}</div>
       <div style={{ fontSize: 18, fontWeight: 600, margin: "2px 0" }}>{value}</div>
       <div style={{ fontSize: 11, color: "var(--text-3)" }}>{detail}</div>
     </div>

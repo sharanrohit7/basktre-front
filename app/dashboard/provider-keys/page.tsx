@@ -170,7 +170,7 @@ export default function ProviderKeysPage() {
   return (
     <div style={{ maxWidth: 680, width: "100%" }}>
       <div style={{ marginBottom: 28 }}>
-        <h1 style={{ fontSize: 20, fontWeight: 600, marginBottom: 4 }}>Provider Keys</h1>
+        <h1 className="font-display" style={{ fontSize: 28, lineHeight: 1.1, marginBottom: 6 }}>Provider keys</h1>
         <p style={{ fontSize: 13, color: "var(--text-3)" }}>
           Your own OpenAI, Anthropic and DeepSeek keys for <strong>{activeWorkspace.name}</strong>. These are not Basktre
           API keys: those are under Gateway Keys. When a provider has several keys, they are tried in order; if one
@@ -179,18 +179,18 @@ export default function ProviderKeysPage() {
       </div>
 
       {error && (
-        <div style={{ background: "var(--danger-light)", color: "var(--danger)", padding: "12px 16px", borderRadius: "var(--radius-sm)", fontSize: 13, marginBottom: 20, border: "1px solid rgba(220, 38, 38, 0.2)" }}>
+        <div style={{ background: "var(--danger-light)", color: "var(--danger)", padding: "12px 16px", borderRadius: "var(--radius-sm)", fontSize: 13, marginBottom: 20, border: "1px solid #f1c7c9" }}>
           {error}
         </div>
       )}
       {success && (
-        <div style={{ background: "var(--success-light)", color: "var(--success)", padding: "12px 16px", borderRadius: "var(--radius-sm)", fontSize: 13, marginBottom: 20, border: "1px solid rgba(22, 163, 74, 0.2)" }}>
+        <div style={{ background: "var(--success-light)", color: "var(--success)", padding: "12px 16px", borderRadius: "var(--radius-sm)", fontSize: 13, marginBottom: 20, border: "1px solid #cbe6d6" }}>
           {success}
         </div>
       )}
 
       <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)", padding: 24, marginBottom: 24, boxShadow: "var(--shadow-sm)" }}>
-        <h2 style={{ fontSize: 16, fontWeight: 500, fontFamily: "var(--font-serif)", marginBottom: 16 }}>Saved keys</h2>
+        <h2 style={{ fontSize: 17, fontWeight: 600, marginBottom: 16 }}>Saved keys</h2>
         {loading ? (
           <div style={{ fontSize: 13, color: "var(--text-3)" }}>Loading keys…</div>
         ) : grouped.length === 0 ? (
@@ -199,7 +199,7 @@ export default function ProviderKeysPage() {
           <div style={{ display: "grid", gap: 18 }}>
             {grouped.map(([providerTag, list]) => (
               <div key={providerTag}>
-                <div style={{ fontSize: 12, fontWeight: 600, color: "var(--text-2)", marginBottom: 8, textTransform: "uppercase", letterSpacing: "0.5px" }}>
+                <div style={{ fontSize: 12, fontWeight: 600, color: "var(--text-2)", marginBottom: 8 }}>
                   {providerLabel(providerTag)} · {list.length} {list.length === 1 ? "key" : "keys"}
                 </div>
                 <div style={{ display: "grid", gap: 8 }}>
@@ -243,7 +243,7 @@ export default function ProviderKeysPage() {
       </div>
 
       <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)", padding: 24, boxShadow: "var(--shadow-sm)" }}>
-        <h2 style={{ fontSize: 16, fontWeight: 500, fontFamily: "var(--font-serif)", marginBottom: 6 }}>Add a key</h2>
+        <h2 style={{ fontSize: 17, fontWeight: 600, marginBottom: 6 }}>Add a key</h2>
         <p style={{ fontSize: 13, color: "var(--text-3)", marginBottom: 16 }}>
           Keys are write-only: after saving, only the last four characters are shown. Up to {MAX_KEYS_PER_PROVIDER} keys per provider.
         </p>

@@ -32,7 +32,6 @@ export default function ApiKeyTable({
           padding: "10px 20px",
           fontSize: 11,
           fontWeight: 600,
-          textTransform: "uppercase",
           letterSpacing: "1px",
           color: "var(--text-3)",
           borderBottom: "1px solid var(--border)",
@@ -133,7 +132,7 @@ function ApiKeyRow({
             borderRadius: "var(--radius-sm)",
             background: isActive ? "var(--success-light)" : "var(--tag-bg)",
             color: isActive ? "var(--success)" : "var(--text-3)",
-            border: `1px solid ${isActive ? "rgba(22, 163, 74, 0.2)" : "var(--border)"}`,
+            border: `1px solid ${isActive ? "#cbe6d6" : "var(--border)"}`,
           }}
         >
           {isActive ? "active" : "paused"}

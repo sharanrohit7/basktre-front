@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -78,7 +79,7 @@ const DEFAULT_NAV_ICON = (
   </svg>
 );
 
-export default function Sidebar() {
+export default function Sidebar({ mobileOpen = false, onNavigate }: { mobileOpen?: boolean; onNavigate?: () => void }) {
   const pathname = usePathname();
   const { user, workspaces, activeWorkspace, setActiveWorkspace, logout } = useAuth();
   const { items: navItems } = useNavigation();
@@ -109,410 +110,138 @@ export default function Sidebar() {
     };
   }, [wsDropdownOpen]);
 
+  const initial = user?.name?.charAt(0)?.toUpperCase() ?? user?.email?.charAt(0)?.toUpperCase() ?? "?";
+
   return (
     <>
       <aside
-        style={{
-          position: "fixed",
-          top: 0,
-          left: 0,
-          bottom: 0,
-          width: "var(--sidebar-width)",
-          background: "var(--sidebar-bg)",
-          display: "flex",
-          flexDirection: "column",
-          zIndex: 50,
-          borderRight: "1px solid var(--sidebar-border)"
-        }}
+        className={`fixed inset-y-0 left-0 z-50 flex w-[var(--sidebar-width)] flex-col border-r border-[var(--sidebar-border)] bg-[var(--sidebar-bg)] transition-transform lg:translate-x-0 ${
+          mobileOpen ? "translate-x-0 shadow-[var(--shadow-xl)]" : "-translate-x-full"
+        }`}
+        aria-label="Dashboard"
       >
-      {/* ─── Top: Logo + workspace ─── */}
-      <div
-        style={{
-          padding: "20px 16px 12px",
-          borderBottom: "1px solid var(--sidebar-border)"
-        }}
-      >
-        {/* Logo */}
-        <Link
-          href="/dashboard"
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 10,
-            textDecoration: "none",
-            marginBottom: 16
-          }}
-        >
-          <div
-            style={{
-              width: 24,
-              height: 24,
-              borderRadius: 6,
-              background: "var(--sidebar-accent)",
-              flexShrink: 0
-            }}
-          />
-          <span
-            style={{
-              fontSize: 15,
-              fontWeight: 600,
-              color: "var(--sidebar-text-active)"
-            }}
-          >
-            basktre
-          </span>
-        </Link>
+        {/* Logo + workspace */}
+        <div className="px-4 pb-4 pt-5">
+          <Link href="/dashboard" className="mb-5 flex items-center gap-2.5 px-1 text-[var(--text)]" onClick={onNavigate}>
+            <Image src="/basktre-logo.svg" width={24} height={24} alt="" />
+            <span className="text-[17px] font-bold tracking-[-0.03em]">basktre</span>
+          </Link>
 
-        {/* Workspace switcher */}
-        <div
-          style={{
-            fontSize: 10,
-            letterSpacing: "0.08em",
-            textTransform: "uppercase",
-            color: "rgba(255,255,255,0.45)",
-            marginBottom: 6
-          }}
-        >
-          Workspace
-        </div>
-        <div ref={wsWrapperRef} style={{ position: "relative" }}>
-          <button
-            type="button"
-            onClick={() => setWsDropdownOpen(!wsDropdownOpen)}
-            aria-label="Switch workspace"
-            aria-expanded={wsDropdownOpen}
-            style={{
-              width: "100%",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 8,
-              padding: "8px 10px",
-              borderRadius: "var(--radius-sm)",
-              border: "1px solid var(--sidebar-border)",
-              background: "rgba(255,255,255,0.04)",
-              color: "var(--sidebar-text)",
-              fontSize: 13,
-              cursor: "pointer",
-              transition: "background 0.15s"
-            }}
-          >
-            <span
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 5,
-                minWidth: 0,
-                flex: 1,
-                textAlign: "left"
-              }}
+          <div ref={wsWrapperRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setWsDropdownOpen(!wsDropdownOpen)}
+              aria-label="Switch workspace"
+              aria-expanded={wsDropdownOpen}
+              className="flex w-full items-center gap-2.5 rounded-[var(--radius-md)] border border-[var(--border)] bg-white px-2.5 py-2 text-left shadow-[var(--shadow-sm)] hover:border-[var(--border-dark)]"
             >
-              <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                {activeWorkspace ? activeWorkspace.name : "No workspace"}
+              <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md bg-[var(--accent-light)] text-[13px] font-semibold text-[var(--accent)]">
+                {activeWorkspace?.name?.charAt(0)?.toUpperCase() ?? "?"}
               </span>
-              {activeWorkspace?.inference_mode && (
-                <span
-                  style={{
-                    flexShrink: 0,
-                    fontSize: 11.5,
-                    color: "rgba(255,255,255,0.45)"
-                  }}
-                >
-                  ({activeWorkspace.inference_mode})
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[14px] font-medium text-[var(--text)]">
+                  {activeWorkspace ? activeWorkspace.name : "No workspace"}
                 </span>
-              )}
-            </span>
-            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" style={{ flexShrink: 0 }}>
-              <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-            </svg>
-          </button>
-
-          {wsDropdownOpen && (
-            <div
-              style={{
-                position: "absolute",
-                top: "100%",
-                left: 0,
-                right: 0,
-                marginTop: 4,
-                background: "#2a2925",
-                border: "1px solid var(--sidebar-border)",
-                borderRadius: "var(--radius-sm)",
-                overflow: "hidden",
-                zIndex: 10,
-                boxShadow: "var(--shadow-lg)"
-              }}
-            >
-              <div style={{ maxHeight: 240, overflowY: "auto" }}>
-                {workspaces.map((ws: Workspace) => {
-                  const isActive = activeWorkspace?.id === ws.id;
-                  return (
-                    <button
-                      key={ws.id}
-                      type="button"
-                      onClick={() => {
-                        setActiveWorkspace(ws);
-                        setWsDropdownOpen(false);
-                      }}
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        gap: 8,
-                        width: "100%",
-                        padding: "8px 12px",
-                        border: "none",
-                        background: isActive ? "rgba(255,255,255,0.08)" : "transparent",
-                        color: isActive ? "var(--sidebar-text-active)" : "var(--sidebar-text)",
-                        fontSize: 13,
-                        textAlign: "left",
-                        cursor: "pointer",
-                        transition: "background 0.15s"
-                      }}
-                      onMouseEnter={(e) => {
-                        if (!isActive) {
-                          e.currentTarget.style.background = "rgba(255,255,255,0.05)";
-                        }
-                      }}
-                      onMouseLeave={(e) => {
-                        if (!isActive) {
-                          e.currentTarget.style.background = "transparent";
-                        }
-                      }}
-                    >
-                      <span
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 5,
-                          minWidth: 0,
-                          flex: 1
-                        }}
-                      >
-                        <span
-                          style={{
-                            overflow: "hidden",
-                            textOverflow: "ellipsis",
-                            whiteSpace: "nowrap"
-                          }}
-                        >
-                          {ws.name}
-                        </span>
-                        {ws.inference_mode && (
-                          <span
-                            style={{
-                              flexShrink: 0,
-                              fontSize: 11.5,
-                              color: "rgba(255,255,255,0.45)"
-                            }}
-                          >
-                            ({ws.inference_mode})
-                          </span>
-                        )}
-                      </span>
-                      {isActive && (
-                        <svg
-                          width="13"
-                          height="13"
-                          viewBox="0 0 14 14"
-                          fill="none"
-                          style={{ flexShrink: 0, color: "var(--sidebar-accent)" }}
-                        >
-                          <path
-                            d="M3 7.5L5.5 10L11 4.5"
-                            stroke="currentColor"
-                            strokeWidth="1.75"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                      )}
-                    </button>
-                  );
-                })}
-                {workspaces.length === 0 && (
-                  <div
-                    style={{
-                      padding: "12px",
-                      color: "rgba(255,255,255,0.4)",
-                      fontSize: 12,
-                      textAlign: "center"
-                    }}
-                  >
-                    No workspaces yet
-                  </div>
+                {activeWorkspace?.inference_mode && (
+                  <span className="block truncate text-[12px] text-[var(--text-3)]">{activeWorkspace.inference_mode}</span>
                 )}
+              </span>
+              <svg width="14" height="14" viewBox="0 0 12 12" fill="none" className="flex-shrink-0 text-[var(--text-3)]" aria-hidden="true">
+                <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              </svg>
+            </button>
+
+            {wsDropdownOpen && (
+              <div className="absolute left-0 right-0 top-full z-10 mt-1.5 overflow-hidden rounded-[var(--radius-md)] border border-[var(--border)] bg-white shadow-[var(--shadow-lg)]">
+                <div className="max-h-60 overflow-y-auto py-1">
+                  {workspaces.map((ws: Workspace) => {
+                    const isActive = activeWorkspace?.id === ws.id;
+                    return (
+                      <button
+                        key={ws.id}
+                        type="button"
+                        onClick={() => {
+                          setActiveWorkspace(ws);
+                          setWsDropdownOpen(false);
+                        }}
+                        className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-[14px] ${
+                          isActive ? "bg-[var(--surface-hover)] font-medium text-[var(--text)]" : "text-[var(--text-2)] hover:bg-[var(--surface-hover)]"
+                        }`}
+                      >
+                        <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
+                          <span className="truncate">{ws.name}</span>
+                          {ws.inference_mode && <span className="flex-shrink-0 text-[12px] text-[var(--text-3)]">{ws.inference_mode}</span>}
+                        </span>
+                        {isActive && (
+                          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" className="flex-shrink-0 text-[var(--accent)]" aria-hidden="true">
+                            <path d="M3 7.5L5.5 10L11 4.5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                        )}
+                      </button>
+                    );
+                  })}
+                  {workspaces.length === 0 && <div className="px-3 py-3 text-center text-[13px] text-[var(--text-3)]">No workspaces yet</div>}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setWsDropdownOpen(false);
+                    setShowCreateWs(true);
+                  }}
+                  className="block w-full border-t border-[var(--border)] px-3 py-2.5 text-left text-[14px] font-medium text-[var(--accent)] hover:bg-[var(--accent-light)]"
+                >
+                  New workspace
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setWsDropdownOpen(false);
-                  setShowCreateWs(true);
-                }}
-                style={{
-                  display: "block",
-                  width: "100%",
-                  padding: "8px 12px",
-                  border: "none",
-                  borderTop: "1px solid var(--sidebar-border)",
-                  background: "transparent",
-                  color: "var(--sidebar-text)",
-                  fontSize: 12.5,
-                  fontWeight: 500,
-                  textAlign: "left",
-                  cursor: "pointer",
-                  transition: "background 0.15s, color 0.15s"
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.background = "rgba(255,255,255,0.05)";
-                  e.currentTarget.style.color = "var(--sidebar-text-active)";
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.background = "transparent";
-                  e.currentTarget.style.color = "var(--sidebar-text)";
-                }}
+            )}
+          </div>
+        </div>
+
+        {/* Nav links */}
+        <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 py-2">
+          {navItems.map((item) => {
+            const isActive = pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(`${item.href}/`));
+            return (
+              <Link
+                key={item.key}
+                href={item.href}
+                onClick={onNavigate}
+                aria-current={isActive ? "page" : undefined}
+                className={`flex items-center gap-2.5 rounded-[var(--radius-sm)] px-3 py-2 text-[14px] transition-colors ${
+                  isActive
+                    ? "bg-white font-medium text-[var(--text)] shadow-[inset_2px_0_0_var(--text),var(--shadow-sm)]"
+                    : "text-[var(--sidebar-text)] hover:bg-white/70 hover:text-[var(--text)]"
+                }`}
               >
-                + New workspace
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
+                <span className={isActive ? "text-[var(--text)]" : "text-[var(--text-3)]"}>{NAV_ICONS[item.icon] ?? DEFAULT_NAV_ICON}</span>
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
 
-      {/* ─── Nav links ─── */}
-      <nav style={{ flex: 1, padding: "12px 8px", display: "flex", flexDirection: "column", gap: 2 }}>
-        {navItems.map((item) => {
-          const isActive =
-            pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(`${item.href}/`));
-          return (
-            <Link
-              key={item.key}
-              href={item.href}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 10,
-                padding: "9px 12px",
-                borderRadius: "var(--radius-sm)",
-                color: isActive ? "var(--sidebar-text-active)" : "var(--sidebar-text)",
-                background: isActive ? "rgba(255,255,255,0.08)" : "transparent",
-                fontSize: 13.5,
-                fontWeight: isActive ? 500 : 400,
-                textDecoration: "none",
-                transition: "background 0.15s, color 0.15s"
-              }}
-              onMouseEnter={(e) => {
-                if (!isActive) {
-                  e.currentTarget.style.background = "rgba(255,255,255,0.05)";
-                  e.currentTarget.style.color = "var(--sidebar-text-active)";
-                }
-              }}
-              onMouseLeave={(e) => {
-                if (!isActive) {
-                  e.currentTarget.style.background = "transparent";
-                  e.currentTarget.style.color = "var(--sidebar-text)";
-                }
-              }}
-            >
-              {NAV_ICONS[item.icon] ?? DEFAULT_NAV_ICON}
-              {item.label}
-            </Link>
-          );
-        })}
-      </nav>
-
-      {/* ─── Bottom: User info + sign out ─── */}
-      <div
-        style={{
-          padding: "12px 16px 16px",
-          borderTop: "1px solid var(--sidebar-border)"
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
-          {/* Avatar */}
-          <div
-            style={{
-              width: 32,
-              height: 32,
-              borderRadius: "50%",
-              background: "var(--sidebar-accent)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              color: "white",
-              fontSize: 13,
-              fontWeight: 600,
-              flexShrink: 0
-            }}
-          >
-            {user?.name?.charAt(0)?.toUpperCase() ?? user?.email?.charAt(0)?.toUpperCase() ?? "?"}
-          </div>
-          <div style={{ overflow: "hidden", flex: 1 }}>
-            <div
-              style={{
-                fontSize: 13,
-                fontWeight: 500,
-                color: "var(--sidebar-text-active)",
-                whiteSpace: "nowrap",
-                overflow: "hidden",
-                textOverflow: "ellipsis"
-              }}
-            >
-              {user?.name ?? "User"}
+        {/* User + sign out */}
+        <div className="border-t border-[var(--sidebar-border)] px-4 py-4">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-[var(--ink)] text-[13px] font-semibold text-white">
+              {initial}
             </div>
-            <div
-              style={{
-                fontSize: 11,
-                color: "var(--sidebar-text)",
-                whiteSpace: "nowrap",
-                overflow: "hidden",
-                textOverflow: "ellipsis"
-              }}
-            >
-              {user?.email ?? ""}
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-[14px] font-medium text-[var(--text)]">{user?.name ?? "User"}</div>
+              <div className="truncate text-[12px] text-[var(--text-3)]">{user?.email ?? ""}</div>
             </div>
+            <button
+              onClick={logout}
+              aria-label="Sign out"
+              title="Sign out"
+              className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-md text-[var(--text-3)] hover:bg-[var(--danger-light)] hover:text-[var(--danger)]"
+            >
+              <svg width="16" height="16" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <path d="M5 12H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1h2M9.5 10l3-3-3-3M12.5 7H5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
           </div>
         </div>
-        <button
-          onClick={logout}
-          style={{
-            width: "100%",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: 6,
-            padding: "7px 12px",
-            borderRadius: "var(--radius-sm)",
-            border: "1px solid var(--sidebar-border)",
-            background: "transparent",
-            color: "var(--sidebar-text)",
-            fontSize: 12,
-            cursor: "pointer",
-            transition: "background 0.15s, color 0.15s"
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.background = "rgba(220,38,38,0.1)";
-            e.currentTarget.style.color = "#f87171";
-            e.currentTarget.style.borderColor = "rgba(220,38,38,0.2)";
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.background = "transparent";
-            e.currentTarget.style.color = "var(--sidebar-text)";
-            e.currentTarget.style.borderColor = "var(--sidebar-border)";
-          }}
-        >
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-            <path
-              d="M5 12H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1h2M9.5 10l3-3-3-3M12.5 7H5"
-              stroke="currentColor"
-              strokeWidth="1.3"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-          Sign out
-        </button>
-      </div>
       </aside>
       <CreateWorkspaceModal open={showCreateWs} onClose={() => setShowCreateWs(false)} />
     </>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { brandColor } from "@/lib/pricing";
 import type { ProviderModels, WorkspaceModel } from "@/types";
 
 /** Rows visible before a list scrolls. */
@@ -17,6 +18,11 @@ const UNAVAILABLE_REASONS: Record<string, string> = {
 
 export function unavailableReasonLabel(reason?: string): string {
   return (reason && UNAVAILABLE_REASONS[reason]) || "Unavailable for this workspace";
+}
+
+/** Line colour for a provider id from the backend (openai, anthropic, ...). */
+export function providerLineColor(provider: string): string {
+  return brandColor(providerLabel(provider));
 }
 
 export function providerLabel(provider: string): string {
@@ -148,7 +154,8 @@ export default function GroupedModelSelect({
           cursor: disabled ? "not-allowed" : "pointer"
         }}
       >
-        <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+        <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", gap: 8 }}>
+          {selected && <span className="provider-line" style={{ background: providerLineColor(selected.provider) }} aria-hidden="true" />}
           {selected ? (
             <>
               {selected.name} <span style={{ color: "var(--text-3)", fontSize: 12 }}>· {providerLabel(selected.provider)} · <code>{selected.tag}</code></span>
@@ -216,8 +223,11 @@ export default function GroupedModelSelect({
                           textAlign: "left"
                         }}
                       >
-                        <span>{providerLabel(group.provider)}</span>
-                        <span style={{ fontSize: 11, color: "var(--text-3)" }}>{usable}</span>
+                        <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                          <span className="provider-line" style={{ background: providerLineColor(group.provider) }} aria-hidden="true" />
+                          {providerLabel(group.provider)}
+                        </span>
+                        <span style={{ fontSize: 12, color: "var(--text-3)" }}>{usable}</span>
                       </button>
                     </li>
                   );

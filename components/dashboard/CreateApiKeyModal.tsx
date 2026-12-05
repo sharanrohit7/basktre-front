@@ -176,7 +176,7 @@ export default function CreateApiKeyModal({
                 borderRadius: "var(--radius-sm)",
                 fontSize: 12.5,
                 marginBottom: 16,
-                border: "1px solid rgba(220, 38, 38, 0.2)"
+                border: "1px solid #f1c7c9"
               }}
             >
               {error}
