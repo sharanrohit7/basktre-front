@@ -1,24 +1,24 @@
+const facts = [
+  ["Models", "GPT, Claude, Gemini, Llama, DeepSeek, Qwen and more, with live availability on the models page"],
+  ["Compatibility", "OpenAI Chat Completions and Anthropic Messages formats"],
+  ["Routing", "Automatic cost-aware routing, pinned models, and up to 3 fallbacks per model"],
+  ["Data", "Prompt and response content is never stored"],
+  ["Pricing", "Listed model prices with no markup, and a 4% fee on wallet top-ups"],
+  ["Company", "Operated by Microstack Labs"]
+];
+
 export default function FactsGrid() {
   return (
-    <section className="border-y border-[var(--border)] bg-white px-12 py-[72px]">
-      <div className="mx-auto max-w-[760px]">
-        <h2 className="mb-9 font-display text-4xl">Basktre in numbers</h2>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <Fact num="Growing" label="Model catalog with live availability shown in pricing" />
-          <Fact num="Auto" label="Cost-aware routing with manual model override" />
-          <Fact num="0" label="Bytes of prompt or response data stored on our servers" />
-          <Fact num="1" label="API key needed to access every supported model" />
-        </div>
-      </div>
+    <section className="mx-auto max-w-[1120px] px-6 pb-16 lg:px-12 lg:pb-20">
+      <h2 className="font-display text-[clamp(28px,3.4vw,40px)] leading-[1.1]">Basktre at a glance</h2>
+      <dl className="mt-8 divide-y divide-[var(--border)] border-y border-[var(--border)]">
+        {facts.map(([k, v]) => (
+          <div key={k} className="grid gap-1 py-4 sm:grid-cols-[200px_1fr] sm:gap-8">
+            <dt className="font-semibold">{k}</dt>
+            <dd className="text-[var(--text-2)]">{v}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
-  );
-}
-
-function Fact({ num, label }: { num: string; label: string }) {
-  return (
-    <div className="rounded-[10px] border border-[var(--border)] bg-[var(--bg)] px-6 py-5">
-      <div className="mb-1 font-display text-[38px] leading-none tracking-[-1px]">{num}</div>
-      <div className="text-[13.5px] font-light text-[var(--text-2)]">{label}</div>
-    </div>
   );
 }

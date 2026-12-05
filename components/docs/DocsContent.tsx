@@ -457,6 +457,7 @@ event: done
 data: [DONE]`;
 
 const GUIDES = [
+  { id: "tool-calling", name: "Tool calling for agents" },
   { id: "streaming", name: "Streaming" },
   { id: "routing", name: "Routing & Fallbacks" },
   { id: "errors", name: "Errors & Limits" }
@@ -469,10 +470,10 @@ export default function DocsContent() {
   const [activeSection, setActiveSection] = useState(ENDPOINTS[0].id);
 
   const methodColors: Record<string, string> = {
-    GET: "#10b981",
-    POST: "#3b82f6",
-    PUT: "#f59e0b",
-    DELETE: "#ef4444"
+    GET: "var(--success)",
+    POST: "var(--accent)",
+    PUT: "var(--warn)",
+    DELETE: "var(--danger)"
   };
 
   const copyToClipboard = (text: string) => {
@@ -488,7 +489,7 @@ export default function DocsContent() {
       <div className="w-full lg:w-64 flex-shrink-0">
         <div className="sticky top-24 space-y-6">
           <div>
-            <h3 className="text-[10px] uppercase tracking-wider text-[var(--text-3)] font-semibold mb-3 px-2">
+            <h3 className="text-[14px] font-semibold text-[var(--text)] mb-2 px-2">
               Introduction
             </h3>
             <a
@@ -506,7 +507,7 @@ export default function DocsContent() {
           </div>
 
           <div>
-            <h3 className="text-[10px] uppercase tracking-wider text-[var(--text-3)] font-semibold mb-3 px-2">
+            <h3 className="text-[14px] font-semibold text-[var(--text)] mb-2 px-2">
               Guides
             </h3>
             {GUIDES.map((guide) => (
@@ -522,7 +523,7 @@ export default function DocsContent() {
 
           {["Models", "Compatibility"].map((category) => (
             <div key={category}>
-              <h3 className="text-[10px] uppercase tracking-wider text-[var(--text-3)] font-semibold mb-3 px-2">
+              <h3 className="text-[14px] font-semibold text-[var(--text)] mb-2 px-2">
                 {category}
               </h3>
               <div className="space-y-1">
@@ -554,16 +555,16 @@ export default function DocsContent() {
       <div className="flex-1 max-w-4xl space-y-24 pb-24">
         {/* Getting Started */}
         <section id="getting-started" className="space-y-4">
-          <h1 className="text-4xl font-semibold text-[var(--text)] tracking-tight">API Reference</h1>
+          <h1 className="font-display text-[clamp(36px,5vw,48px)] leading-[1.05] text-[var(--text)]">API reference</h1>
           <p className="text-[var(--text-2)] text-lg leading-relaxed">
-            Everything you need to integrate Basktre into your application. Use one API key to access the world&apos;s best AI models with built-in cost optimization.
+            Everything you need to call Basktre from your application or agent: one API key for every model, OpenAI- and Anthropic-compatible endpoints, tool calling, routing and fallbacks.
           </p>
           <p className="text-[var(--text-2)] leading-relaxed">
             Basktre is streaming-only: model replies arrive as Server-Sent Events from <a href="#model-stream" className="text-[var(--accent)] hover:underline">Model Stream</a>. Successful JSON responses use the envelope <code className="text-[13px] font-mono text-[var(--text)]">{`{ "data": ..., "request_id": ..., "success": true }`}</code>. Response examples on this page are illustrative; live values such as prices come from the API.
           </p>
-          <div className="p-5 rounded-xl bg-[var(--surface-hover)] border border-[var(--border)] mt-8">
-            <span className="text-xs font-mono text-[var(--text-3)] block mb-2 uppercase tracking-wide">Base URL</span>
-            <code className="text-base font-mono text-[var(--accent)] font-semibold">https://api.basktre.in</code>
+          <div className="p-5 rounded-[var(--radius-lg)] bg-[var(--surface-sunken)] border border-[var(--border)] mt-8">
+            <span className="text-[14px] text-[var(--text-2)] block mb-1">Base URL</span>
+            <code className="text-base font-mono text-[var(--text)] font-semibold">https://api.basktre.in</code>
           </div>
         </section>
 
@@ -573,29 +574,44 @@ export default function DocsContent() {
           <p className="text-[var(--text-2)] leading-relaxed">
             Requests to native model endpoints (<code className="text-[13px] font-mono text-[var(--text)]">/api/v1/models/*</code>) require your workspace API key in the <code className="text-[13px] font-mono text-[var(--text)]">api-key</code> header. OpenAI-compatible endpoints (<code className="text-[13px] font-mono text-[var(--text)]">/v1/chat/completions</code>, <code className="text-[13px] font-mono text-[var(--text)]">/v1/models</code>) accept <code className="text-[13px] font-mono text-[var(--text)]">Authorization: Bearer &lt;YOUR_API_KEY&gt;</code>, and the Anthropic-compatible endpoint (<code className="text-[13px] font-mono text-[var(--text)]">/v1/messages</code>) accepts either <code className="text-[13px] font-mono text-[var(--text)]">x-api-key</code> or <code className="text-[13px] font-mono text-[var(--text)]">Authorization: Bearer &lt;YOUR_API_KEY&gt;</code>. Create and revoke these keys under <a href="/dashboard/api-keys" className="text-[var(--accent)] hover:underline">Gateway Keys</a> in the dashboard. Keys start with <code className="text-[13px] font-mono text-[var(--text)]">sk-</code> (keys created before that format keep working). A new key is shown only once, so store it securely and keep it server-side; the dashboard shows only its prefix afterwards. A revoked key, or any key of a deleted workspace, is rejected. In a BYOK workspace, your own OpenAI, Anthropic and DeepSeek keys are separate: add them under <a href="/dashboard/provider-keys" className="text-[var(--accent)] hover:underline">Provider Keys</a> (up to 3 per provider, tried in the order you set) and keep calling Basktre with your gateway key. Listing providers is public and does not require an API key.
           </p>
-          <div className="bg-[#1c1c1c] rounded-xl p-5 font-mono text-sm overflow-x-auto border border-white/5 shadow-lg space-y-1.5">
+          <div className="bg-[var(--ink)] rounded-[var(--radius-lg)] p-5 font-mono text-sm overflow-x-auto space-y-1.5">
             <div className="flex items-center gap-2 mb-3 border-b border-white/10 pb-3">
-              <span className="w-2 h-2 rounded-full bg-red-400" />
-              <span className="w-2 h-2 rounded-full bg-yellow-400" />
-              <span className="w-2 h-2 rounded-full bg-green-400" />
-              <span className="ml-2 text-white/20 text-[11px] uppercase tracking-wider">Header Examples</span>
+              <span className="text-white/60 text-[13px]">Header Examples</span>
             </div>
             <div>
-              <span className="text-white/40">api-key: </span>
-              <span className="text-[#86efac]">&lt;YOUR_API_KEY&gt;</span>
-              <span className="text-white/30">  # /api/v1/models/*</span>
+              <span className="text-white/55">api-key: </span>
+              <span className="text-[#cfc4fb]">&lt;YOUR_API_KEY&gt;</span>
+              <span className="text-white/45">  # /api/v1/models/*</span>
             </div>
             <div>
-              <span className="text-white/40">Authorization: </span>
-              <span className="text-[#86efac]">Bearer &lt;YOUR_API_KEY&gt;</span>
-              <span className="text-white/30">  # /v1/chat/completions, /v1/models, /v1/messages</span>
+              <span className="text-white/55">Authorization: </span>
+              <span className="text-[#cfc4fb]">Bearer &lt;YOUR_API_KEY&gt;</span>
+              <span className="text-white/45">  # /v1/chat/completions, /v1/models, /v1/messages</span>
             </div>
             <div>
-              <span className="text-white/40">x-api-key: </span>
-              <span className="text-[#86efac]">&lt;YOUR_API_KEY&gt;</span>
-              <span className="text-white/30">  # /v1/messages</span>
+              <span className="text-white/55">x-api-key: </span>
+              <span className="text-[#cfc4fb]">&lt;YOUR_API_KEY&gt;</span>
+              <span className="text-white/45">  # /v1/messages</span>
             </div>
           </div>
+        </section>
+
+        {/* Tool calling */}
+        <section id="tool-calling" className="space-y-4">
+          <h2 className="text-2xl font-semibold text-[var(--text)]">Tool calling for agents</h2>
+          <p className="text-[var(--text-2)] leading-relaxed">
+            Send tool definitions with a request and the model can ask your code to run them. The loop works the same through every endpoint: OpenAI-format tools on <code className="text-[13px] font-mono text-[var(--text)]">/v1/chat/completions</code> and Model Stream, Anthropic-format tools on <code className="text-[13px] font-mono text-[var(--text)]">/v1/messages</code>.
+          </p>
+          <ol className="space-y-3 text-[var(--text-2)] leading-relaxed list-decimal pl-5">
+            <li>Send <code className="text-[13px] font-mono text-[var(--text)]">tools</code> with your messages. Use <code className="text-[13px] font-mono text-[var(--text)]">tool_choice</code> to let the model decide, require a tool, or name one.</li>
+            <li>Set <code className="text-[13px] font-mono text-[var(--text)]">parallel_tool_calls</code> to let the model ask for several tools in one turn, on models that support it.</li>
+            <li>Tool-call arguments stream as fragments in <code className="text-[13px] font-mono text-[var(--text)]">tool_calls</code>; join them by <code className="text-[13px] font-mono text-[var(--text)]">index</code> before you parse them.</li>
+            <li>Run the tools, then send each result back as a <code className="text-[13px] font-mono text-[var(--text)]">tool</code> message with the matching <code className="text-[13px] font-mono text-[var(--text)]">tool_call_id</code> (or a <code className="text-[13px] font-mono text-[var(--text)]">tool_result</code> block on the Anthropic endpoint).</li>
+            <li>Repeat until the model answers without calling a tool.</li>
+          </ol>
+          <p className="text-[var(--text-2)] leading-relaxed">
+            Tool support, parallel calls and forced tool choice vary by model: check <code className="text-[13px] font-mono text-[var(--text)]">supports_parallel_tools</code> and <code className="text-[13px] font-mono text-[var(--text)]">supports_forced_tool_choice</code> in the <a href="#model-catalog" className="text-[var(--accent)] hover:underline">Model Catalog</a>. Add <a href="#routing" className="text-[var(--accent)] hover:underline">fallbacks</a> so a provider failure does not stop a run, and send a session ID so <code className="text-[13px] font-mono text-[var(--text)]">auto</code> keeps one model for the whole run.
+          </p>
         </section>
 
         {/* Streaming */}
@@ -621,14 +637,11 @@ export default function DocsContent() {
               <code className="text-[13px] font-mono text-[var(--accent)]">event: error</code> with <code className="text-[13px] font-mono text-[var(--text)]">{`{"code", "message"}`}</code> reports a failure after streaming has started, and is followed by <code className="text-[13px] font-mono text-[var(--text)]">event: done</code>. Failures before the first chunk are returned as a normal JSON error (see <a href="#errors" className="text-[var(--accent)] hover:underline">Errors &amp; Limits</a>).
             </li>
           </ul>
-          <div className="bg-[#1c1c1c] rounded-xl p-5 font-mono text-sm overflow-x-auto border border-white/5 shadow-lg">
+          <div className="bg-[var(--ink)] rounded-[var(--radius-lg)] p-5 font-mono text-sm overflow-x-auto">
             <div className="flex items-center gap-2 mb-3 border-b border-white/10 pb-3">
-              <span className="w-2 h-2 rounded-full bg-red-400" />
-              <span className="w-2 h-2 rounded-full bg-yellow-400" />
-              <span className="w-2 h-2 rounded-full bg-green-400" />
-              <span className="ml-2 text-white/20 text-[11px] uppercase tracking-wider">Error Event Example</span>
+              <span className="text-white/60 text-[13px]">Error Event Example</span>
             </div>
-            <pre className="text-[13px] text-[#86efac] leading-relaxed whitespace-pre">{STREAM_ERROR_EXAMPLE}</pre>
+            <pre className="text-[13px] text-[#cfc4fb] leading-relaxed whitespace-pre">{STREAM_ERROR_EXAMPLE}</pre>
           </div>
         </section>
 
@@ -657,22 +670,19 @@ export default function DocsContent() {
           <p className="text-[var(--text-2)] leading-relaxed">
             Errors return a non-2xx status with a JSON body. <code className="text-[13px] font-mono text-[var(--text)]">error.code</code> is stable and safe to branch on; <code className="text-[13px] font-mono text-[var(--text)]">error.message</code> is for people. Include the <code className="text-[13px] font-mono text-[var(--text)]">request_id</code> when you contact support.
           </p>
-          <div className="bg-[#1c1c1c] rounded-xl p-5 font-mono text-sm overflow-x-auto border border-white/5 shadow-lg">
+          <div className="bg-[var(--ink)] rounded-[var(--radius-lg)] p-5 font-mono text-sm overflow-x-auto">
             <div className="flex items-center gap-2 mb-3 border-b border-white/10 pb-3">
-              <span className="w-2 h-2 rounded-full bg-red-400" />
-              <span className="w-2 h-2 rounded-full bg-yellow-400" />
-              <span className="w-2 h-2 rounded-full bg-green-400" />
-              <span className="ml-2 text-white/20 text-[11px] uppercase tracking-wider">Error Example</span>
+              <span className="text-white/60 text-[13px]">Error Example</span>
             </div>
-            <pre className="text-[13px] text-[#86efac] leading-relaxed whitespace-pre">{JSON.stringify(ERROR_EXAMPLE, null, 2)}</pre>
+            <pre className="text-[13px] text-[#cfc4fb] leading-relaxed whitespace-pre">{JSON.stringify(ERROR_EXAMPLE, null, 2)}</pre>
           </div>
           <div className="overflow-x-auto rounded-xl border border-[var(--border)]">
-            <table className="w-full text-left text-[12px]">
-              <thead className="bg-[var(--surface-hover)] text-[var(--text-3)] uppercase tracking-[0.1em] text-[10px]">
+            <table className="w-full text-left text-[14px]">
+              <thead className="bg-[var(--surface-sunken)] text-[var(--text-3)] text-[13px]">
                 <tr>
-                  <th className="px-4 py-3 font-bold">Status</th>
-                  <th className="px-4 py-3 font-bold">Codes</th>
-                  <th className="px-4 py-3 font-bold">Meaning</th>
+                  <th className="px-4 py-3 font-medium">Status</th>
+                  <th className="px-4 py-3 font-medium">Codes</th>
+                  <th className="px-4 py-3 font-medium">Meaning</th>
                 </tr>
               </thead>
               <tbody>
@@ -697,8 +707,8 @@ export default function DocsContent() {
             <div className="border-b border-[var(--border)] pb-6">
               <div className="flex items-center gap-3 mb-4">
                 <span
-                  className="px-2.5 py-0.5 rounded text-[11px] font-bold tracking-wider text-white uppercase"
-                  style={{ backgroundColor: methodColors[endpoint.method] }}
+                  className="rounded-md border px-2 py-0.5 font-mono text-[12px] font-semibold"
+                  style={{ color: methodColors[endpoint.method], borderColor: "currentColor" }}
                 >
                   {endpoint.method}
                 </span>
@@ -706,7 +716,7 @@ export default function DocsContent() {
                   {endpoint.path}
                 </code>
                 {endpoint.deprecated && (
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold tracking-wider uppercase text-red-400 border border-red-400/40">
+                  <span className="rounded-md bg-[var(--danger-light)] px-2 py-0.5 text-[12px] font-medium text-[var(--danger)]">
                     Deprecated
                   </span>
                 )}
@@ -720,15 +730,15 @@ export default function DocsContent() {
               <div className="space-y-10">
                 {endpoint.headers.length > 0 && (
                   <div>
-                    <h3 className="text-[11px] font-bold text-[var(--text-3)] uppercase tracking-[0.1em] mb-5">Headers</h3>
+                    <h3 className="text-[16px] font-semibold text-[var(--text)] mb-4">Headers</h3>
                     <div className="space-y-4">
                       {endpoint.headers.map((h) => (
                         <div key={h.name} className="flex flex-col gap-1.5">
                           <div className="flex items-center gap-2">
-                            <code className="text-[13px] text-[var(--accent)] font-semibold">{h.name}</code>
-                            {h.required && <span className="text-[9px] text-red-500 font-bold uppercase tracking-tighter">Required</span>}
+                            <code className="text-[14px] font-mono text-[var(--text)] font-semibold">{h.name}</code>
+                            {h.required && <span className="text-[12px] font-medium text-[var(--danger)]">required</span>}
                           </div>
-                          <p className="text-[12px] text-[var(--text-3)] leading-snug">{h.description}</p>
+                          <p className="text-[14px] text-[var(--text-2)] leading-relaxed">{h.description}</p>
                         </div>
                       ))}
                     </div>
@@ -737,16 +747,16 @@ export default function DocsContent() {
 
                 {endpoint.query && endpoint.query.length > 0 && (
                   <div>
-                    <h3 className="text-[11px] font-bold text-[var(--text-3)] uppercase tracking-[0.1em] mb-5">Query Parameters</h3>
+                    <h3 className="text-[16px] font-semibold text-[var(--text)] mb-4">Query Parameters</h3>
                     <div className="space-y-6">
                       {endpoint.query.map((p) => (
                         <div key={p.name} className="relative pl-4 border-l-2 border-[var(--border)] py-1">
                           <div className="flex items-center gap-3 mb-1.5">
-                            <code className="text-[13px] text-[var(--text)] font-bold">{p.name}</code>
+                            <code className="text-[14px] font-mono text-[var(--text)] font-semibold">{p.name}</code>
                             <span className="text-[11px] text-[var(--text-3)] font-mono opacity-80">{p.type}</span>
-                            {p.required && <span className="text-[9px] text-red-400 font-bold uppercase tracking-tighter">Required</span>}
+                            {p.required && <span className="text-[12px] font-medium text-[var(--danger)]">required</span>}
                           </div>
-                          <p className="text-[12px] text-[var(--text-2)] leading-relaxed">{p.description}</p>
+                          <p className="text-[14px] text-[var(--text-2)] leading-relaxed">{p.description}</p>
                         </div>
                       ))}
                     </div>
@@ -755,16 +765,16 @@ export default function DocsContent() {
 
                 {endpoint.params.length > 0 && (
                   <div>
-                    <h3 className="text-[11px] font-bold text-[var(--text-3)] uppercase tracking-[0.1em] mb-5">Body Parameters</h3>
+                    <h3 className="text-[16px] font-semibold text-[var(--text)] mb-4">Body Parameters</h3>
                     <div className="space-y-6">
                       {endpoint.params.map((p) => (
                         <div key={p.name} className="relative pl-4 border-l-2 border-[var(--border)] py-1">
                           <div className="flex items-center gap-3 mb-1.5">
-                            <code className="text-[13px] text-[var(--text)] font-bold">{p.name}</code>
+                            <code className="text-[14px] font-mono text-[var(--text)] font-semibold">{p.name}</code>
                             <span className="text-[11px] text-[var(--text-3)] font-mono opacity-80">{p.type}</span>
-                            {p.required && <span className="text-[9px] text-red-400 font-bold uppercase tracking-tighter">Required</span>}
+                            {p.required && <span className="text-[12px] font-medium text-[var(--danger)]">required</span>}
                           </div>
-                          <p className="text-[12px] text-[var(--text-2)] leading-relaxed">{p.description}</p>
+                          <p className="text-[14px] text-[var(--text-2)] leading-relaxed">{p.description}</p>
                         </div>
                       ))}
                     </div>
@@ -773,19 +783,19 @@ export default function DocsContent() {
               </div>
 
               {/* Right: Code & Response Tabs */}
-              <div className="bg-[#1c1c1c] rounded-2xl overflow-hidden border border-white/5 flex flex-col h-fit shadow-2xl sticky top-24">
+              <div className="bg-[var(--ink)] rounded-[var(--radius-lg)] overflow-hidden flex flex-col h-fit xl:sticky xl:top-24">
                 <div className="flex items-center gap-1 p-2 bg-white/5 border-b border-white/5">
                   {["code", "response"].map((tab) => (
                     <button
                       key={tab}
                       onClick={() => setActiveTabMap(prev => ({ ...prev, [endpoint.id]: tab }))}
-                      className={`px-4 py-2 rounded-lg text-[11px] font-semibold transition-all ${
+                      className={`px-3 py-1.5 rounded-md text-[13px] font-medium transition-colors ${
                         activeTabMap[endpoint.id] === tab
-                          ? "bg-white/10 text-white shadow-sm"
-                          : "text-white/40 hover:text-white/60"
+                          ? "bg-white/10 text-white"
+                          : "text-white/55 hover:text-white/80"
                       }`}
                     >
-                      {tab.toUpperCase()}
+                      {tab === "code" ? "Request" : "Response"}
                     </button>
                   ))}
                   <button
@@ -802,11 +812,11 @@ export default function DocsContent() {
 
                 <div className="p-6 overflow-auto max-h-[500px] scrollbar-thin scrollbar-thumb-white/10">
                   {activeTabMap[endpoint.id] === "code" ? (
-                    <pre className="font-mono text-[13px] text-[#e5e7eb] leading-relaxed whitespace-pre-wrap">
+                    <pre className="font-mono text-[13px] text-white/85 leading-relaxed whitespace-pre-wrap">
                       {endpoint.code}
                     </pre>
                   ) : (
-                    <pre className="font-mono text-[13px] text-[#86efac] leading-relaxed whitespace-pre">
+                    <pre className="font-mono text-[13px] text-[#cfc4fb] leading-relaxed whitespace-pre">
                       {responseText(endpoint.response)}
                     </pre>
                   )}

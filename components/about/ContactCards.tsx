@@ -1,28 +1,17 @@
 export default function ContactCards() {
   return (
-    <section className="mx-auto max-w-[760px] px-12 py-20">
-      <h2 className="mb-3 font-display text-4xl">Get in touch</h2>
-      <p className="mb-8 text-[15px] font-light leading-7 text-[var(--text-2)]">
-        We&apos;re a small team and we read every message. Reach out for questions, bug reports, or anything else.
-      </p>
-      <div className="space-y-2.5">
-        <Card label="Contact us" email="tech@basktre.in" />
+    <section className="mx-auto max-w-[1120px] px-6 pb-24 lg:px-12">
+      <div className="grid items-center gap-6 rounded-[var(--radius-lg)] border border-[var(--border)] p-8 lg:grid-cols-[1fr_auto] lg:p-10">
+        <div>
+          <h2 className="font-display text-[clamp(24px,2.8vw,32px)] leading-[1.1]">Get in touch</h2>
+          <p className="mt-2 max-w-[52ch] text-[16px] leading-[1.65] text-[var(--text-2)]">
+            We are a small team and read every message. Write to us with questions, bug reports or feature requests.
+          </p>
+        </div>
+        <a href="mailto:tech@basktre.in" className="btn-primary">
+          Email tech@basktre.in
+        </a>
       </div>
     </section>
-  );
-}
-
-function Card({ label, email }: { label: string; email: string }) {
-  return (
-    <a
-      href={`mailto:${email}`}
-      className="flex items-center rounded-[10px] border border-[var(--border)] bg-white px-5 py-4 transition hover:border-[var(--accent)] hover:bg-[var(--accent-light)]"
-    >
-      <div>
-        <p className="text-sm font-medium">{label}</p>
-        <p className="font-mono text-[12.5px] text-[var(--text-3)]">{email}</p>
-      </div>
-      <span className="ml-auto text-lg text-[var(--text-3)]">→</span>
-    </a>
   );
 }

@@ -14,18 +14,18 @@ export default function LegalDoc({ title, intro, sections }: { title: string; in
   const active = useActiveSection(ids);
 
   return (
-    <div className="mx-auto grid max-w-[1080px] grid-cols-[220px_1fr] gap-16 px-12 py-12">
-      <aside className="sticky top-20 h-fit">
-        <div className="mb-3 font-mono text-[10px] uppercase tracking-[1.5px] text-[var(--text-3)]">On this page</div>
+    <div className="mx-auto grid max-w-[1120px] gap-12 px-6 py-12 lg:grid-cols-[220px_1fr] lg:gap-16 lg:px-12 lg:py-16">
+      <aside className="hidden h-fit lg:sticky lg:top-24 lg:block">
+        <div className="mb-3 text-[14px] font-semibold">On this page</div>
         <ul className="space-y-1">
           {sections.map((section) => (
             <li key={section.id}>
               <Link
                 href={`#${section.id}`}
-                className={`block rounded-md border-l-2 px-2.5 py-1.5 text-[13px] ${
+                className={`block border-l-2 py-1.5 pl-3 text-[14px] ${
                   active === section.id
-                    ? "border-l-[var(--accent)] bg-[var(--accent-light)] text-[var(--accent)]"
-                    : "border-l-transparent text-[var(--text-3)]"
+                    ? "border-l-[var(--text)] font-medium text-[var(--text)]"
+                    : "border-l-[var(--border)] text-[var(--text-3)] hover:text-[var(--text-2)]"
                 }`}
               >
                 {section.title}
@@ -36,17 +36,14 @@ export default function LegalDoc({ title, intro, sections }: { title: string; in
       </aside>
       <main>
         <header className="mb-10 border-b border-[var(--border)] pb-8">
-          <div className="mb-2 font-mono text-[11px] uppercase tracking-[1.5px] text-[var(--accent)]">
-            {"// legal"}
-          </div>
-          <h1 className="mb-3 font-display text-5xl">{title}</h1>
-          <p className="max-w-[700px] text-base font-light leading-7 text-[var(--text-2)]">{intro}</p>
+          <h1 className="mb-4 font-display text-[clamp(36px,5vw,52px)] leading-[1.05]">{title}</h1>
+          <p className="max-w-[64ch] text-[17px] leading-[1.65] text-[var(--text-2)]">{intro}</p>
         </header>
         {sections.map((section) => (
-          <section id={section.id} key={section.id} className="mb-11 scroll-mt-20">
-            <h2 className="mb-3 font-display text-[26px]">{section.title}</h2>
+          <section id={section.id} key={section.id} className="mb-11 max-w-[70ch] scroll-mt-24">
+            <h2 className="mb-3 font-display text-[22px]">{section.title}</h2>
             {(Array.isArray(section.body) ? section.body : [section.body]).map((paragraph) => (
-              <p key={paragraph} className="mb-3 text-[14.5px] font-light leading-8 text-[var(--text-2)] last:mb-0">
+              <p key={paragraph} className="mb-3 text-[16px] leading-[1.75] text-[var(--text-2)] last:mb-0">
                 {paragraph}
               </p>
             ))}

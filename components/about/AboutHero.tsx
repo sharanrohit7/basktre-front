@@ -1,24 +1,17 @@
 export default function AboutHero() {
   return (
-    <section className="mx-auto max-w-[760px] px-12 py-20">
-      <div className="mb-3 font-mono text-[11px] uppercase tracking-[1.5px] text-[var(--accent)]">
-        {"// about"}
-      </div>
-      <h1 className="mb-5 font-display text-[clamp(38px,5vw,58px)] leading-[1.1]">
-        AI should cost less.
-        <br />
-        We&apos;re making
-        <br />
-        <em className="text-[var(--accent)]">that happen.</em>
+    <section className="mx-auto max-w-[1120px] px-6 pb-16 pt-16 lg:px-12 lg:pt-24">
+      <h1 className="font-display max-w-[16ch] text-[clamp(40px,5.4vw,64px)] leading-[1.02] tracking-[-0.035em]">
+        AI models should be easy to reach and honest to pay for.
       </h1>
-      <div className="space-y-4 text-[17px] font-light leading-8 text-[var(--text-2)]">
+      <div className="mt-8 grid max-w-[900px] gap-6 text-[18px] leading-[1.65] text-[var(--text-2)] md:grid-cols-2">
         <p>
-          Basktre is an API gateway that gives developers and teams access to a growing catalog of AI models through a single key - and
-          automatically routes each request to the most cost-efficient model that can handle it well.
+          Basktre is an API gateway that gives developers one key for a growing catalog of AI models, with automatic
+          cost-aware routing, fallbacks and tool calling that works the same way across providers.
         </p>
         <p>
-          We&apos;re in beta, building in the open, and focused on one thing: making AI API access cheaper without
-          making it worse.
+          We are in beta and building in the open. The aim is simple: make AI API access cheaper and more dependable
+          without making it worse.
         </p>
       </div>
     </section>
