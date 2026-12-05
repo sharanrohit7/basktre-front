@@ -1,30 +1,66 @@
+import Image from "next/image";
 import Link from "next/link";
+
+const groups = [
+  {
+    title: "Product",
+    links: [
+      ["/llm-api-pricing", "Models and pricing"],
+      ["/llm-api-cost-calculator", "Cost calculator"],
+      ["/llm-router", "Automatic routing"],
+      ["/unified-llm-api", "Unified API"],
+      ["/docs", "API docs"]
+    ]
+  },
+  {
+    title: "Compare",
+    links: [["/openrouter-alternative", "OpenRouter alternative"]]
+  },
+  {
+    title: "Company",
+    links: [
+      ["/about", "About"],
+      ["/privacy/no-logging", "No-logging architecture"],
+      ["/privacy", "Privacy policy"],
+      ["/terms", "Terms of service"]
+    ]
+  }
+];
 
 export default function Footer() {
   return (
-    <footer className="mx-auto flex w-full max-w-[1080px] flex-wrap items-center justify-between gap-4 border-t border-[var(--border)] px-12 py-8">
-      <div className="flex flex-col gap-1">
-        <span className="text-[13px] text-[var(--text-3)]">© 2026 Basktre · Beta</span>
-        <span className="text-[13px] text-[var(--text-3)]">Legal Entity: Microstack Labs</span>
-        <a href="mailto:tech@basktre.in" className="text-[13px] text-[var(--text-3)]">
-          Contact: tech@basktre.in
-        </a>
+    <footer className="border-t border-[var(--border)] bg-[var(--surface-sunken)]">
+      <div className="mx-auto grid max-w-[1120px] gap-10 px-6 py-14 md:grid-cols-[1.4fr_repeat(3,1fr)] lg:px-12">
+        <div>
+          <Link href="/" className="inline-flex items-center gap-2.5 text-[var(--text)]">
+            <Image src="/basktre-logo.svg" width={24} height={24} alt="" />
+            <span className="text-[17px] font-bold tracking-[-0.03em]">basktre</span>
+          </Link>
+          <p className="mt-3 max-w-[30ch] text-[14px] leading-6 text-[var(--text-2)]">
+            One API for every major model, built for agents that call tools.
+          </p>
+          <a href="mailto:tech@basktre.in" className="mt-4 inline-block text-[14px] text-[var(--text-2)] hover:text-[var(--text)]">
+            tech@basktre.in
+          </a>
+        </div>
+        {groups.map((group) => (
+          <div key={group.title}>
+            <h2 className="text-[14px] font-semibold text-[var(--text)]">{group.title}</h2>
+            <ul className="mt-3 space-y-2">
+              {group.links.map(([href, label]) => (
+                <li key={href}>
+                  <Link href={href} className="text-[14px] text-[var(--text-2)] hover:text-[var(--text)]">
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
-      <div className="flex flex-wrap gap-x-6 gap-y-2">
-        <Link href="/openrouter-alternative" className="text-[13px] text-[var(--text-3)]">OpenRouter alternative</Link>
-        <Link href="/llm-api-pricing" className="text-[13px] text-[var(--text-3)]">LLM pricing</Link>
-        <Link href="/llm-api-cost-calculator" className="text-[13px] text-[var(--text-3)]">Cost calculator</Link>
-        <Link href="/llm-router" className="text-[13px] text-[var(--text-3)]">LLM router</Link>
-        <Link href="/unified-llm-api" className="text-[13px] text-[var(--text-3)]">Unified API</Link>
-        <Link href="/about" className="text-[13px] text-[var(--text-3)]">
-          About
-        </Link>
-        <Link href="/privacy" className="text-[13px] text-[var(--text-3)]">
-          Privacy
-        </Link>
-        <Link href="/terms" className="text-[13px] text-[var(--text-3)]">
-          Terms
-        </Link>
+      <div className="mx-auto flex max-w-[1120px] flex-wrap justify-between gap-2 border-t border-[var(--border)] px-6 py-5 text-[13px] text-[var(--text-3)] lg:px-12">
+        <span>© 2026 Basktre. Operated by Microstack Labs.</span>
+        <span>Basktre is in beta.</span>
       </div>
     </footer>
   );

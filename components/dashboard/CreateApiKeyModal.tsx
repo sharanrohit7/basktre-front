@@ -92,7 +92,7 @@ export default function CreateApiKeyModal({
                 flex: 1,
                 fontSize: 12,
                 color: "rgba(255,255,255,0.85)",
-                fontFamily: "var(--font-geist-mono)",
+                fontFamily: "var(--font-mono)",
                 wordBreak: "break-all",
                 lineHeight: 1.6
               }}

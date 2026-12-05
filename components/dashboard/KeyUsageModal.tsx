@@ -96,7 +96,7 @@ export default function KeyUsageModal({ open, onClose, token, workspaceId, keyTy
                       <div style={{ height: 8, borderRadius: 4, background: "var(--surface-hover)" }}>
                         <div style={{ width: `${(tokens / maxDailyTokens) * 100}%`, height: "100%", borderRadius: 4, background: "var(--accent)" }} />
                       </div>
-                      <span style={{ textAlign: "right", fontFamily: "var(--font-geist-mono)" }}>{tokens.toLocaleString()}</span>
+                      <span style={{ textAlign: "right", fontFamily: "var(--font-mono)" }}>{tokens.toLocaleString()}</span>
                     </div>
                   );
                 })}

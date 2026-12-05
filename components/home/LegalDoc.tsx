@@ -39,12 +39,12 @@ export default function LegalDoc({ title, intro, sections }: { title: string; in
           <div className="mb-2 font-mono text-[11px] uppercase tracking-[1.5px] text-[var(--accent)]">
             {"// legal"}
           </div>
-          <h1 className="mb-3 font-[var(--font-serif)] text-5xl">{title}</h1>
+          <h1 className="mb-3 font-display text-5xl">{title}</h1>
           <p className="max-w-[700px] text-base font-light leading-7 text-[var(--text-2)]">{intro}</p>
         </header>
         {sections.map((section) => (
           <section id={section.id} key={section.id} className="mb-11 scroll-mt-20">
-            <h2 className="mb-3 font-[var(--font-serif)] text-[26px]">{section.title}</h2>
+            <h2 className="mb-3 font-display text-[26px]">{section.title}</h2>
             {(Array.isArray(section.body) ? section.body : [section.body]).map((paragraph) => (
               <p key={paragraph} className="mb-3 text-[14.5px] font-light leading-8 text-[var(--text-2)] last:mb-0">
                 {paragraph}

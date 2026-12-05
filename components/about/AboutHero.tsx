@@ -4,7 +4,7 @@ export default function AboutHero() {
       <div className="mb-3 font-mono text-[11px] uppercase tracking-[1.5px] text-[var(--accent)]">
         {"// about"}
       </div>
-      <h1 className="mb-5 font-[var(--font-serif)] text-[clamp(38px,5vw,58px)] leading-[1.1]">
+      <h1 className="mb-5 font-display text-[clamp(38px,5vw,58px)] leading-[1.1]">
         AI should cost less.
         <br />
         We&apos;re making

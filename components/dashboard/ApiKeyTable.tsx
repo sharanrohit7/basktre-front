@@ -113,7 +113,7 @@ function ApiKeyRow({
       <div style={{ fontWeight: 500 }}>{entry.key_name}</div>
       <div
         style={{
-          fontFamily: "var(--font-geist-mono)",
+          fontFamily: "var(--font-mono)",
           fontSize: 12,
           color: "var(--text-3)",
           overflow: "hidden",

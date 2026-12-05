@@ -20,7 +20,7 @@ const values = [
 export default function Values() {
   return (
     <section className="mx-auto max-w-[760px] px-12 py-20">
-      <h2 className="mb-10 font-[var(--font-serif)] text-4xl">What we believe in</h2>
+      <h2 className="mb-10 font-display text-4xl">What we believe in</h2>
       <div className="border-t border-[var(--border)]">
         {values.map((value) => (
           <div key={value.key} className="grid grid-cols-[180px_1fr] gap-8 border-b border-[var(--border)] py-7">

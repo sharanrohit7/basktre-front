@@ -1,7 +1,7 @@
 export default function ContactCards() {
   return (
     <section className="mx-auto max-w-[760px] px-12 py-20">
-      <h2 className="mb-3 font-[var(--font-serif)] text-4xl">Get in touch</h2>
+      <h2 className="mb-3 font-display text-4xl">Get in touch</h2>
       <p className="mb-8 text-[15px] font-light leading-7 text-[var(--text-2)]">
         We&apos;re a small team and we read every message. Reach out for questions, bug reports, or anything else.
       </p>
