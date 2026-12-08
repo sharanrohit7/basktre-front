@@ -19,6 +19,8 @@ import { useAuth } from "@/lib/auth";
 import { getWorkspaceUsage, getDailyUsage } from "@/lib/api";
 import type { WorkspaceUsage, DailyUsage } from "@/types";
 import { providerColor } from "@/lib/pricing";
+import { approxInr, formatRateAsOf, formatUsd } from "@/lib/money";
+import { useFxRate } from "@/lib/useFxRate";
 import RequestReceipt from "./RequestReceipt";
 
 ChartJS.register(
@@ -50,16 +52,32 @@ function formatDate(isoString: string) {
   });
 }
 
+// Per-request costs in the table use 6 decimals; totals use 4.
 function formatCost(n: number) {
-  return "$" + Number(n).toFixed(6);
+  return formatUsd(n, { decimals: 6 });
 }
 
 function formatCostShort(n: number) {
-  return "$" + Number(n).toFixed(4);
+  return formatUsd(n, { decimals: 4 });
 }
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
-function MetricCard({ label, value, sub, subColor }: { label: string; value: string | number; sub?: string; subColor?: string }) {
+function MetricCard({
+  label,
+  value,
+  sub,
+  subColor,
+  note,
+  noteTitle,
+}: {
+  label: string;
+  value: string | number;
+  sub?: string;
+  subColor?: string;
+  /** Secondary figure, e.g. the approximate rupee value of a USD total. */
+  note?: string | null;
+  noteTitle?: string;
+}) {
   return (
     <div style={styles.metric}>
       <div style={styles.metricLabel}>{label}</div>
@@ -67,6 +85,11 @@ function MetricCard({ label, value, sub, subColor }: { label: string; value: str
       {sub && (
         <div style={{ ...styles.metricSub, color: subColor || "var(--text-3)" }}>
           {sub}
+        </div>
+      )}
+      {note && (
+        <div title={noteTitle} style={styles.approxNote}>
+          {note}
         </div>
       )}
     </div>
@@ -463,6 +486,9 @@ const donutOptions = {
 // ─── Main component ───────────────────────────────────────────────────────────
 export default function UsageDashboard() {
   const { activeWorkspace, token } = useAuth();
+  // Rupee figures are approximate and shown only beside the USD cost totals.
+  const { fxRate } = useFxRate(token, activeWorkspace?.id);
+  const fxRateTitle = fxRate ? formatRateAsOf(fxRate) : undefined;
   const [usage, setUsage] = useState<WorkspaceUsage[]>([]);
   const [daily, setDaily] = useState<DailyUsage[]>([]);
   const [loading, setLoading] = useState(true);
@@ -603,6 +629,8 @@ export default function UsageDashboard() {
               label="Total cost"
               value={formatCostShort(totalCost)}
               sub="USD this period"
+              note={approxInr(totalCost, fxRate)}
+              noteTitle={fxRateTitle}
             />
             <MetricCard
               label="Avg / request"
@@ -727,11 +755,20 @@ export default function UsageDashboard() {
                 label: "Total tokens",
                 value: (todayDaily.prompt_tokens + todayDaily.completion_tokens).toLocaleString(),
               },
-              { label: "Daily cost", value: formatCostShort(todayDaily.total_cost) },
-            ].map((item) => (
+              {
+                label: "Daily cost",
+                value: formatCostShort(todayDaily.total_cost),
+                note: approxInr(todayDaily.total_cost, fxRate),
+              },
+            ].map((item: { label: string; value: string; note?: string | null }) => (
               <div key={item.label} style={styles.dailyItem}>
                 <div style={styles.dailyItemLabel}>{item.label}</div>
                 <div style={styles.dailyItemValue}>{item.value}</div>
+                {item.note && (
+                  <div title={fxRateTitle} style={styles.approxNote}>
+                    {item.note}
+                  </div>
+                )}
               </div>
             ))}
           </div>
@@ -848,6 +885,7 @@ const styles: Record<string, React.CSSProperties> = {
   metricLabel: { fontSize: 13, color: "var(--text-2)", marginBottom: 8 },
   metricValue: { fontSize: 26, fontWeight: 600, letterSpacing: "-0.02em", color: "var(--text)", fontVariantNumeric: "tabular-nums", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
   metricSub: { fontSize: 12, marginTop: 4 },
+  approxNote: { fontSize: 11, color: "var(--text-3)", marginTop: 2, fontVariantNumeric: "tabular-nums" },
   card: {
     background: "var(--surface)",
     border: "1px solid var(--border)",

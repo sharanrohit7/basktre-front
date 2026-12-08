@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import Modal from "@/components/ui/Modal";
 import { getKeyUsage, formatMutationError } from "@/lib/api";
+import { approxInr, formatRateAsOf, formatUsd } from "@/lib/money";
+import { useFxRate } from "@/lib/useFxRate";
 import type { KeyUsageResponse, UsageKeyType } from "@/types";
 
 const PERIODS = [7, 30, 90] as const;
@@ -24,6 +26,8 @@ export default function KeyUsageModal({ open, onClose, token, workspaceId, keyTy
   const [data, setData] = useState<KeyUsageResponse["data"] | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Only api_key usage is billed in USD; the rupee figure is an approximation beside it.
+  const { fxRate } = useFxRate(open && keyType === "api_key" ? token : null, workspaceId);
 
   useEffect(() => {
     if (!open) return;
@@ -80,7 +84,15 @@ export default function KeyUsageModal({ open, onClose, token, workspaceId, keyTy
           <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 10, marginBottom: 16, opacity: loading ? 0.6 : 1 }}>
             <Stat label="Requests" value={totals.requests.toLocaleString()} detail={`${totals.success_requests.toLocaleString()} ok · ${totals.error_requests.toLocaleString()} failed`} />
             <Stat label="Tokens" value={totals.total_tokens.toLocaleString()} detail={`${totals.prompt_tokens.toLocaleString()} in · ${totals.completion_tokens.toLocaleString()} out`} />
-            {keyType === "api_key" && <Stat label="Cost" value={`$${totals.total_cost.toFixed(4)}`} detail="Billed to the wallet" />}
+            {keyType === "api_key" && (
+              <Stat
+                label="Cost"
+                value={formatUsd(totals.total_cost, { decimals: 4 })}
+                detail="Billed to the wallet"
+                note={approxInr(totals.total_cost, fxRate)}
+                noteTitle={fxRate ? formatRateAsOf(fxRate) : undefined}
+              />
+            )}
             <Stat label="Avg latency" value={`${Math.round(totals.avg_latency_ms)} ms`} detail={totals.last_used_at ? `Last used ${new Date(totals.last_used_at).toLocaleString()}` : "Not used in this period"} />
           </div>
 
@@ -115,11 +127,16 @@ export default function KeyUsageModal({ open, onClose, token, workspaceId, keyTy
   );
 }
 
-function Stat({ label, value, detail }: { label: string; value: string; detail: string }) {
+function Stat({ label, value, detail, note, noteTitle }: { label: string; value: string; detail: string; note?: string | null; noteTitle?: string }) {
   return (
     <div style={{ border: "1px solid var(--border)", borderRadius: "var(--radius-sm)", padding: "10px 12px" }}>
       <div style={{ fontSize: 11, color: "var(--text-3)" }}>{label}</div>
       <div style={{ fontSize: 18, fontWeight: 600, margin: "2px 0" }}>{value}</div>
+      {note && (
+        <div title={noteTitle} style={{ fontSize: 11, color: "var(--text-3)", fontVariantNumeric: "tabular-nums", marginBottom: 2 }}>
+          {note}
+        </div>
+      )}
       <div style={{ fontSize: 11, color: "var(--text-3)" }}>{detail}</div>
     </div>
   );
