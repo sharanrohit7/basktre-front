@@ -22,7 +22,12 @@ import type {
   WorkspaceModelsResponse,
   NavigationResponse,
   KeyUsageResponse,
-  UsageKeyType
+  UsageKeyType,
+  FxRateResponse,
+  TopupQuoteResponse,
+  CreateTopupRequest,
+  CreateTopupResponse,
+  TopupResponse
 } from "@/types";
 
 export class ApiError extends Error {
@@ -401,6 +406,46 @@ export async function getKeyUsage(
 
 export async function getWallet(token: string, workspaceId: number): Promise<WalletResponse> {
   return request<WalletResponse>(`/wallet/${workspaceId}`, {
+    method: "GET",
+    headers: { Authorization: `Bearer ${token}` }
+  });
+}
+
+// ─── Billing ─────────────────────────────────────────
+
+export async function getFxRate(token: string, workspaceId: number): Promise<FxRateResponse> {
+  return request<FxRateResponse>(`/billing/${workspaceId}/fx-rate`, {
+    method: "GET",
+    headers: { Authorization: `Bearer ${token}` }
+  });
+}
+
+export async function quoteTopup(
+  token: string,
+  workspaceId: number,
+  amountInr: number
+): Promise<TopupQuoteResponse> {
+  const query = new URLSearchParams({ amount_inr: String(amountInr) });
+  return request<TopupQuoteResponse>(`/billing/${workspaceId}/topups/quote?${query.toString()}`, {
+    method: "GET",
+    headers: { Authorization: `Bearer ${token}` }
+  });
+}
+
+export async function createTopup(
+  token: string,
+  workspaceId: number,
+  body: CreateTopupRequest
+): Promise<CreateTopupResponse> {
+  return request<CreateTopupResponse>(`/billing/${workspaceId}/topups`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify(body)
+  });
+}
+
+export async function getTopup(token: string, workspaceId: number, orderId: string): Promise<TopupResponse> {
+  return request<TopupResponse>(`/billing/${workspaceId}/topups/${encodeURIComponent(orderId)}`, {
     method: "GET",
     headers: { Authorization: `Bearer ${token}` }
   });

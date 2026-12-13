@@ -92,7 +92,7 @@ export default function CreateApiKeyModal({
                 flex: 1,
                 fontSize: 12,
                 color: "rgba(255,255,255,0.85)",
-                fontFamily: "var(--font-geist-mono)",
+                fontFamily: "var(--font-mono)",
                 wordBreak: "break-all",
                 lineHeight: 1.6
               }}
@@ -176,7 +176,7 @@ export default function CreateApiKeyModal({
                 borderRadius: "var(--radius-sm)",
                 fontSize: 12.5,
                 marginBottom: 16,
-                border: "1px solid rgba(220, 38, 38, 0.2)"
+                border: "1px solid var(--danger-border)"
               }}
             >
               {error}

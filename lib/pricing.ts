@@ -68,3 +68,21 @@ export function selectFeaturedProviders(providers: Provider[], limit = 10): Prov
   }
   return selected.slice(0, limit);
 }
+
+const BRAND_COLOR: Record<string, string> = {
+  OpenAI: "var(--p-openai)",
+  Anthropic: "var(--p-anthropic)",
+  Google: "var(--p-google)",
+  Meta: "var(--p-meta)",
+  DeepSeek: "var(--p-deepseek)",
+  Qwen: "var(--p-qwen)"
+};
+
+/** The provider's line colour, used wherever that provider appears. */
+export function brandColor(brand: string): string {
+  return BRAND_COLOR[brand] ?? "var(--p-other)";
+}
+
+export function providerColor(tag: string): string {
+  return brandColor(providerBrand(tag.toLowerCase()));
+}
