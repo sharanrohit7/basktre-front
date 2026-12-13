@@ -338,3 +338,100 @@ export interface TransactionsResponse {
     transactions: WalletTransaction[];
   };
 }
+
+// ─── Billing (INR top-ups) ───────────────────────────
+
+export interface FxRate {
+  base_currency: "USD";
+  quote_currency: "INR";
+  /** INR per USD before spread, decimal string e.g. "85.000000". */
+  rate: string;
+  /** Spread in basis points; 200 = 2%. */
+  spread_bps: number;
+  /** INR per USD after spread, e.g. "86.700000". Use this for "≈ ₹" display. */
+  effective_rate: string;
+  /** ISO time. */
+  as_of: string;
+}
+
+export interface FxRateResponse {
+  success: boolean;
+  data: {
+    fx_rate: FxRate | null;
+  };
+}
+
+export interface BillingDefaults {
+  phone?: string;
+  billing_name?: string;
+  billing_state_code?: string;
+  gstin?: string;
+}
+
+export interface TopupQuote {
+  currency: "INR";
+  amount_inr: number;
+  /** Rupees as decimal strings, e.g. "1000.00". */
+  taxable_amount: string;
+  gst_amount: string;
+  total_amount: string;
+  gst_rate_bps: number;
+  fx_rate: string;
+  fx_spread_bps: number;
+  effective_rate: string;
+  /** USD credited to the wallet, e.g. "11.534025". */
+  credit_usd: string;
+  rate_as_of: string;
+  min_amount_inr: number;
+  max_amount_inr: number;
+  billing_defaults: BillingDefaults;
+}
+
+export interface TopupQuoteResponse {
+  success: boolean;
+  data: {
+    quote: TopupQuote;
+  };
+}
+
+export interface CreateTopupRequest {
+  amount_inr: number;
+  phone?: string;
+  billing_name: string;
+  billing_state_code: string;
+  gstin?: string;
+}
+
+export type TopupStatus = "pending" | "credited" | "expired" | "failed" | "review";
+
+export interface Topup {
+  order_id: string;
+  status: TopupStatus;
+  currency: string;
+  taxable_amount: string;
+  gst_amount: string;
+  total_amount: string;
+  fx_rate: string;
+  fx_spread_bps: number;
+  credit_usd: string;
+  expires_at: string;
+  created_at: string;
+  paid_at?: string;
+  credited_at?: string;
+}
+
+export interface CreateTopupResponse {
+  success: boolean;
+  data: {
+    topup: Topup;
+    payment_session_id: string;
+    mode: "sandbox" | "production";
+  };
+}
+
+export interface TopupResponse {
+  success: boolean;
+  data: {
+    topup: Topup;
+  };
+}

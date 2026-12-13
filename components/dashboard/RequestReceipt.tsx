@@ -1,12 +1,9 @@
 "use client";
 
 import Modal from "@/components/ui/Modal";
+import { formatUsd } from "@/lib/money";
 import { providerBrand, providerColor } from "@/lib/pricing";
 import type { WorkspaceUsage } from "@/types";
-
-function formatCost(n: number) {
-  return `$${n.toFixed(n < 0.01 ? 6 : 4)}`;
-}
 
 /** Itemised view of one request, like a receipt. Built only from the usage record. */
 export default function RequestReceipt({ request, onClose }: { request: WorkspaceUsage | null; onClose: () => void }) {
@@ -41,7 +38,7 @@ export default function RequestReceipt({ request, onClose }: { request: Workspac
         </dl>
         <div className="flex items-baseline justify-between border-b border-dashed border-[var(--text-3)] py-4 font-semibold">
           <span>Cost</span>
-          <strong className="font-mono text-[24px] font-medium">{formatCost(request.cost)}</strong>
+          <strong className="font-mono text-[24px] font-medium">{formatUsd(request.cost, { precise: true })}</strong>
         </div>
         <p className="mt-3 text-[13px] font-medium text-[var(--success)]">Prompt and response were not stored.</p>
       </div>
