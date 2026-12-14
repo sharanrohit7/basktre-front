@@ -310,7 +310,7 @@ data: [DONE]`
       { name: "response_format", type: "object", required: false, description: "{\"type\": \"text\" | \"json_object\" | \"json_schema\"}." },
       { name: "stream_options", type: "object", required: false, description: "Set {\"include_usage\": true} to include token usage on the final chunk." },
       { name: "session_id", type: "string", required: false, description: "Conversation ID for sticky 'auto' routing (falls back to x-session-id header and prompt_cache_key)." },
-      { name: "stream", type: "boolean", required: false, description: "Accepted for SDK compatibility; responses always stream as SSE." }
+      { name: "stream", type: "boolean", required: true, description: "Must be true. Only streaming (SSE) is supported; omitting stream or setting false returns 400." }
     ],
     code: `curl --location --no-buffer 'https://api.basktre.in/v1/chat/completions' \\
 --header 'Authorization: Bearer <YOUR_API_KEY>' \\
@@ -390,7 +390,7 @@ data: [DONE]`
       { name: "thinking", type: "object", required: false, description: "Extended thinking configuration ({\"type\": \"enabled\" | \"disabled\", \"budget_tokens\"?: number})." },
       { name: "output_config", type: "object", required: false, description: "{\"effort\": \"low\" | \"medium\" | \"high\" | \"max\"}." },
       { name: "session_id", type: "string", required: false, description: "Conversation ID for sticky 'auto' routing (falls back to x-session-id header)." },
-      { name: "stream", type: "boolean", required: false, description: "Accepted for SDK compatibility; responses always stream as SSE." }
+      { name: "stream", type: "boolean", required: true, description: "Must be true. Only streaming (SSE) is supported; omitting stream or setting false returns 400." }
     ],
     code: `curl --location --no-buffer 'https://api.basktre.in/v1/messages' \\
 --header 'x-api-key: <YOUR_API_KEY>' \\
