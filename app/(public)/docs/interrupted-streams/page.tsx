@@ -35,7 +35,7 @@ export default function InterruptedStreamsPage() {
           </tr>
           <tr>
             <td><strong>You disconnected, or the 900-second request limit was reached, after visible output</strong></td>
-            <td>Input tokens as reported by the provider, with cached tokens at their cache rates (our estimate if none were reported), plus the output generated up to that point, including reasoning you asked to hide, plus any web searches reported so far.</td>
+            <td>Input tokens as reported by the provider, with cached tokens at their cache rates (our estimate if none were reported), plus the output Basktre had received or the provider had reported by then, plus any web searches reported so far.</td>
           </tr>
           <tr>
             <td><strong>You disconnected, or the request limit was reached, before visible output</strong></td>
@@ -46,7 +46,7 @@ export default function InterruptedStreamsPage() {
             <td><strong>Nothing ($0)</strong>, even if part of the answer had arrived.</td>
           </tr>
           <tr>
-            <td><strong>The stream was cut because Basktre restarted</strong></td>
+            <td><strong>The stream was cut by a planned Basktre restart</strong></td>
             <td><strong>Nothing ($0).</strong></td>
           </tr>
         </tbody>
@@ -58,7 +58,7 @@ export default function InterruptedStreamsPage() {
       </p>
       <ul>
         <li>If only hidden reasoning was generated when you disconnect, the request is free.</li>
-        <li>Once visible output has arrived, hidden reasoning tokens are billed as output, because the provider charges for them.</li>
+        <li>Once visible output has arrived, the request is billed. If the stream completes, hidden reasoning tokens are included in the reported output, because the provider charges for them.</li>
       </ul>
 
       <h2>Keepalives and errors after the stream opens</h2>

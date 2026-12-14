@@ -47,7 +47,7 @@ export default function ReasoningPage() {
       <h2>How each provider handles reasoning</h2>
       <ul>
         <li>
-          <strong>OpenAI:</strong> reasoning models run without server-side storage and return reasoning summaries and encrypted reasoning that you can send back on later turns. Stop sequences are ignored on these models (GPT-5, GPT-6 and the o-series); the <code className="font-mono text-[13px]">stop</code> parameter works on other models.
+          <strong>OpenAI:</strong> reasoning models run without server-side storage and return encrypted reasoning that you can send back on later turns. Reasoning summaries are returned when your request asks for reasoning and does not hide it. Stop sequences are ignored on these models (GPT-5, GPT-6 and the o-series); the <code className="font-mono text-[13px]">stop</code> parameter works on other models.
         </li>
         <li>
           <strong>Anthropic:</strong> manual Claude models map <code className="font-mono text-[13px]">reasoning_effort</code> to a capped <code className="font-mono text-[13px]">budget_tokens</code> (or skip manual thinking if forced tool choice prevents it); adaptive Claude models (e.g., Sonnet 4.6 / Opus 4.7) map to <code className="font-mono text-[13px]">thinking.type: &quot;adaptive&quot;</code> + <code className="font-mono text-[13px]">output_config.effort</code>.
@@ -71,7 +71,7 @@ export default function ReasoningPage() {
       <ul>
         <li>Once the provider has started responding, 15 seconds without visible output opens the stream and sends a keepalive, then another every 15 seconds. A provider that sends nothing at all still returns HTTP <code className="font-mono text-[13px]">504</code>.</li>
         <li>A failure after the stream has opened arrives as an error event inside an HTTP <code className="font-mono text-[13px]">200</code> response.</li>
-        <li>Nothing is sent while Basktre can still move to another key or fallback model (up to 60 seconds per attempt).</li>
+        <li>Nothing is sent while Basktre can still move to another key or fallback model (up to 60 seconds per attempt, and attempts run one after another).</li>
         <li>If you disconnect before visible output, you are not charged. Reasoning you asked to hide does not count as visible. See <Link href="/docs/interrupted-streams">Interrupted streams</Link>.</li>
       </ul>
 

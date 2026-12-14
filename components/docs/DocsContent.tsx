@@ -451,7 +451,7 @@ data: {"type":"response.completed","response":{"id":"resp_...","object":"respons
       { name: "system", type: "string | array", required: false, description: "Optional system prompt string or array of text blocks." },
       { name: "temperature", type: "number", required: false, description: "Sampling temperature. Models that do not accept it (Claude Opus 4.7 and later, OpenAI reasoning models) return 400 for any value except 1." },
       { name: "top_p", type: "number", required: false, description: "Nucleus sampling threshold. Same rule as temperature; Claude models accept only one of the two." },
-      { name: "stop_sequences", type: "array", required: false, description: "Custom stop sequences. Ignored on OpenAI reasoning models (GPT-5, GPT-6, o-series), where the response ends with end_turn instead of stop_sequence; works on other models." },
+      { name: "stop_sequences", type: "array", required: false, description: "Custom stop sequences. Ignored on OpenAI reasoning models (GPT-5, GPT-6, o-series), where the response ends with end_turn instead of stop_sequence. DeepSeek models return 400 for this parameter; works on other models." },
       { name: "tools", type: "array", required: false, description: "Anthropic tool definitions." },
       { name: "tool_choice", type: "object", required: false, description: "{\"type\": \"auto\" | \"any\" | \"tool\" | \"none\", \"name\"?: \"...\"}." },
       { name: "thinking", type: "object", required: false, description: "Extended thinking configuration ({\"type\": \"enabled\" | \"adaptive\" | \"disabled\", \"budget_tokens\"?: number})." },
@@ -791,7 +791,7 @@ export default function DocsContent() {
             </li>
           </ul>
           <p className="text-[var(--text-2)] leading-relaxed">
-            While a model thinks, keepalives are sent: once the provider has started responding, 15 seconds without visible output opens the stream, and a keepalive follows every 15 seconds. This applies to Model Stream and the <code className="text-[13px] font-mono text-[var(--text)]">/v1</code> inference routes. A failure after that arrives as an error event inside a <code className="text-[13px] font-mono text-[var(--text)]">200</code> stream. Nothing is sent while Basktre can still move to another key or fallback model (up to 60 seconds per attempt). See <Link href="/docs/interrupted-streams" className="text-[var(--accent)] hover:underline">Interrupted streams</Link> for billing.
+            While a model thinks, keepalives are sent: once the provider has started responding, 15 seconds without visible output opens the stream, and a keepalive follows every 15 seconds. This applies to Model Stream and the <code className="text-[13px] font-mono text-[var(--text)]">/v1</code> inference routes. A failure after that arrives as an error event inside a <code className="text-[13px] font-mono text-[var(--text)]">200</code> stream. Nothing is sent while Basktre can still move to another key or fallback model (up to 60 seconds per attempt, and attempts run one after another). See <Link href="/docs/interrupted-streams" className="text-[var(--accent)] hover:underline">Interrupted streams</Link> for billing.
           </p>
           <div className="bg-[var(--ink)] rounded-[var(--radius-lg)] p-5 font-mono text-sm overflow-x-auto">
             <div className="flex items-center gap-2 mb-3 border-b border-white/10 pb-3">
