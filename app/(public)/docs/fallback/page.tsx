@@ -27,7 +27,7 @@ export default function FallbackPage() {
       </p>
       <ol>
         <li>
-          <strong>Same-model credential retries first:</strong> before moving to a fallback model, Basktre tries available credentials for the primary model (up to 3 managed credentials, or all active configured <Link href="/docs/byok">BYOK credentials</Link> in priority order).
+          <strong>Same-model credential retries first:</strong> before moving to a fallback model, Basktre tries available credentials for the primary model (managed credentials, or your active <Link href="/docs/byok">BYOK keys</Link>, up to 3 per provider, in priority order). A request makes at most 8 attempts in total.
         </li>
         <li>
           <strong>Ordered fallback models next:</strong> if all credentials for the primary fail before the commit point, Basktre resolves each fallback model in order, verifies workspace capabilities and wallet hold (resizing if necessary), and retries until one begins streaming.
@@ -36,7 +36,7 @@ export default function FallbackPage() {
 
       <h2>The commit point rule</h2>
       <p>
-        <strong>Fallback only happens before the first deliverable chunk</strong> (text, reasoning, tool call, citation, or terminal chunk). Once the client has received any output, the stream is committed to that model—Basktre never splices two models into one reply.
+        <strong>Fallback only happens before the model produces output</strong> (text, reasoning, tool call, citation, or the end of the answer). Reasoning you asked to hide counts here too. After that the request stays on that model: Basktre never joins two models into one reply.
       </p>
       <ul>
         <li>

@@ -28,23 +28,23 @@ export default function BillingPage() {
 
       <h2>INR wallet top-ups: platform fee, GST &amp; FX spread</h2>
       <p>
-        When you add funds via Cashfree in INR (minimum <strong>₹100</strong>, maximum <strong>₹1,00,000</strong> in whole rupees of wallet credit), Basktre computes the exact paise quote with integer and rational arithmetic:
+        When you add funds via Cashfree in INR (minimum <strong>₹100</strong>, maximum <strong>₹1,00,000</strong> in whole rupees of wallet credit), Basktre calculates the quote to the paisa:
       </p>
       <ol>
         <li>
-          <strong>Credit bought (<code className="font-mono text-[13px]">credit_inr</code>):</strong> the INR value converted into your USD wallet balance.
+          <strong>Credit bought:</strong> the INR value converted into your USD wallet balance.
         </li>
         <li>
-          <strong>Platform fee (<code className="font-mono text-[13px]">4%</code> / 400 bps):</strong> added on top of the credit, rounded half-up to the nearest paisa (<code className="font-mono text-[13px]">round_half_up(credit * 400 / 10000)</code>).
+          <strong>Platform fee (4%):</strong> added on top of the credit, rounded half-up to the nearest paisa.
         </li>
         <li>
-          <strong>Taxable value:</strong> <code className="font-mono text-[13px]">credit + platform_fee</code>.
+          <strong>Taxable value:</strong> the credit plus the platform fee.
         </li>
         <li>
-          <strong>GST (<code className="font-mono text-[13px]">18%</code> / 1800 bps):</strong> calculated on <code className="font-mono text-[13px]">taxable_value</code> (<code className="font-mono text-[13px]">round_half_up(taxable * 1800 / 10000)</code>), billed as CGST+SGST or IGST using your 2-digit GST buyer state code. Optional GSTIN is validated and printed on the invoice for B2B input tax credit.
+          <strong>GST (18%):</strong> calculated on the taxable value, rounded half-up to the nearest paisa, and billed as CGST+SGST or IGST using your 2-digit GST state code. Optional GSTIN is validated and printed on the invoice for B2B input tax credit.
         </li>
         <li>
-          <strong>USD credited:</strong> <code className="font-mono text-[13px]">credit_inr</code> converted at the current USD/INR rate plus a <strong>2% FX spread</strong> (<code className="font-mono text-[13px]">effective_rate = fx_rate * 1.02</code>), floored to 6 decimal places (<code className="font-mono text-[13px]">$0.000001</code>).
+          <strong>USD credited:</strong> the credit bought, converted at the current USD/INR rate plus a <strong>2% FX spread</strong>, rounded down to 6 decimal places.
         </li>
       </ol>
 
@@ -90,7 +90,7 @@ export default function BillingPage() {
           </tr>
           <tr>
             <td><strong>USD credited to wallet</strong></td>
-            <td><code className="font-mono text-[13px]">floor_6dp(1000 / 86.70)</code></td>
+            <td><code className="font-mono text-[13px]">1000 / 86.70</code></td>
             <td><strong>$11.534025</strong></td>
           </tr>
         </tbody>
@@ -102,10 +102,10 @@ export default function BillingPage() {
       </p>
       <ul>
         <li>
-          <strong>Input estimate:</strong> local token count plus a <strong>20%</strong> safety margin (<code className="font-mono text-[13px]">input_margin_percent: 20</code>), model-aware image token counts (or <strong>1,600 tokens</strong> fallback per image when exact dimensions aren&apos;t known), and <strong>10,000 extra input tokens</strong> when web search is enabled.
+          <strong>Input estimate:</strong> local token count plus a <strong>20%</strong> safety margin, model-aware image token counts (or <strong>1,600 tokens</strong> fallback per image when exact dimensions aren&apos;t known), and <strong>10,000 extra input tokens</strong> when web search is enabled. It is held at the cache write price when your request has a <code className="font-mono text-[13px]">cache_control</code> hint or the provider caches automatically (the one-hour write price when a hint asks for <code className="font-mono text-[13px]">&quot;ttl&quot;: &quot;1h&quot;</code>), for models that have such a price.
         </li>
         <li>
-          <strong>Output limit:</strong> uses your <code className="font-mono text-[13px]">max_tokens</code> / <code className="font-mono text-[13px]">max_completion_tokens</code> / <code className="font-mono text-[13px]">max_output_tokens</code>. If omitted, Basktre uses the model&apos;s default output budget; if your remaining balance is below that full hold, Basktre automatically lowers the output cap down to at least <strong>1,024 tokens</strong> (<code className="font-mono text-[13px]">min_output_tokens</code>). If you cannot cover the minimum hold, the request returns <code className="font-mono text-[13px]">402 INSUFFICIENT_FUNDS</code>.
+          <strong>Output limit:</strong> uses your <code className="font-mono text-[13px]">max_tokens</code> / <code className="font-mono text-[13px]">max_completion_tokens</code> / <code className="font-mono text-[13px]">max_output_tokens</code>. If omitted, Basktre uses the model&apos;s default output budget; if your remaining balance is below that full hold, Basktre automatically lowers the output cap down to at least <strong>1,024 tokens</strong>. If you cannot cover the minimum hold, the request returns <code className="font-mono text-[13px]">402 INSUFFICIENT_FUNDS</code>.
         </li>
         <li>
           <strong>Web search hold:</strong> when web search tools or options are present and the model defines a search tariff, Basktre holds for <code className="font-mono text-[13px]">max_uses</code> calls (or <strong>1 call</strong> minimum when unset).
@@ -114,14 +114,14 @@ export default function BillingPage() {
 
       <h2>Settlement &amp; differentiated tariffs</h2>
       <p>
-        When the stream finishes, Basktre releases the unused portion of the hold and settles the exact cost:
+        When the stream finishes, Basktre releases the unused part of the hold and charges the actual cost. The rates are the <code className="font-mono text-[13px]">pricing</code> fields of each model in the <Link href="/docs#model-catalog">Model Catalog</Link>:
       </p>
       <ul>
-        <li><strong>Uncached input tokens:</strong> billed at <code className="font-mono text-[13px]">input_cost_per_1m</code>.</li>
-        <li><strong>Cached input reads:</strong> billed at <code className="font-mono text-[13px]">cached_input_cost_per_1m</code> when configured on the model (otherwise falls back to <code className="font-mono text-[13px]">input_cost_per_1m</code>).</li>
-        <li><strong>Cache creation writes:</strong> billed at <code className="font-mono text-[13px]">cache_write_cost_per_1m</code> when configured on the model (otherwise falls back to <code className="font-mono text-[13px]">input_cost_per_1m</code>). One-hour writes (<code className="font-mono text-[13px]">&quot;ttl&quot;: &quot;1h&quot;</code>) use <code className="font-mono text-[13px]">cache_write_1h_cost_per_1m</code> when configured.</li>
-        <li><strong>Output tokens:</strong> billed at <code className="font-mono text-[13px]">output_cost_per_1m</code> (including thinking/reasoning tokens billed by the provider in <code className="font-mono text-[13px]">completion_tokens</code>).</li>
-        <li><strong>Web search calls:</strong> billed at <code className="font-mono text-[13px]">web_search_cost_per_1k</code> per 1,000 provider-reported searches when configured.</li>
+        <li><strong>Uncached input tokens:</strong> <code className="font-mono text-[13px]">input_per_1m</code>.</li>
+        <li><strong>Cached input reads:</strong> <code className="font-mono text-[13px]">cached_input_per_1m</code> when the model has it, otherwise <code className="font-mono text-[13px]">input_per_1m</code>.</li>
+        <li><strong>Cache writes:</strong> <code className="font-mono text-[13px]">cache_write_per_1m</code> when the model has it, otherwise <code className="font-mono text-[13px]">input_per_1m</code>. One-hour writes (<code className="font-mono text-[13px]">&quot;ttl&quot;: &quot;1h&quot;</code>) use <code className="font-mono text-[13px]">cache_write_1h_per_1m</code> when the model has it.</li>
+        <li><strong>Output tokens:</strong> <code className="font-mono text-[13px]">output_per_1m</code>, including reasoning tokens that the provider bills as output.</li>
+        <li><strong>Web searches:</strong> <code className="font-mono text-[13px]">web_search_per_1k</code> per 1,000 searches reported by the provider, when the model has it.</li>
       </ul>
       <p>
         See <Link href="/docs/interrupted-streams">Interrupted streams</Link> for how disconnects, timeouts, and provider failures are settled.

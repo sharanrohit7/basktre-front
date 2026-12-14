@@ -5,7 +5,7 @@ import { DocPageLayout } from "@/components/docs/DocPageLayout";
 export const metadata: Metadata = {
   title: "Interrupted Streams & Settlement Rules — Basktre API Docs",
   description:
-    "Exactly how Basktre settles prepaid wallet holds when a stream finishes normally, disconnects early, hits a timeout, or fails on the provider side.",
+    "What you pay when a stream finishes, you disconnect, a time limit is reached, the provider fails, or Basktre restarts.",
   alternates: { canonical: "/docs/interrupted-streams" }
 };
 
@@ -14,58 +14,62 @@ export default function InterruptedStreamsPage() {
     <DocPageLayout
       path="/docs/interrupted-streams"
       title="Interrupted streams"
-      intro="Every managed request follows four deterministic settlement rules so you are never charged when nothing arrived or when the upstream provider or server failed."
+      intro="What you pay on a managed workspace when a stream finishes, is interrupted, or fails."
     >
       <h2>Settlement rules at a glance</h2>
       <table>
         <thead>
           <tr>
-            <th>Outcome</th>
-            <th>Condition</th>
+            <th>What happened</th>
             <th>What you pay</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td><strong>Normal completion (usage reported)</strong></td>
-            <td>Stream finishes cleanly and provider returned token usage.</td>
-            <td>Exact provider-reported usage (uncached input, cache read/write, output, web search calls).</td>
+            <td><strong>The stream completed and the provider reported usage</strong></td>
+            <td>The reported usage: input, cache reads and writes, output (including reasoning) and web searches. This applies even if the answer has no visible text, for example when reasoning used the whole output limit.</td>
           </tr>
           <tr>
-            <td><strong>Normal completion (no usage reported)</strong></td>
-            <td>Stream finishes cleanly, output delivered, provider omitted usage.</td>
-            <td>Pre-run input token estimate + delivered output token count.</td>
+            <td><strong>The stream completed without reported usage, after visible output</strong></td>
+            <td>Our estimate of the input tokens plus the output tokens Basktre received.</td>
           </tr>
           <tr>
-            <td><strong>Client disconnect or 900s request time limit</strong></td>
-            <td>Client closed the connection or Basktre&apos;s 900-second total timeout elapsed <em>after</em> at least one output event was delivered.</td>
-            <td>The input tokens the provider reported, with cached tokens at their cache rates (our input estimate if it reported none) + delivered output tokens (<code className="font-mono text-[13px]">max(delivered_output_tokens, reported_completion_tokens)</code>) + any web search calls reported so far.</td>
+            <td><strong>You disconnected, or the 900-second request limit was reached, after visible output</strong></td>
+            <td>Input tokens as reported by the provider, with cached tokens at their cache rates (our estimate if none were reported), plus the output generated up to that point, including reasoning you asked to hide, plus any web searches reported so far.</td>
           </tr>
           <tr>
-            <td><strong>Provider failure, timeout, server restart, or empty delivery</strong></td>
-            <td>Provider errored, timed out waiting for first event (120s) or next event (60s idle), server shut down/restarted, or nothing was delivered before close.</td>
-            <td><strong>Free ($0).</strong> The entire pre-run wallet hold is released.</td>
+            <td><strong>You disconnected, or the request limit was reached, before visible output</strong></td>
+            <td><strong>Nothing ($0).</strong></td>
+          </tr>
+          <tr>
+            <td><strong>The provider failed, or stopped responding</strong></td>
+            <td><strong>Nothing ($0)</strong>, even if part of the answer had arrived.</td>
+          </tr>
+          <tr>
+            <td><strong>The stream was cut because Basktre restarted</strong></td>
+            <td><strong>Nothing ($0).</strong></td>
           </tr>
         </tbody>
       </table>
 
-      <h2>How interrupted accounting works</h2>
+      <h2>What counts as visible output</h2>
       <p>
-        During every stream, Basktre tracks:
+        Answer text, tool calls, citations, and reasoning that is returned to you all count. Keepalives do not count, and neither does reasoning you asked to hide: <code className="font-mono text-[13px]">reasoning.exclude: true</code> on Chat Completions and the native API, <code className="font-mono text-[13px]">reasoning.summary: &quot;none&quot;</code> on Responses, or a <code className="font-mono text-[13px]">/v1/messages</code> request that does not enable thinking.
       </p>
       <ul>
-        <li><code className="font-mono text-[13px]">deliveredAny</code>: whether any text, reasoning, tool call, or terminal output chunk reached your connection.</li>
-        <li><code className="font-mono text-[13px]">deliveredOutputTokens</code>: incremental output tokens counted from the chunks actually delivered to the client.</li>
-        <li><code className="font-mono text-[13px]">termination</code>: why the stream ended (<code className="font-mono text-[13px]">termFinished</code>, <code className="font-mono text-[13px]">termClientDisconnect</code>, <code className="font-mono text-[13px]">termTotalTimeout</code>, <code className="font-mono text-[13px]">termProviderFailed</code>, <code className="font-mono text-[13px]">termProviderSilent</code>, or <code className="font-mono text-[13px]">termServerRestart</code>).</li>
+        <li>If only hidden reasoning was generated when you disconnect, the request is free.</li>
+        <li>Once visible output has arrived, hidden reasoning tokens are billed as output, because the provider charges for them.</li>
       </ul>
+
+      <h2>Keepalives and errors after the stream opens</h2>
       <p>
-        On client cancellation or server timeout after output begins, settlement uses a detached background context with a bounded timeout and falls back to the SQS charge queue if the immediate SQL settle cannot finish, preventing dangling holds. Unsettled holds also expire automatically after <code className="font-mono text-[13px]">request_timeout_seconds + 10 minutes</code> grace time via the hold reaper.
+        While a model thinks, Basktre can open the stream and send a keepalive every 15 seconds. After the stream has opened, a failure arrives as an error event inside an HTTP <code className="font-mono text-[13px]">200</code> response, so check for error events as well as the status code. See <Link href="/docs/reasoning">Reasoning &amp; thinking</Link>.
       </p>
 
-      <h2>What happens to <code className="font-mono text-[13px]">BYOK</code> and fallbacks?</h2>
+      <h2>What happens with BYOK and fallbacks?</h2>
       <ul>
-        <li><strong>BYOK workspaces:</strong> never place holds or charges in Basktre (<code className="font-mono text-[13px]">$0</code> regardless of termination reason).</li>
-        <li><strong>Fallback switches:</strong> if a primary attempt fails <em>before</em> the first deliverable chunk, the hold is resized cleanly if needed for the fallback candidate; if the fallback also fails before delivering any chunk, the hold is released at <strong>$0</strong>.</li>
+        <li><strong>BYOK workspaces:</strong> Basktre places no hold and makes no charge. Your provider bills you under its own rules.</li>
+        <li><strong>Fallbacks:</strong> if an attempt fails before the model produces output, the wallet hold is adjusted for the fallback model if needed. If every attempt fails, the hold is released and you pay nothing.</li>
       </ul>
       <p>
         Related: <Link href="/docs/billing">Billing, platform fee &amp; GST</Link> and <Link href="/docs/fallback">Workspace fallbacks</Link>.

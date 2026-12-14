@@ -50,10 +50,10 @@ export default function ChangelogPage() {
       <h2>2026-12-14 — Cache &amp; Web Search Pricing, Monthly Token Limits, Graceful Drain &amp; Limits</h2>
       <ul>
         <li>
-          Added differentiated pricing support on <code className="font-mono text-[13px]">llm_models</code> for <code className="font-mono text-[13px]">cached_input_cost_per_1m</code>, <code className="font-mono text-[13px]">cache_write_cost_per_1m</code>, <code className="font-mono text-[13px]">cache_write_1h_cost_per_1m</code>, and <code className="font-mono text-[13px]">web_search_cost_per_1k</code> (falling back cleanly to standard rates when null), and included estimated web search calls in pre-run wallet holds.
+          Added differentiated pricing support for cached input, cache writes, one-hour cache writes, and web search (standard rates apply where a model has no separate price), and included estimated web search calls in pre-run wallet holds.
         </li>
         <li>
-          Added optional <code className="font-mono text-[13px]">workspaces.monthly_token_limit</code> enforced at request admission (<code className="font-mono text-[13px]">429 RATE_LIMIT_EXCEEDED</code>) and updated at settlement.
+          Added an optional workspace <code className="font-mono text-[13px]">monthly_token_limit</code> checked when a request arrives (<code className="font-mono text-[13px]">429 RATE_LIMIT_EXCEEDED</code>) and updated at settlement.
         </li>
         <li>
           Raised default request body limits across gateway and router from 4 MiB to <strong className="text-[var(--text)]">16 MiB</strong> (<code className="font-mono text-[13px]">16,777,216</code> bytes).

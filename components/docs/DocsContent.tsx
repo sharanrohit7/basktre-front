@@ -74,7 +74,7 @@ const ENDPOINTS: Endpoint[] = [
       { name: "max_tokens", type: "number", required: false, description: "The maximum number of tokens to generate." },
       { name: "temperature", type: "number", required: false, description: "Sampling temperature. Higher values make the output more random. The maximum depends on the model (parameters.temperature_max in the Model Catalog)." },
       { name: "top_p", type: "number", required: false, description: "Nucleus sampling: the model considers only the tokens within the top_p probability mass." },
-      { name: "stop", type: "array", required: false, description: "Sequences where the model stops generating. Not every model accepts stop sequences (parameters.stop in the Model Catalog); models that don't reject the request." },
+      { name: "stop", type: "array", required: false, description: "Sequences where the model stops generating. Ignored on OpenAI reasoning models (GPT-5, GPT-6, o-series), which report parameters.stop: false in the Model Catalog; works on other models." },
       { name: "tools", type: "array", required: false, description: "Function tools the model may call, in OpenAI Chat format: {\"type\":\"function\",\"function\":{\"name\",\"description\",\"parameters\"}}. Responses-style and Anthropic-style definitions are also accepted. Names must be unique and match ^[a-zA-Z0-9_-]{1,128}$ (some models allow fewer characters: tools.max_name_length in the Model Catalog); 'parameters' must be a JSON Schema object. Web search tools (web_search, web_search_preview, web_search_2*, deepseek_web_search) are accepted too." },
       { name: "tool_choice", type: "string | object", required: false, description: "'auto', 'none', 'required' (needs tools), or {\"type\":\"function\",\"function\":{\"name\":\"...\"}} naming a declared tool." },
       { name: "parallel_tool_calls", type: "boolean", required: false, description: "Whether the model may call several tools in one turn. Per-model behaviour is listed under tools.parallel in the Model Catalog." },
@@ -304,7 +304,7 @@ data: [DONE]`
       { name: "max_completion_tokens", type: "number", required: false, description: "OpenAI alias for max_tokens." },
       { name: "temperature", type: "number", required: false, description: "Sampling temperature. Models that do not accept it (Claude Opus 4.7 and later, OpenAI reasoning models) return 400 for any value except 1." },
       { name: "top_p", type: "number", required: false, description: "Nucleus sampling threshold. Same rule as temperature; Claude models accept only one of the two." },
-      { name: "stop", type: "string | array", required: false, description: "Stop sequence or array of stop sequences." },
+      { name: "stop", type: "string | array", required: false, description: "Stop sequence or array of up to 4. Ignored on OpenAI reasoning models (GPT-5, GPT-6, o-series); works on other models." },
       { name: "tools", type: "array", required: false, description: "OpenAI tool definitions and supported built-in web search tools." },
       { name: "tool_choice", type: "string | object", required: false, description: "'auto', 'none', 'required', or a named function tool object." },
       { name: "parallel_tool_calls", type: "boolean", required: false, description: "Allow multiple tool calls in a single turn." },
@@ -451,11 +451,11 @@ data: {"type":"response.completed","response":{"id":"resp_...","object":"respons
       { name: "system", type: "string | array", required: false, description: "Optional system prompt string or array of text blocks." },
       { name: "temperature", type: "number", required: false, description: "Sampling temperature. Models that do not accept it (Claude Opus 4.7 and later, OpenAI reasoning models) return 400 for any value except 1." },
       { name: "top_p", type: "number", required: false, description: "Nucleus sampling threshold. Same rule as temperature; Claude models accept only one of the two." },
-      { name: "stop_sequences", type: "array", required: false, description: "Custom stop sequences." },
+      { name: "stop_sequences", type: "array", required: false, description: "Custom stop sequences. Ignored on OpenAI reasoning models (GPT-5, GPT-6, o-series), where the response ends with end_turn instead of stop_sequence; works on other models." },
       { name: "tools", type: "array", required: false, description: "Anthropic tool definitions." },
       { name: "tool_choice", type: "object", required: false, description: "{\"type\": \"auto\" | \"any\" | \"tool\" | \"none\", \"name\"?: \"...\"}." },
-      { name: "thinking", type: "object", required: false, description: "Extended thinking configuration ({\"type\": \"enabled\" | \"disabled\", \"budget_tokens\"?: number})." },
-      { name: "output_config", type: "object", required: false, description: "{\"effort\": \"low\" | \"medium\" | \"high\" | \"max\"}." },
+      { name: "thinking", type: "object", required: false, description: "Extended thinking configuration ({\"type\": \"enabled\" | \"adaptive\" | \"disabled\", \"budget_tokens\"?: number})." },
+      { name: "output_config", type: "object", required: false, description: "{\"effort\": \"low\" | \"medium\" | \"high\" | \"xhigh\" | \"max\"}." },
       { name: "session_id", type: "string", required: false, description: "Conversation ID for sticky 'auto' routing (falls back to x-session-id header)." },
       { name: "stream", type: "boolean", required: true, description: "Must be true. Only streaming (SSE) is supported; omitting stream or setting false returns 400." }
     ],
@@ -496,7 +496,7 @@ data: {"type":"message_stop"}`
     name: "Anthropic Count Tokens",
     method: "POST",
     path: "/v1/messages/count_tokens",
-    description: "Pre-flight input token counting for Anthropic Messages payloads (messages, system, tools). Runs locally in Basktre with zero provider call and zero wallet charge. Requires anthropic-version; max_tokens is not required.",
+    description: "Pre-flight input token counting for Anthropic Messages payloads (messages, system, tools). It makes no provider call and costs nothing. Requires anthropic-version; max_tokens is not required.",
     headers: [
       { name: "x-api-key", required: false, description: "Your Basktre API key. Provide either x-api-key or Authorization: Bearer <YOUR_API_KEY>." },
       { name: "Authorization", required: false, description: "Bearer <YOUR_API_KEY>. Accepted when x-api-key is omitted." },
@@ -538,7 +538,7 @@ const ERROR_CODES = [
   { status: "422", codes: "CONTEXT_LENGTH_EXCEEDED, UNPROCESSABLE_ENTITY", meaning: "Prompt exceeds the model context window (native routes), or a managed model lacks required pricing tariffs." },
   { status: "429", codes: "RATE_LIMIT_EXCEEDED", meaning: "Gateway IP limit, workspace RPM limit, workspace concurrent stream cap, workspace monthly token limit, or upstream rate limit. Includes Retry-After and returns protocol-shaped JSON." },
   { status: "502", codes: "PROVIDER_STREAM_ERROR, PROVIDER_AUTH_ERROR, PROVIDER_BILLING_ERROR, PROVIDER_MODEL_NOT_FOUND, EXTERNAL_API_ERROR (plus INVALID_CREDENTIALS on /v1/*)", meaning: "Upstream provider failure, provider stream termination, or sanitized provider credential/billing failure." },
-  { status: "503", codes: "SERVICE_UNAVAILABLE, MODEL_NOT_SUPPORTED (native)", meaning: "Instance concurrent stream or prompt-memory capacity reached (includes Retry-After), or unsupported model on native routes." },
+  { status: "503", codes: "SERVICE_UNAVAILABLE, MODEL_NOT_SUPPORTED (native)", meaning: "The service is at capacity (includes Retry-After), or unsupported model on native routes." },
   { status: "504", codes: "PROVIDER_STREAM_TIMEOUT", meaning: "Upstream provider failed to deliver its first event or went silent past the idle deadline." }
 ];
 
@@ -787,9 +787,12 @@ export default function DocsContent() {
               <code className="text-[13px] font-mono text-[var(--accent)]">event: done</code> with <code className="text-[13px] font-mono text-[var(--text)]">data: [DONE]</code> closes the stream.
             </li>
             <li>
-              <code className="text-[13px] font-mono text-[var(--accent)]">event: error</code> with <code className="text-[13px] font-mono text-[var(--text)]">{`{"code", "message"}`}</code> reports a failure after streaming has started, and is followed by <code className="text-[13px] font-mono text-[var(--text)]">event: done</code>. Failures before the first chunk are returned as a normal JSON error (see <a href="#errors" className="text-[var(--accent)] hover:underline">Errors &amp; Limits</a>).
+              <code className="text-[13px] font-mono text-[var(--accent)]">event: error</code> with <code className="text-[13px] font-mono text-[var(--text)]">{`{"code", "message"}`}</code> reports a failure after the stream has opened, and is followed by <code className="text-[13px] font-mono text-[var(--text)]">event: done</code>. Failures before the stream opens are returned as a normal JSON error (see <a href="#errors" className="text-[var(--accent)] hover:underline">Errors &amp; Limits</a>).
             </li>
           </ul>
+          <p className="text-[var(--text-2)] leading-relaxed">
+            While a model thinks, keepalives are sent: once the provider has started responding, 15 seconds without visible output opens the stream, and a keepalive follows every 15 seconds. This applies to Model Stream and the <code className="text-[13px] font-mono text-[var(--text)]">/v1</code> inference routes. A failure after that arrives as an error event inside a <code className="text-[13px] font-mono text-[var(--text)]">200</code> stream. Nothing is sent while Basktre can still move to another key or fallback model (up to 60 seconds per attempt). See <Link href="/docs/interrupted-streams" className="text-[var(--accent)] hover:underline">Interrupted streams</Link> for billing.
+          </p>
           <div className="bg-[var(--ink)] rounded-[var(--radius-lg)] p-5 font-mono text-sm overflow-x-auto">
             <div className="flex items-center gap-2 mb-3 border-b border-white/10 pb-3">
               <span className="text-white/60 text-[13px]">Error Event Example</span>
@@ -809,10 +812,10 @@ export default function DocsContent() {
               <span className="text-[var(--text)] font-medium">Conversations.</span> Once auto routing picks a model, the same conversation keeps that model on later turns. Basktre identifies the conversation by <code className="text-[13px] font-mono text-[var(--text)]">session_id</code>, then the <code className="text-[13px] font-mono text-[var(--text)]">x-session-id</code> header, then <code className="text-[13px] font-mono text-[var(--text)]">prompt_cache_key</code>, and otherwise from the messages themselves. The choice expires after a period of inactivity (60 minutes by default).
             </li>
             <li>
-              <span className="text-[var(--text)] font-medium">Fallbacks.</span> If your workspace has a fallback rule for the requested model and that model fails before streaming starts, Basktre tries the rule&apos;s fallback models in order. The <code className="text-[13px] font-mono text-[var(--text)]">X-Basktre-Served-Model</code> response header names the model that answered, and <code className="text-[13px] font-mono text-[var(--text)]">X-Basktre-Fallback-From</code> is added when a fallback answered; the first chunk repeats both as served_model and fallback_from. Send <code className="text-[13px] font-mono text-[var(--text)]">{`"fallback": { "enabled": false }`}</code> to skip the rule for one request. Set rules under Settings in the dashboard: up to 3 fallbacks per model, and a model cannot be its own fallback.
+              <span className="text-[var(--text)] font-medium">Fallbacks.</span> If your workspace has a fallback rule for the requested model and that model fails before it produces output, Basktre tries the rule&apos;s fallback models in order. The <code className="text-[13px] font-mono text-[var(--text)]">X-Basktre-Served-Model</code> response header names the model that answered, and <code className="text-[13px] font-mono text-[var(--text)]">X-Basktre-Fallback-From</code> is added when a fallback answered; the first chunk repeats both as served_model and fallback_from. Send <code className="text-[13px] font-mono text-[var(--text)]">{`"fallback": { "enabled": false }`}</code> to skip the rule for one request. Set rules under Settings in the dashboard: up to 3 fallbacks per model, and a model cannot be its own fallback.
             </li>
             <li>
-              <span className="text-[var(--text)] font-medium">BYOK keys.</span> When a BYOK workspace has several keys for a provider, a provider-side failure on one key before streaming starts (bad key, rate limit, outage) moves the request to the next key, before any fallback model is tried.
+              <span className="text-[var(--text)] font-medium">BYOK keys.</span> When a BYOK workspace has several keys for a provider, a provider-side failure on one key before the model produces output (bad key, rate limit, outage) moves the request to the next key, before any fallback model is tried.
             </li>
           </ul>
         </section>
@@ -821,7 +824,7 @@ export default function DocsContent() {
         <section id="errors" className="space-y-4">
           <h2 className="text-2xl font-semibold text-[var(--text)]">Errors &amp; Limits</h2>
           <p className="text-[var(--text-2)] leading-relaxed">
-            Pre-stream errors return a non-2xx HTTP status with a JSON body formatted for the route family. Native routes (<code className="text-[13px] font-mono text-[var(--text)]">/api/v1/*</code>) return <code className="text-[13px] font-mono text-[var(--text)]">error.code</code> and <code className="text-[13px] font-mono text-[var(--text)]">request_id</code>; OpenAI and Responses routes (<code className="text-[13px] font-mono text-[var(--text)]">/v1/chat/completions</code>, <code className="text-[13px] font-mono text-[var(--text)]">/v1/responses</code>, <code className="text-[13px] font-mono text-[var(--text)]">/v1/models*</code>) return <code className="text-[13px] font-mono text-[var(--text)]">error.type</code>, <code className="text-[13px] font-mono text-[var(--text)]">error.message</code>, <code className="text-[13px] font-mono text-[var(--text)]">error.param</code>, and <code className="text-[13px] font-mono text-[var(--text)]">error.code</code>; Anthropic routes (<code className="text-[13px] font-mono text-[var(--text)]">/v1/messages*</code>) return Anthropic&apos;s <code className="text-[13px] font-mono text-[var(--text)]">{`{"type":"error","error":{"type","message"},"request_id"}`}</code> envelope. Provider key, billing, and upstream 5xx messages are sanitized before reaching the caller.
+            Errors raised before the stream opens return a non-2xx HTTP status with a JSON body formatted for the route family. Native routes (<code className="text-[13px] font-mono text-[var(--text)]">/api/v1/*</code>) return <code className="text-[13px] font-mono text-[var(--text)]">error.code</code> and <code className="text-[13px] font-mono text-[var(--text)]">request_id</code>; OpenAI and Responses routes (<code className="text-[13px] font-mono text-[var(--text)]">/v1/chat/completions</code>, <code className="text-[13px] font-mono text-[var(--text)]">/v1/responses</code>, <code className="text-[13px] font-mono text-[var(--text)]">/v1/models*</code>) return <code className="text-[13px] font-mono text-[var(--text)]">error.type</code>, <code className="text-[13px] font-mono text-[var(--text)]">error.message</code>, <code className="text-[13px] font-mono text-[var(--text)]">error.param</code>, and <code className="text-[13px] font-mono text-[var(--text)]">error.code</code>; Anthropic routes (<code className="text-[13px] font-mono text-[var(--text)]">/v1/messages*</code>) return Anthropic&apos;s <code className="text-[13px] font-mono text-[var(--text)]">{`{"type":"error","error":{"type","message"},"request_id"}`}</code> envelope. Provider key, billing, and upstream 5xx messages are sanitized before reaching the caller.
           </p>
           <div className="grid gap-4 lg:grid-cols-3">
             <div className="bg-[var(--ink)] rounded-[var(--radius-lg)] p-4 font-mono text-xs overflow-x-auto">
@@ -858,7 +861,7 @@ export default function DocsContent() {
             </table>
           </div>
           <p className="text-[var(--text-2)] leading-relaxed">
-            Default limits: request bodies up to <strong className="text-[var(--text)]">16 MiB</strong> (<code className="text-[13px] font-mono text-[var(--text)]">16,777,216</code> bytes; larger requests return <code className="text-[13px] font-mono text-[var(--text)]">413</code>); first visible event within <strong className="text-[var(--text)]">120 seconds</strong> (<strong className="text-[var(--text)]">60 seconds</strong> on non-final fallback attempts); idle gap between events up to <strong className="text-[var(--text)]">60 seconds</strong> with <strong className="text-[13px] font-mono text-[var(--text)]">15s</strong> SSE keepalives; total request timeout <strong className="text-[var(--text)]">900 seconds (15 minutes)</strong>. See <Link href="/docs/rate-limits" className="text-[var(--accent)] hover:underline">Rate limits</Link> for gateway IP, workspace RPM, concurrent stream, prompt-memory, and monthly token limits.
+            Default limits: request bodies up to <strong className="text-[var(--text)]">16 MiB</strong> (<code className="text-[13px] font-mono text-[var(--text)]">16,777,216</code> bytes; larger requests return <code className="text-[13px] font-mono text-[var(--text)]">413</code>); first visible event within <strong className="text-[var(--text)]">120 seconds</strong> (<strong className="text-[var(--text)]">60 seconds</strong> on non-final fallback attempts); idle gap between events up to <strong className="text-[var(--text)]">60 seconds</strong>, with keepalives every <strong className="text-[var(--text)]">15 seconds</strong>; total request timeout <strong className="text-[var(--text)]">900 seconds (15 minutes)</strong>. See <Link href="/docs/rate-limits" className="text-[var(--accent)] hover:underline">Rate limits</Link> for per-IP, per-minute, concurrent stream, and monthly token limits.
           </p>
         </section>
 

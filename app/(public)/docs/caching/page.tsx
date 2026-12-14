@@ -73,7 +73,7 @@ export default function CachingPage() {
 
       <h2>Cache billing</h2>
       <p>
-        In managed workspaces, settlement separates uncached input tokens from <code className="font-mono text-[13px]">cache_read_tokens</code> and <code className="font-mono text-[13px]">cache_write_tokens</code> using the model&apos;s <code className="font-mono text-[13px]">cached_input_cost_per_1m</code> and <code className="font-mono text-[13px]">cache_write_cost_per_1m</code> rates (falling back cleanly to <code className="font-mono text-[13px]">input_cost_per_1m</code> if a model does not publish separate cache rates). One-hour writes can have their own rate, <code className="font-mono text-[13px]">cache_write_1h_cost_per_1m</code>. See <Link href="/docs/billing">Billing, platform fee &amp; GST</Link>.
+        In managed workspaces, uncached input, cache reads and cache writes are billed separately, using the model&apos;s <code className="font-mono text-[13px]">cached_input_per_1m</code> and <code className="font-mono text-[13px]">cache_write_per_1m</code> prices from the Model Catalog (or <code className="font-mono text-[13px]">input_per_1m</code> if a model has no separate cache price). One-hour writes can have their own price, <code className="font-mono text-[13px]">cache_write_1h_per_1m</code>. See <Link href="/docs/billing">Billing, platform fee &amp; GST</Link>.
       </p>
     </DocPageLayout>
   );

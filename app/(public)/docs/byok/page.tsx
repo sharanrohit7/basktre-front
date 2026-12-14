@@ -56,14 +56,14 @@ export default function ByokPage() {
 
       <h2>Security &amp; key storage</h2>
       <ul>
-        <li>Provider API keys are encrypted server-side with AES-256 (<code className="font-mono text-[13px]">encryption_key</code>) before storage; only a short key suffix and optional label are returned to the dashboard.</li>
+        <li>Provider API keys are encrypted server-side with AES-256 before storage; only a short key suffix and optional label are returned to the dashboard.</li>
         <li>Your applications continue to authenticate to Basktre with your workspace <code className="font-mono text-[13px]">sk-...</code> key (never send raw upstream provider keys inside inference API headers).</li>
         <li>Prompts and provider keys are never written to production logs.</li>
       </ul>
 
       <h2>Multiple keys &amp; priority order</h2>
       <p>
-        You can store multiple keys per provider under <Link href="/dashboard/provider-keys">Provider Keys</Link> (or via the dashboard management endpoints{" "}
+        You can store multiple keys per provider (up to 3 active) under <Link href="/dashboard/provider-keys">Provider Keys</Link> (or via the dashboard management endpoints{" "}
         <code className="font-mono text-[13px]">POST /api/v1/workspace/:id/byok/credentials/:provider</code> and{" "}
         <code className="font-mono text-[13px]">PUT /api/v1/workspace/:id/byok/credentials/:provider/order</code>):
       </p>

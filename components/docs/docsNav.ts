@@ -28,7 +28,7 @@ export const DOC_NAV_ITEMS: DocNavItem[] = [
     href: "/docs/rate-limits",
     label: "Rate limits",
     group: "Platform",
-    summary: "Gateway IP limits, workspace RPM, concurrent streams, prompt memory, and monthly token caps."
+    summary: "Per-IP and per-minute limits, concurrent streams, monthly token caps, and stream timeouts."
   },
   {
     href: "/docs/billing",
@@ -40,7 +40,7 @@ export const DOC_NAV_ITEMS: DocNavItem[] = [
     href: "/docs/interrupted-streams",
     label: "Interrupted streams",
     group: "Platform",
-    summary: "Exact billing rules for disconnects, timeouts, provider failures, and empty streams."
+    summary: "Billing rules for disconnects, time limits, provider failures, and restarts."
   },
   {
     href: "/docs/fallback",
