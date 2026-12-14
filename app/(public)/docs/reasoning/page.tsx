@@ -69,7 +69,7 @@ export default function ReasoningPage() {
         <li><strong>Cross-provider safety:</strong> adapters automatically drop reasoning signatures or encrypted payloads that belong to a different provider format so switching models or triggering a fallback never causes an upstream replay error.</li>
       </ul>
       <p>
-        Tip: models that think silently before emitting text share the <strong>120-second</strong> first-event deadline (hidden reasoning without visible tokens counts as silent until output begins). Check exact supported efforts, budgets, and defaults per model on <code className="font-mono text-[13px]">GET /api/v1/models/catalog</code> or read <Link href="/docs/fallback">Fallback rules</Link>.
+        Tip: the first output must arrive within <strong>120 seconds</strong>, but a model that is still sending hidden reasoning is not cut off: it only has to send something every 60 seconds. Check exact supported efforts, budgets, and defaults per model on <code className="font-mono text-[13px]">GET /api/v1/models/catalog</code> or read <Link href="/docs/fallback">Fallback rules</Link>.
       </p>
     </DocPageLayout>
   );

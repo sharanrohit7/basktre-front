@@ -14,8 +14,12 @@ export default function CodingAgentsPage() {
     <DocPageLayout
       path="/docs/coding-agents"
       title="Coding agents"
-      intro="Verified settings for Claude Code, Codex CLI, OpenCode, Roo Code, Aider, and Cline against Basktre's OpenAI Chat Completions, OpenAI Responses, and Anthropic Messages endpoints."
+      intro="Settings for Claude Code, Codex CLI, OpenCode, Roo Code, Aider, and Cline against Basktre's OpenAI Chat Completions, OpenAI Responses, and Anthropic Messages endpoints."
     >
+      <p>
+        We test these endpoints with the official OpenAI and Anthropic Python SDKs. We have not yet tested each agent below end to end, so tell us if a setting does not work for you.
+      </p>
+
       <h2>Summary table</h2>
       <table>
         <thead>
@@ -37,7 +41,7 @@ export default function CodingAgentsPage() {
             <td><strong>Codex CLI</strong></td>
             <td><code className="font-mono text-[13px]">https://api.basktre.in/v1</code></td>
             <td><code className="font-mono text-[13px]">/v1/responses</code></td>
-            <td>Requires <code className="font-mono text-[13px]">stream: true</code>; reject list applies to <code className="font-mono text-[13px]">store: true</code>, <code className="font-mono text-[13px]">previous_response_id</code>, and <code className="font-mono text-[13px]">item_reference</code>.</td>
+            <td>Function, custom, and web search tools. Turn off web search for Claude and DeepSeek models.</td>
           </tr>
           <tr>
             <td><strong>OpenCode</strong></td>
@@ -80,7 +84,7 @@ export ANTHROPIC_MODEL="claude-sonnet-4-6"
 
 claude`}</pre>
       <p>
-        You can also pin <code className="font-mono text-[13px]">ANTHROPIC_SMALL_FAST_MODEL=&quot;claude-haiku-4-5&quot;</code> or set any active catalog model tag (including DeepSeek or OpenAI tags) because Basktre translates Anthropic Messages requests to the target model&apos;s provider.
+        Set <code className="font-mono text-[13px]">ANTHROPIC_DEFAULT_HAIKU_MODEL=&quot;claude-haiku-4-5&quot;</code> to choose the model for background tasks. Basktre also translates Messages requests for OpenAI and DeepSeek tags, but Anthropic does not support running Claude Code on non-Claude models.
       </p>
 
       <h2>Codex CLI</h2>
@@ -90,8 +94,9 @@ claude`}</pre>
         <code className="font-mono text-[13px]">item_reference</code> items are rejected with HTTP <code className="font-mono text-[13px]">400</code>, and <code className="font-mono text-[13px]">stream: true</code> is required. Configure Codex CLI with a custom provider in{" "}
         <code className="font-mono text-[13px]">~/.codex/config.toml</code>:
       </p>
-      <pre>{`model = "gpt-5"
+      <pre>{`model = "gpt-5.2"
 model_provider = "basktre"
+# web_search = "disabled"   # add this for Claude and DeepSeek models
 
 [model_providers.basktre]
 name = "Basktre"
@@ -101,7 +106,10 @@ wire_api = "responses"`}</pre>
       <pre>{`export BASKTRE_API_KEY="sk-YOUR_BASKTRE_KEY"
 codex`}</pre>
       <p>
-        Note: Codex CLI requests that omit <code className="font-mono text-[13px]">strict</code> on custom function tools default cleanly to <code className="font-mono text-[13px]">strict: false</code>. Ensure Codex CLI sends full conversation items in <code className="font-mono text-[13px]">input</code> rather than server-stored response references.
+        Codex CLI searches the web from a cache by default. Claude and DeepSeek models can only search the live web, so they reject that setting with <code className="font-mono text-[13px]">400</code>: set <code className="font-mono text-[13px]">web_search = &quot;disabled&quot;</code> or <code className="font-mono text-[13px]">&quot;live&quot;</code> for them.
+      </p>
+      <p>
+        Custom tools work on every model. A custom tool&apos;s grammar is added to its description and is not enforced, so check the input your tool receives. Tool types that Basktre does not support, such as <code className="font-mono text-[13px]">namespace</code>, <code className="font-mono text-[13px]">tool_search</code>, <code className="font-mono text-[13px]">local_shell</code>, and <code className="font-mono text-[13px]">image_generation</code>, return a <code className="font-mono text-[13px]">400</code> that names the type.
       </p>
 
       <h2>OpenCode</h2>
@@ -122,7 +130,7 @@ codex`}</pre>
       "models": {
         "auto": { "name": "Basktre Auto" },
         "claude-sonnet-4-6": { "name": "Claude Sonnet 4.6" },
-        "gpt-5": { "name": "GPT-5" },
+        "gpt-5.2": { "name": "GPT-5.2" },
         "deepseek-v4-flash": { "name": "DeepSeek V4 Flash" }
       }
     }
@@ -137,7 +145,7 @@ opencode`}</pre>
         <li>Set <strong>API Provider</strong> to <code className="font-mono text-[13px]">OpenAI Compatible</code>.</li>
         <li>Set <strong>Base URL</strong> to <code className="font-mono text-[13px]">https://api.basktre.in/v1</code>.</li>
         <li>Paste your Basktre workspace key (<code className="font-mono text-[13px]">sk-...</code>) into <strong>API Key</strong>.</li>
-        <li>Set <strong>Model ID</strong> to an active Basktre model tag (for example <code className="font-mono text-[13px]">claude-sonnet-4-6</code>, <code className="font-mono text-[13px]">gpt-5</code>, <code className="font-mono text-[13px]">deepseek-v4-flash</code>, or <code className="font-mono text-[13px]">auto</code> for managed workspaces).</li>
+        <li>Set <strong>Model ID</strong> to an active Basktre model tag (for example <code className="font-mono text-[13px]">claude-sonnet-4-6</code>, <code className="font-mono text-[13px]">gpt-5.2</code>, <code className="font-mono text-[13px]">deepseek-v4-flash</code>, or <code className="font-mono text-[13px]">auto</code> for managed workspaces).</li>
         <li>Keep streaming enabled. Do not check custom non-streaming modes.</li>
       </ol>
       <p>

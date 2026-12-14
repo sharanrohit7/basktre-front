@@ -89,19 +89,19 @@ export default function RateLimitsPage() {
       <h2>Monthly token limit details</h2>
       <p>
         When a workspace sets a <code className="font-mono text-[13px]">monthly_token_limit</code>, Basktre checks the Redis counter{" "}
-        <code className="font-mono text-[13px]">monthly_tokens:ws:&lt;id&gt;:&lt;YYYY-MM&gt;</code> at request admission and increments it at settlement with each request&apos;s billable input + output tokens. Keys expire automatically at the start of the next UTC month. Like RPM limits, Redis errors fail open so a cache hiccup never blocks production traffic.
+        <code className="font-mono text-[13px]">monthly_tokens:ws:&lt;id&gt;:&lt;YYYY-MM&gt;</code> at request admission and increments it at settlement with each request&apos;s billable input + output tokens. Keys expire automatically at the start of the next UTC month. The limit must be a positive number; <code className="font-mono text-[13px]">null</code> removes it. Like RPM limits, Redis errors fail open so a cache hiccup never blocks production traffic.
       </p>
 
       <h2>Handling upstream 429s &amp; retries</h2>
       <p>
-        Upstream model providers also enforce their own RPM/TPM limits. When a primary provider key returns <code className="font-mono text-[13px]">429</code> before the first output chunk, Basktre retries your remaining credentials (up to 3 managed or configured BYOK keys) and then your{" "}
+        Upstream model providers also enforce their own RPM/TPM limits. When a primary provider key returns <code className="font-mono text-[13px]">429</code> before the first output chunk, Basktre retries your remaining credentials (managed or BYOK keys, up to 8 attempts in total) and then your{" "}
         <Link href="/docs/fallback">workspace fallback chain</Link> automatically before returning <code className="font-mono text-[13px]">429 RATE_LIMIT_EXCEEDED</code> to your client.
       </p>
 
       <h2>Request size &amp; stream timeouts</h2>
       <ul>
         <li><strong>Request body limit:</strong> 16 MiB (<code className="font-mono text-[13px]">16,777,216</code> bytes; returns <code className="font-mono text-[13px]">413 REQUEST_TOO_LARGE</code>).</li>
-        <li><strong>First visible event timeout:</strong> 120 seconds (60 seconds on non-final fallback attempts).</li>
+        <li><strong>First visible event timeout:</strong> 120 seconds (60 seconds on non-final fallback attempts). A model that is still sending hidden reasoning is not cut off; the idle timeout applies instead.</li>
         <li><strong>Idle timeout between events:</strong> 60 seconds, with 15-second SSE keepalive comments after output begins.</li>
         <li><strong>Total request deadline:</strong> 900 seconds (15 minutes).</li>
       </ul>

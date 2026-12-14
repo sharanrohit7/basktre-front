@@ -93,7 +93,7 @@ client = OpenAI(
 
 # Stateless mode: keep store=False (or omit) and avoid previous_response_id.
 stream = client.responses.create(
-    model="gpt-5",
+    model="gpt-5.2",
     instructions="Be concise.",
     input="Write a health check function in Go.",
     max_output_tokens=256,

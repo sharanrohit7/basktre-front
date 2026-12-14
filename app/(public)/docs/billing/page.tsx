@@ -119,7 +119,7 @@ export default function BillingPage() {
       <ul>
         <li><strong>Uncached input tokens:</strong> billed at <code className="font-mono text-[13px]">input_cost_per_1m</code>.</li>
         <li><strong>Cached input reads:</strong> billed at <code className="font-mono text-[13px]">cached_input_cost_per_1m</code> when configured on the model (otherwise falls back to <code className="font-mono text-[13px]">input_cost_per_1m</code>).</li>
-        <li><strong>Cache creation writes:</strong> billed at <code className="font-mono text-[13px]">cache_write_cost_per_1m</code> when configured on the model (otherwise falls back to <code className="font-mono text-[13px]">input_cost_per_1m</code>).</li>
+        <li><strong>Cache creation writes:</strong> billed at <code className="font-mono text-[13px]">cache_write_cost_per_1m</code> when configured on the model (otherwise falls back to <code className="font-mono text-[13px]">input_cost_per_1m</code>). One-hour writes (<code className="font-mono text-[13px]">&quot;ttl&quot;: &quot;1h&quot;</code>) use <code className="font-mono text-[13px]">cache_write_1h_cost_per_1m</code> when configured.</li>
         <li><strong>Output tokens:</strong> billed at <code className="font-mono text-[13px]">output_cost_per_1m</code> (including thinking/reasoning tokens billed by the provider in <code className="font-mono text-[13px]">completion_tokens</code>).</li>
         <li><strong>Web search calls:</strong> billed at <code className="font-mono text-[13px]">web_search_cost_per_1k</code> per 1,000 provider-reported searches when configured.</li>
       </ul>

@@ -16,7 +16,7 @@ Base URL: \`https://api.basktre.in\`
   - Native (\`/api/v1/models/*\`): \`api-key: <BASKTRE_KEY>\`
 - **Limits**:
   - Request body limit: \`16 MiB\` (\`16,777,216\` bytes, HTTP \`413\`)
-  - Timeouts: \`120s\` first visible event (\`60s\` for non-final fallback attempts), \`60s\` idle timeout (\`15s\` keepalive), \`900s\` total request deadline
+  - Timeouts: \`120s\` first visible event (\`60s\` for non-final fallback attempts; longer while a model sends hidden reasoning), \`60s\` idle timeout (\`15s\` keepalive), \`900s\` total request deadline
   - Gateway per-IP limit, \`300\` req/min default workspace limit (\`429\`), \`50\` concurrent streams/workspace (\`429\`), optional workspace \`monthly_token_limit\` (\`429\`), \`2000\` instance streams & \`256 MiB\` in-flight prompt memory (\`503\`)
 
 ## Documentation

@@ -39,7 +39,7 @@ export default function InterruptedStreamsPage() {
           <tr>
             <td><strong>Client disconnect or 900s request time limit</strong></td>
             <td>Client closed the connection or Basktre&apos;s 900-second total timeout elapsed <em>after</em> at least one output event was delivered.</td>
-            <td>Input tokens (<code className="font-mono text-[13px]">max(input_estimate, reported_prompt_tokens)</code>) + delivered output tokens (<code className="font-mono text-[13px]">max(delivered_output_tokens, reported_completion_tokens)</code>), plus any reported web search calls and cache activity when <code className="font-mono text-[13px]">reported_prompt_tokens &gt;= input_estimate</code>.</td>
+            <td>The input tokens the provider reported, with cached tokens at their cache rates (our input estimate if it reported none) + delivered output tokens (<code className="font-mono text-[13px]">max(delivered_output_tokens, reported_completion_tokens)</code>) + any web search calls reported so far.</td>
           </tr>
           <tr>
             <td><strong>Provider failure, timeout, server restart, or empty delivery</strong></td>

@@ -175,6 +175,7 @@ data: [DONE]`
               "output_per_1m": 0.5,
               "cached_input_per_1m": null,
               "cache_write_per_1m": null,
+              "cache_write_1h_per_1m": null,
               "web_search_per_1k": null
             },
             "notes": []
@@ -301,8 +302,8 @@ data: [DONE]`
       { name: "messages", type: "array", required: true, description: "OpenAI chat messages array (system, developer, user, assistant, tool)." },
       { name: "max_tokens", type: "number", required: false, description: "Maximum tokens to generate (or use max_completion_tokens; do not send both)." },
       { name: "max_completion_tokens", type: "number", required: false, description: "OpenAI alias for max_tokens." },
-      { name: "temperature", type: "number", required: false, description: "Sampling temperature." },
-      { name: "top_p", type: "number", required: false, description: "Nucleus sampling threshold." },
+      { name: "temperature", type: "number", required: false, description: "Sampling temperature. Models that do not accept it (Claude Opus 4.7 and later, OpenAI reasoning models) return 400 for any value except 1." },
+      { name: "top_p", type: "number", required: false, description: "Nucleus sampling threshold. Same rule as temperature; Claude models accept only one of the two." },
       { name: "stop", type: "string | array", required: false, description: "Stop sequence or array of stop sequences." },
       { name: "tools", type: "array", required: false, description: "OpenAI tool definitions and supported built-in web search tools." },
       { name: "tool_choice", type: "string | object", required: false, description: "'auto', 'none', 'required', or a named function tool object." },
@@ -398,12 +399,12 @@ data: [DONE]`
       { name: "x-session-id", required: false, description: "Conversation ID (max 256 characters) for sticky 'auto' routing." }
     ],
     params: [
-      { name: "model", type: "string", required: true, description: "Model tag (e.g., 'gpt-5', 'claude-sonnet-4-6') or 'auto'." },
-      { name: "input", type: "string | array", required: true, description: "Text prompt or list of Responses items (message, reasoning, function_call, function_call_output). item_reference items are rejected with 400." },
+      { name: "model", type: "string", required: true, description: "Model tag (e.g., 'gpt-5.2', 'claude-sonnet-4-6') or 'auto'." },
+      { name: "input", type: "string | array", required: true, description: "Text prompt or list of Responses items (message, reasoning, function_call, custom_tool_call, and their outputs; web_search_call items are accepted and ignored). Other item types are rejected with 400." },
       { name: "instructions", type: "string", required: false, description: "Optional system instructions string prepended before input items." },
       { name: "max_output_tokens", type: "number", required: false, description: "Maximum output tokens to generate (must be positive)." },
-      { name: "tools", type: "array", required: false, description: "Function tools (strict defaults to false when omitted or null) and web_search." },
-      { name: "tool_choice", type: "string | object", required: false, description: "'auto', 'none', 'required', or {\"type\": \"function\", \"name\": \"...\"}." },
+      { name: "tools", type: "array", required: false, description: "Function tools (strict defaults to false when omitted or null), custom tools (a grammar is passed on as text, not enforced), and web_search (external_web_access: false works on OpenAI models only)." },
+      { name: "tool_choice", type: "string | object", required: false, description: "'auto', 'none', 'required', or {\"type\": \"function\" | \"custom\", \"name\": \"...\"}." },
       { name: "parallel_tool_calls", type: "boolean", required: false, description: "Allow multiple tool calls per turn where supported." },
       { name: "reasoning", type: "object", required: false, description: "{\"effort\": \"none\" | \"minimal\" | \"low\" | \"medium\" | \"high\" | \"xhigh\" | \"max\", \"summary\": \"auto\" | \"concise\" | \"detailed\" | \"none\"}." },
       { name: "text", type: "object", required: false, description: "{\"format\": {\"type\": \"text\" | \"json_object\" | \"json_schema\", ...}}. Note: Anthropic and DeepSeek reject json_schema with 400." },
@@ -415,19 +416,19 @@ data: [DONE]`
 --header 'Authorization: Bearer <YOUR_API_KEY>' \\
 --header 'Content-Type: application/json' \\
 --data '{
-  "model": "gpt-5",
+  "model": "gpt-5.2",
   "instructions": "Be concise.",
   "input": "Explain SSE streaming in one sentence.",
   "stream": true
 }'`,
     response: `event: response.created
-data: {"type":"response.created","response":{"id":"resp_...","object":"response","created_at":1735689600,"status":"in_progress","model":"gpt-5","output":[],"usage":null}}
+data: {"type":"response.created","response":{"id":"resp_...","object":"response","created_at":1735689600,"status":"in_progress","model":"gpt-5.2","output":[],"usage":null}}
 
 event: response.output_text.delta
 data: {"type":"response.output_text.delta","item_id":"msg_1","output_index":0,"content_index":0,"delta":"Server-Sent Events push incremental updates over a single HTTP connection."}
 
 event: response.completed
-data: {"type":"response.completed","response":{"id":"resp_...","object":"response","status":"completed","model":"gpt-5","output":[{"id":"msg_1","type":"message","status":"completed","role":"assistant","content":[{"type":"output_text","text":"Server-Sent Events push incremental updates over a single HTTP connection."}]}],"usage":{"input_tokens":14,"output_tokens":13,"total_tokens":27}}}`
+data: {"type":"response.completed","response":{"id":"resp_...","object":"response","status":"completed","model":"gpt-5.2","output":[{"id":"msg_1","type":"message","status":"completed","role":"assistant","content":[{"type":"output_text","text":"Server-Sent Events push incremental updates over a single HTTP connection."}]}],"usage":{"input_tokens":14,"output_tokens":13,"total_tokens":27}}}`
   },
   {
     id: "anthropic-messages",
@@ -448,8 +449,8 @@ data: {"type":"response.completed","response":{"id":"resp_...","object":"respons
       { name: "max_tokens", type: "number", required: true, description: "Maximum number of output tokens to generate (must be positive)." },
       { name: "messages", type: "array", required: true, description: "Anthropic conversation messages (user/assistant content strings or blocks including text, image, tool_use, tool_result)." },
       { name: "system", type: "string | array", required: false, description: "Optional system prompt string or array of text blocks." },
-      { name: "temperature", type: "number", required: false, description: "Sampling temperature." },
-      { name: "top_p", type: "number", required: false, description: "Nucleus sampling threshold." },
+      { name: "temperature", type: "number", required: false, description: "Sampling temperature. Models that do not accept it (Claude Opus 4.7 and later, OpenAI reasoning models) return 400 for any value except 1." },
+      { name: "top_p", type: "number", required: false, description: "Nucleus sampling threshold. Same rule as temperature; Claude models accept only one of the two." },
       { name: "stop_sequences", type: "array", required: false, description: "Custom stop sequences." },
       { name: "tools", type: "array", required: false, description: "Anthropic tool definitions." },
       { name: "tool_choice", type: "object", required: false, description: "{\"type\": \"auto\" | \"any\" | \"tool\" | \"none\", \"name\"?: \"...\"}." },
@@ -526,7 +527,7 @@ data: {"type":"message_stop"}`
 ];
 
 const ERROR_CODES = [
-  { status: "400", codes: "BAD_REQUEST, VALIDATION_ERROR, INVALID_JSON, MISSING_FIELD, TOOLS_NOT_SUPPORTED (plus MODEL_NOT_SUPPORTED on /v1/*)", meaning: "Malformed JSON, missing required field (such as stream: true or anthropic-version), unsupported capability (e.g. json_schema on Anthropic/DeepSeek), or unsupported model on /v1/*." },
+  { status: "400", codes: "BAD_REQUEST, VALIDATION_ERROR, INVALID_JSON, MISSING_FIELD, TOOLS_NOT_SUPPORTED (plus MODEL_NOT_SUPPORTED on /v1/*)", meaning: "Malformed JSON, missing required field (such as stream: true or anthropic-version), unsupported capability (e.g. json_schema on Anthropic/DeepSeek), or unsupported model on /v1/*. On /v1/*, a prompt over the model context window is also a 400 (code context_length_exceeded)." },
   { status: "401", codes: "UNAUTHORIZED, INVALID_CREDENTIALS (native)", meaning: "Missing, invalid, or revoked Basktre workspace key, or (on native /api/v1/*) invalid credentials. On /v1/*, provider key failures map to 502 instead of 401." },
   { status: "402", codes: "INSUFFICIENT_FUNDS", meaning: "Managed workspace wallet balance is too low for the request hold. Returned as type \"insufficient_quota\" on /v1 OpenAI/Responses and \"billing_error\" on /v1/messages." },
   { status: "403", codes: "FORBIDDEN, CONTENT_FILTER", meaning: "API key or workspace is inactive, or the request was blocked by a content safety filter." },
@@ -534,7 +535,7 @@ const ERROR_CODES = [
   { status: "408", codes: "REQUEST_TIMEOUT, CONTEXT_TIMEOUT, EXTERNAL_API_TIMEOUT", meaning: "The request ended or was cancelled before the provider finished responding." },
   { status: "410", codes: "GONE", meaning: "Retired endpoint (POST /api/v1/models/call)." },
   { status: "413", codes: "REQUEST_TOO_LARGE", meaning: "Request body exceeds the 16 MiB (16,777,216 bytes) limit." },
-  { status: "422", codes: "CONTEXT_LENGTH_EXCEEDED, UNPROCESSABLE_ENTITY", meaning: "Prompt exceeds the model context window, or a managed model lacks required pricing tariffs." },
+  { status: "422", codes: "CONTEXT_LENGTH_EXCEEDED, UNPROCESSABLE_ENTITY", meaning: "Prompt exceeds the model context window (native routes), or a managed model lacks required pricing tariffs." },
   { status: "429", codes: "RATE_LIMIT_EXCEEDED", meaning: "Gateway IP limit, workspace RPM limit, workspace concurrent stream cap, workspace monthly token limit, or upstream rate limit. Includes Retry-After and returns protocol-shaped JSON." },
   { status: "502", codes: "PROVIDER_STREAM_ERROR, PROVIDER_AUTH_ERROR, PROVIDER_BILLING_ERROR, PROVIDER_MODEL_NOT_FOUND, EXTERNAL_API_ERROR (plus INVALID_CREDENTIALS on /v1/*)", meaning: "Upstream provider failure, provider stream termination, or sanitized provider credential/billing failure." },
   { status: "503", codes: "SERVICE_UNAVAILABLE, MODEL_NOT_SUPPORTED (native)", meaning: "Instance concurrent stream or prompt-memory capacity reached (includes Retry-After), or unsupported model on native routes." },
