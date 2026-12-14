@@ -378,7 +378,7 @@ data: [DONE]`
       { name: "Content-Type", required: true, description: "application/json" }
     ],
     params: [
-      { name: "model", type: "string", required: true, description: "Model tag (e.g., 'claude-sonnet-4-5', 'deepseek-v4-flash') or 'auto'." },
+      { name: "model", type: "string", required: true, description: "Model tag (e.g., 'claude-sonnet-4-6', 'deepseek-v4-flash') or 'auto'." },
       { name: "max_tokens", type: "number", required: true, description: "Maximum number of output tokens to generate (must be positive)." },
       { name: "messages", type: "array", required: true, description: "Anthropic conversation messages (user/assistant content strings or blocks including text, image, tool_use, tool_result)." },
       { name: "system", type: "string | array", required: false, description: "Optional system prompt string or array of text blocks." },
@@ -398,7 +398,7 @@ data: [DONE]`
 --header 'x-session-id: conv-123' \\
 --header 'Content-Type: application/json' \\
 --data '{
-  "model": "claude-sonnet-4-5",
+  "model": "claude-sonnet-4-6",
   "max_tokens": 300,
   "stream": true,
   "messages": [
@@ -406,7 +406,7 @@ data: [DONE]`
   ]
 }'`,
     response: `event: message_start
-data: {"type":"message_start","message":{"id":"msg_9d4e...","type":"message","role":"assistant","model":"claude-sonnet-4-5","content":[],"stop_reason":null,"stop_sequence":null,"usage":{"input_tokens":14,"output_tokens":0}}}
+data: {"type":"message_start","message":{"id":"msg_9d4e...","type":"message","role":"assistant","model":"claude-sonnet-4-6","content":[],"stop_reason":null,"stop_sequence":null,"usage":{"input_tokens":14,"output_tokens":0}}}
 
 event: content_block_start
 data: {"type":"content_block_start","index":0,"content_block":{"type":"text","text":""}}

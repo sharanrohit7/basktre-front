@@ -3,7 +3,7 @@ const lines = [
   { name: "Anthropic", model: "claude-haiku-4-5", color: "var(--p-anthropic)", y: 115 },
   { name: "Google", model: "gemini-2.5-flash", color: "var(--p-google)", y: 180 },
   { name: "Meta", model: "llama-3.3-70b", color: "var(--p-meta)", y: 245 },
-  { name: "DeepSeek", model: "deepseek-v3", color: "var(--p-deepseek)", y: 310 }
+  { name: "DeepSeek", model: "deepseek-v4-flash", color: "var(--p-deepseek)", y: 310 }
 ];
 
 const JUNCTION_X = 200;
