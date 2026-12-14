@@ -48,8 +48,8 @@ export function providerBrand(tag: string): string {
 
 export function estimateCost(provider: Provider, inputTokens: number, outputTokens: number, requests: number) {
   const usageCost = ((inputTokens / 1_000_000) * provider.input_cost_per_1m + (outputTokens / 1_000_000) * provider.output_cost_per_1m) * requests;
-  const total = usageCost / 0.96;
-  const topUpFee = total - usageCost;
+  const topUpFee = usageCost * 0.04;
+  const total = usageCost + topUpFee;
   return { usageCost, topUpFee, total };
 }
 

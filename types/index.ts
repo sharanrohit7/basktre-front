@@ -372,6 +372,9 @@ export interface TopupQuote {
   currency: "INR";
   amount_inr: number;
   /** Rupees as decimal strings, e.g. "1000.00". */
+  credit_amount: string;
+  platform_fee: string;
+  platform_fee_bps?: number;
   taxable_amount: string;
   gst_amount: string;
   total_amount: string;
@@ -408,6 +411,8 @@ export interface Topup {
   order_id: string;
   status: TopupStatus;
   currency: string;
+  credit_amount: string;
+  platform_fee: string;
   taxable_amount: string;
   gst_amount: string;
   total_amount: string;
