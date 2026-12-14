@@ -54,7 +54,7 @@ export default function InterruptedStreamsPage() {
 
       <h2>What counts as visible output</h2>
       <p>
-        Answer text, tool calls, citations, and reasoning that is returned to you all count. Keepalives do not count, and neither does reasoning you asked to hide: <code className="font-mono text-[13px]">reasoning.exclude: true</code> on Chat Completions and the native API, <code className="font-mono text-[13px]">reasoning.summary: &quot;none&quot;</code> on Responses, or a <code className="font-mono text-[13px]">/v1/messages</code> request that does not enable thinking.
+        Answer text, tool calls, citations, and reasoning that is returned to you all count. Keepalives do not count, and neither does reasoning you asked to hide: <code className="font-mono text-[13px]">reasoning.exclude: true</code> on Chat Completions and the native API, <code className="font-mono text-[13px]">reasoning.summary: &quot;none&quot;</code> on Responses, or a <code className="font-mono text-[13px]">/v1/messages</code> request that does not enable thinking. On Responses, the encrypted reasoning item you receive to send back does count.
       </p>
       <ul>
         <li>If only hidden reasoning was generated when you disconnect, the request is free.</li>
