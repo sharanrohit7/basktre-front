@@ -36,7 +36,7 @@ const faqs = [
   {
     question: "Which models are available?",
     answer:
-      "GPT, Claude, Gemini, Llama, DeepSeek, Qwen and more. Availability can change during the beta, so check the models page for the current list and prices."
+      "OpenAI GPT and reasoning models, Anthropic Claude, and DeepSeek. Availability can change during the beta, so check the models page for the current list and prices."
   }
 ];
 

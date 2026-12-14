@@ -12,7 +12,7 @@ import { getProviders } from "@/lib/server/pricing";
 import { selectFeaturedProviders } from "@/lib/pricing";
 
 const resources = [
-  ["/unified-llm-api", "Unified LLM API", "Reach GPT, Claude, Gemini, Llama and DeepSeek through one API."],
+  ["/unified-llm-api", "Unified LLM API", "Reach OpenAI GPT, Anthropic Claude and DeepSeek through one API."],
   ["/llm-router", "Automatic routing", "How auto routing picks a model, and when to pin one instead."],
   ["/llm-api-pricing", "Models and prices", "Search every model by provider, price and tool support."],
   ["/llm-api-cost-calculator", "Cost calculator", "Estimate the monthly cost of a workload, fees included."],

@@ -5,8 +5,8 @@ import { SeoPage } from "@/components/seo/SeoPage";
 import { getProviders } from "@/lib/server/pricing";
 
 export const metadata: Metadata = {
-  title: "LLM API Pricing Comparison: GPT, Claude, Gemini & More",
-  description: "Compare current LLM API pricing across GPT, Claude, Gemini, Llama, DeepSeek and more. Search input and output token rates with no per-token Basktre markup.",
+  title: "LLM API Pricing Comparison: GPT, Claude & DeepSeek",
+  description: "Compare current LLM API pricing across OpenAI GPT, Anthropic Claude and DeepSeek. Search input and output token rates with no per-token Basktre markup.",
   alternates: { canonical: "/llm-api-pricing" },
 };
 

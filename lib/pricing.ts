@@ -53,7 +53,7 @@ export function estimateCost(provider: Provider, inputTokens: number, outputToke
   return { usageCost, topUpFee, total };
 }
 
-const FEATURED_MODEL_FAMILIES = ["gpt-5", "gpt-4o", "claude-sonnet", "claude-haiku", "gemini", "deepseek", "llama", "qwen"];
+const FEATURED_MODEL_FAMILIES = ["gpt-6", "gpt-5", "gpt-4o", "claude-sonnet", "claude-haiku", "deepseek"];
 
 export function selectFeaturedProviders(providers: Provider[], limit = 10): Provider[] {
   const selected: Provider[] = [];

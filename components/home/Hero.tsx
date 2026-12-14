@@ -10,7 +10,7 @@ export default function Hero() {
           The model gateway for agents that call tools.
         </h1>
         <p className="mt-6 max-w-[46ch] text-[18px] leading-[1.65] text-[var(--text-2)]">
-          One API key for GPT, Claude, Gemini, Llama and DeepSeek. Tool calls, parallel tool calls and streaming work
+          One API key for GPT, Claude and DeepSeek. Tool calls, parallel tool calls and streaming work
           the same way on every model, and when a model fails before it answers, your fallback models take over.
         </p>
         <div className="mt-8 flex flex-wrap items-center gap-3">
