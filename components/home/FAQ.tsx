@@ -6,7 +6,7 @@ const faqs = [
   {
     question: "How does pricing work?",
     answer:
-      "You add funds to your Basktre wallet and we keep 4% of the top-up. The rest is spent on model calls at each model's listed per-token price, with no markup, per-request fee or subscription."
+      "You choose how much credit to buy and a 4% platform fee is added on top at checkout (plus applicable GST). Every dollar of credit added to your wallet is spent on model calls at each model's listed per-token price, with no markup, per-request fee or subscription."
   },
   {
     question: "Can I use Basktre for agents that call tools?",

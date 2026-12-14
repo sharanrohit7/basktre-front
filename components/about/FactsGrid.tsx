@@ -3,7 +3,7 @@ const facts = [
   ["Compatibility", "OpenAI Chat Completions and Anthropic Messages formats"],
   ["Routing", "Automatic cost-aware routing, pinned models, and up to 3 fallbacks per model"],
   ["Data", "Prompt and response content is never stored"],
-  ["Pricing", "Listed model prices with no markup, and a 4% fee on wallet top-ups"],
+  ["Pricing", "Listed model prices with no markup, and a 4% fee added on top when you add funds"],
   ["Company", "Operated by Microstack Labs"]
 ];
 

@@ -18,7 +18,7 @@ export default async function Page() {
       wide
      
       title="LLM API pricing, model by model"
-      intro="Compare current input and output token rates across Basktre's growing model catalog. Live availability may vary during beta. Basktre shows displayed per-token model rates with no additional token markup and charges 4% only when you add funds to your wallet."
+      intro="Compare current input and output token rates across Basktre's growing model catalog. Live availability may vary during beta. Basktre shows displayed per-token model rates with no additional token markup and adds a 4% fee on top when you add funds to your wallet."
     >
       <PricingExplorer providers={providers} />
       <p>Prices are in US dollars per million tokens and come from Basktre&apos;s public providers endpoint.</p>

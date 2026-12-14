@@ -35,7 +35,7 @@ export default function ReceiptSection() {
 
         <h3 className="mt-10 text-[16px] font-semibold">What you pay</h3>
         <p className="mt-2 max-w-[46ch] text-[15px] leading-[1.65] text-[var(--text-2)]">
-          A 4% fee when you add funds to your wallet. After that, every model is billed at its listed price per token,
+          A 4% fee is added on top when you add funds to your wallet. After that, every model is billed at its listed price per token,
           with no markup, no subscription and no per-seat charge.
         </p>
       </div>

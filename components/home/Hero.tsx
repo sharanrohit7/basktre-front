@@ -20,7 +20,7 @@ export default function Hero() {
           </Link>
         </div>
         <p className="mt-5 text-[14px] text-[var(--text-3)]">
-          $1 of free credit when you sign up. A 4% fee when you add funds, and nothing on top of model prices.
+          $1 of free credit when you sign up. A 4% fee added on top when you add funds, and nothing on top of model prices.
         </p>
       </div>
       <RunLog />

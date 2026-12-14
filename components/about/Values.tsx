@@ -2,7 +2,7 @@ const values = [
   { title: "Transparency", body: "Every response tells you which model answered, and your dashboard shows what it cost." },
   { title: "Privacy", body: "We never store prompts or model responses. We keep only what billing and operations need." },
   { title: "Simplicity", body: "One key, one wallet and the SDKs you already use." },
-  { title: "Fairness", body: "Provider rates are passed through at cost. The only fee is 4% when you add funds." }
+  { title: "Fairness", body: "Provider rates are passed through at cost. The only fee is 4% added on top when you add funds." }
 ];
 
 export default function Values() {
