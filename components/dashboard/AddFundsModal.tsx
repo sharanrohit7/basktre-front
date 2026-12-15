@@ -151,7 +151,11 @@ function QuoteBreakdown({ quote, compact = false }: { quote: TopupQuote; compact
         <>
           <div style={row}>
             <span>Credit</span>
-            <span style={{ fontFamily: "var(--font-mono)" }}>{formatInr(quote.taxable_amount)}</span>
+            <span style={{ fontFamily: "var(--font-mono)" }}>{formatInr(quote.credit_amount)}</span>
+          </div>
+          <div style={{ ...row, marginTop: 6 }}>
+            <span>Platform fee ({bpsLabel(quote.platform_fee_bps ?? 400)})</span>
+            <span style={{ fontFamily: "var(--font-mono)" }}>+ {formatInr(quote.platform_fee)}</span>
           </div>
           <div style={{ ...row, marginTop: 6 }}>
             <span>GST ({bpsLabel(quote.gst_rate_bps)})</span>
@@ -367,7 +371,7 @@ function AddFundsForm({
         <>
           <div style={{ marginBottom: 14 }}>
             <label htmlFor="topup-amount" style={labelStyle}>
-              Credit to buy (₹, before GST)
+              Credit to buy (₹, before fee &amp; GST)
             </label>
             <div style={{ position: "relative" }}>
               <span

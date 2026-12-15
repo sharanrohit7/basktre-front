@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { DOC_NAV_ITEMS } from "./docsNav";
 
 type Header = { name: string; required: boolean; description: string };
 type Param = { name: string; type: string; required: boolean; description: string };
@@ -72,7 +74,7 @@ const ENDPOINTS: Endpoint[] = [
       { name: "max_tokens", type: "number", required: false, description: "The maximum number of tokens to generate." },
       { name: "temperature", type: "number", required: false, description: "Sampling temperature. Higher values make the output more random. The maximum depends on the model (parameters.temperature_max in the Model Catalog)." },
       { name: "top_p", type: "number", required: false, description: "Nucleus sampling: the model considers only the tokens within the top_p probability mass." },
-      { name: "stop", type: "array", required: false, description: "Sequences where the model stops generating. Not every model accepts stop sequences (parameters.stop in the Model Catalog); models that don't reject the request." },
+      { name: "stop", type: "array", required: false, description: "Sequences where the model stops generating. Ignored on OpenAI reasoning models (GPT-5, GPT-6, o-series), which report parameters.stop: false in the Model Catalog; works on other models." },
       { name: "tools", type: "array", required: false, description: "Function tools the model may call, in OpenAI Chat format: {\"type\":\"function\",\"function\":{\"name\",\"description\",\"parameters\"}}. Responses-style and Anthropic-style definitions are also accepted. Names must be unique and match ^[a-zA-Z0-9_-]{1,128}$ (some models allow fewer characters: tools.max_name_length in the Model Catalog); 'parameters' must be a JSON Schema object. Web search tools (web_search, web_search_preview, web_search_2*, deepseek_web_search) are accepted too." },
       { name: "tool_choice", type: "string | object", required: false, description: "'auto', 'none', 'required' (needs tools), or {\"type\":\"function\",\"function\":{\"name\":\"...\"}} naming a declared tool." },
       { name: "parallel_tool_calls", type: "boolean", required: false, description: "Whether the model may call several tools in one turn. Per-model behaviour is listed under tools.parallel in the Model Catalog." },
@@ -173,6 +175,7 @@ data: [DONE]`
               "output_per_1m": 0.5,
               "cached_input_per_1m": null,
               "cache_write_per_1m": null,
+              "cache_write_1h_per_1m": null,
               "web_search_per_1k": null
             },
             "notes": []
@@ -288,7 +291,7 @@ data: [DONE]`
     name: "OpenAI Chat Completions",
     method: "POST",
     path: "/v1/chat/completions",
-    description: "OpenAI-compatible Chat Completions endpoint for drop-in use with OpenAI SDKs (set base_url to https://api.basktre.in/v1). Always responds with Server-Sent Events (SSE); the 'stream' field is accepted for SDK compatibility.",
+    description: "OpenAI-compatible Chat Completions endpoint for drop-in use with OpenAI SDKs (set base_url to https://api.basktre.in/v1). Streaming-only: always responds with Server-Sent Events (SSE), and requests without \"stream\": true return HTTP 400.",
     headers: [
       { name: "Authorization", required: true, description: "Bearer <YOUR_API_KEY> (your Basktre workspace API key)." },
       { name: "Content-Type", required: true, description: "application/json" },
@@ -299,9 +302,9 @@ data: [DONE]`
       { name: "messages", type: "array", required: true, description: "OpenAI chat messages array (system, developer, user, assistant, tool)." },
       { name: "max_tokens", type: "number", required: false, description: "Maximum tokens to generate (or use max_completion_tokens; do not send both)." },
       { name: "max_completion_tokens", type: "number", required: false, description: "OpenAI alias for max_tokens." },
-      { name: "temperature", type: "number", required: false, description: "Sampling temperature." },
-      { name: "top_p", type: "number", required: false, description: "Nucleus sampling threshold." },
-      { name: "stop", type: "string | array", required: false, description: "Stop sequence or array of stop sequences." },
+      { name: "temperature", type: "number", required: false, description: "Sampling temperature. Models that do not accept it (Claude Opus 4.7 and later, OpenAI reasoning models) return 400 for any value except 1." },
+      { name: "top_p", type: "number", required: false, description: "Nucleus sampling threshold. Same rule as temperature; Claude models accept only one of the two." },
+      { name: "stop", type: "string | array", required: false, description: "Stop sequence or array of up to 4. Ignored on OpenAI reasoning models (GPT-5, GPT-6, o-series); works on other models." },
       { name: "tools", type: "array", required: false, description: "OpenAI tool definitions and supported built-in web search tools." },
       { name: "tool_choice", type: "string | object", required: false, description: "'auto', 'none', 'required', or a named function tool object." },
       { name: "parallel_tool_calls", type: "boolean", required: false, description: "Allow multiple tool calls in a single turn." },
@@ -310,7 +313,7 @@ data: [DONE]`
       { name: "response_format", type: "object", required: false, description: "{\"type\": \"text\" | \"json_object\" | \"json_schema\"}." },
       { name: "stream_options", type: "object", required: false, description: "Set {\"include_usage\": true} to include token usage on the final chunk." },
       { name: "session_id", type: "string", required: false, description: "Conversation ID for sticky 'auto' routing (falls back to x-session-id header and prompt_cache_key)." },
-      { name: "stream", type: "boolean", required: false, description: "Accepted for SDK compatibility; responses always stream as SSE." }
+      { name: "stream", type: "boolean", required: true, description: "Must be true. Only streaming (SSE) is supported; omitting stream or setting false returns 400." }
     ],
     code: `curl --location --no-buffer 'https://api.basktre.in/v1/chat/completions' \\
 --header 'Authorization: Bearer <YOUR_API_KEY>' \\
@@ -354,14 +357,78 @@ data: [DONE]`
           "created": 1735689600,
           "owned_by": "openai"
         },
-        {
-          "id": "deepseek-v4-flash",
-          "object": "model",
-          "created": 1735689600,
-          "owned_by": "deepseek"
-        }
-      ]
+      {
+        "id": "deepseek-v4-flash",
+        "object": "model",
+        "created": 1735689600,
+        "owned_by": "deepseek"
+      }
+    ]
     }
+  },
+  {
+    id: "openai-get-model",
+    category: "Compatibility",
+    name: "OpenAI Get Model",
+    method: "GET",
+    path: "/v1/models/:id",
+    description: "Fetch a single active model from the Basktre catalog in OpenAI model object format. Returns 404 when the model tag is inactive or unknown.",
+    headers: [
+      { name: "Authorization", required: true, description: "Bearer <YOUR_API_KEY> (your Basktre workspace API key)." }
+    ],
+    params: [],
+    code: `curl --location 'https://api.basktre.in/v1/models/claude-sonnet-4-6' \\
+--header 'Authorization: Bearer <YOUR_API_KEY>'`,
+    response: {
+      "id": "claude-sonnet-4-6",
+      "object": "model",
+      "created": 1735689600,
+      "owned_by": "anthropic"
+    }
+  },
+  {
+    id: "openai-responses",
+    category: "Compatibility",
+    name: "OpenAI Responses",
+    method: "POST",
+    path: "/v1/responses",
+    description: "OpenAI Responses API endpoint (used by Codex CLI and newer OpenAI SDKs). Streaming-only: stream: true is required. Server-side conversation state (previous_response_id, store: true, item_reference) is not supported and returns HTTP 400.",
+    headers: [
+      { name: "Authorization", required: true, description: "Bearer <YOUR_API_KEY> (your Basktre workspace API key)." },
+      { name: "Content-Type", required: true, description: "application/json" },
+      { name: "x-session-id", required: false, description: "Conversation ID (max 256 characters) for sticky 'auto' routing." }
+    ],
+    params: [
+      { name: "model", type: "string", required: true, description: "Model tag (e.g., 'gpt-5.2', 'claude-sonnet-4-6') or 'auto'." },
+      { name: "input", type: "string | array", required: true, description: "Text prompt or list of Responses items (message, reasoning, function_call, custom_tool_call, and their outputs; web_search_call items are accepted and ignored). Other item types are rejected with 400." },
+      { name: "instructions", type: "string", required: false, description: "Optional system instructions string prepended before input items." },
+      { name: "max_output_tokens", type: "number", required: false, description: "Maximum output tokens to generate (must be positive)." },
+      { name: "tools", type: "array", required: false, description: "Function tools (strict defaults to false when omitted or null), custom tools (a grammar is passed on as text, not enforced), and web_search (external_web_access: false works on OpenAI models only)." },
+      { name: "tool_choice", type: "string | object", required: false, description: "'auto', 'none', 'required', or {\"type\": \"function\" | \"custom\", \"name\": \"...\"}." },
+      { name: "parallel_tool_calls", type: "boolean", required: false, description: "Allow multiple tool calls per turn where supported." },
+      { name: "reasoning", type: "object", required: false, description: "{\"effort\": \"none\" | \"minimal\" | \"low\" | \"medium\" | \"high\" | \"xhigh\" | \"max\", \"summary\": \"auto\" | \"concise\" | \"detailed\" | \"none\"}." },
+      { name: "text", type: "object", required: false, description: "{\"format\": {\"type\": \"text\" | \"json_object\" | \"json_schema\", ...}}. Note: Anthropic and DeepSeek reject json_schema with 400." },
+      { name: "store", type: "boolean", required: false, description: "Only false or omitted is accepted. store: true is rejected with 400." },
+      { name: "session_id", type: "string", required: false, description: "Conversation ID for sticky 'auto' routing." },
+      { name: "stream", type: "boolean", required: true, description: "Must be true. Omitting stream or setting false returns HTTP 400." }
+    ],
+    code: `curl --location --no-buffer 'https://api.basktre.in/v1/responses' \\
+--header 'Authorization: Bearer <YOUR_API_KEY>' \\
+--header 'Content-Type: application/json' \\
+--data '{
+  "model": "gpt-5.2",
+  "instructions": "Be concise.",
+  "input": "Explain SSE streaming in one sentence.",
+  "stream": true
+}'`,
+    response: `event: response.created
+data: {"type":"response.created","response":{"id":"resp_...","object":"response","created_at":1735689600,"status":"in_progress","model":"gpt-5.2","output":[],"usage":null}}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","item_id":"msg_1","output_index":0,"content_index":0,"delta":"Server-Sent Events push incremental updates over a single HTTP connection."}
+
+event: response.completed
+data: {"type":"response.completed","response":{"id":"resp_...","object":"response","status":"completed","model":"gpt-5.2","output":[{"id":"msg_1","type":"message","status":"completed","role":"assistant","content":[{"type":"output_text","text":"Server-Sent Events push incremental updates over a single HTTP connection."}]}],"usage":{"input_tokens":14,"output_tokens":13,"total_tokens":27}}}`
   },
   {
     id: "anthropic-messages",
@@ -369,28 +436,28 @@ data: [DONE]`
     name: "Anthropic Messages",
     method: "POST",
     path: "/v1/messages",
-    description: "Anthropic-compatible Messages endpoint for drop-in use with Anthropic SDKs (set base_url to https://api.basktre.in). Accepts x-api-key or Authorization: Bearer <api-key> and always streams responses as Anthropic SSE events.",
+    description: "Anthropic-compatible Messages endpoint for drop-in use with Anthropic SDKs (set base_url to https://api.basktre.in). Accepts x-api-key or Authorization: Bearer <api-key>, requires anthropic-version, and streams responses as Anthropic SSE events.",
     headers: [
       { name: "x-api-key", required: false, description: "Your Basktre API key. Provide either x-api-key or Authorization: Bearer <YOUR_API_KEY> (if both are sent, they must match)." },
       { name: "Authorization", required: false, description: "Bearer <YOUR_API_KEY>. Accepted when x-api-key is omitted." },
-      { name: "anthropic-version", required: false, description: "Anthropic API version header (for example, 2023-06-01)." },
+      { name: "anthropic-version", required: true, description: "Required Anthropic API version header: 2023-06-01 or 2026-10-21 (missing or other values return 400; 2026-10-21 rejects temperature and top_p)." },
       { name: "x-session-id", required: false, description: "Conversation ID (max 256 characters) that keeps the model chosen by 'auto' stable across turns." },
       { name: "Content-Type", required: true, description: "application/json" }
     ],
     params: [
-      { name: "model", type: "string", required: true, description: "Model tag (e.g., 'claude-sonnet-4-5', 'deepseek-v4-flash') or 'auto'." },
+      { name: "model", type: "string", required: true, description: "Model tag (e.g., 'claude-sonnet-4-6', 'deepseek-v4-flash') or 'auto'." },
       { name: "max_tokens", type: "number", required: true, description: "Maximum number of output tokens to generate (must be positive)." },
       { name: "messages", type: "array", required: true, description: "Anthropic conversation messages (user/assistant content strings or blocks including text, image, tool_use, tool_result)." },
       { name: "system", type: "string | array", required: false, description: "Optional system prompt string or array of text blocks." },
-      { name: "temperature", type: "number", required: false, description: "Sampling temperature." },
-      { name: "top_p", type: "number", required: false, description: "Nucleus sampling threshold." },
-      { name: "stop_sequences", type: "array", required: false, description: "Custom stop sequences." },
+      { name: "temperature", type: "number", required: false, description: "Sampling temperature. Models that do not accept it (Claude Opus 4.7 and later, OpenAI reasoning models) return 400 for any value except 1." },
+      { name: "top_p", type: "number", required: false, description: "Nucleus sampling threshold. Same rule as temperature; Claude models accept only one of the two." },
+      { name: "stop_sequences", type: "array", required: false, description: "Custom stop sequences. Ignored on OpenAI reasoning models (GPT-5, GPT-6, o-series), where the response ends with end_turn instead of stop_sequence. DeepSeek models return 400 for this parameter; works on other models." },
       { name: "tools", type: "array", required: false, description: "Anthropic tool definitions." },
       { name: "tool_choice", type: "object", required: false, description: "{\"type\": \"auto\" | \"any\" | \"tool\" | \"none\", \"name\"?: \"...\"}." },
-      { name: "thinking", type: "object", required: false, description: "Extended thinking configuration ({\"type\": \"enabled\" | \"disabled\", \"budget_tokens\"?: number})." },
-      { name: "output_config", type: "object", required: false, description: "{\"effort\": \"low\" | \"medium\" | \"high\" | \"max\"}." },
+      { name: "thinking", type: "object", required: false, description: "Extended thinking configuration ({\"type\": \"enabled\" | \"adaptive\" | \"disabled\", \"budget_tokens\"?: number})." },
+      { name: "output_config", type: "object", required: false, description: "{\"effort\": \"low\" | \"medium\" | \"high\" | \"xhigh\" | \"max\"}." },
       { name: "session_id", type: "string", required: false, description: "Conversation ID for sticky 'auto' routing (falls back to x-session-id header)." },
-      { name: "stream", type: "boolean", required: false, description: "Accepted for SDK compatibility; responses always stream as SSE." }
+      { name: "stream", type: "boolean", required: true, description: "Must be true. Only streaming (SSE) is supported; omitting stream or setting false returns 400." }
     ],
     code: `curl --location --no-buffer 'https://api.basktre.in/v1/messages' \\
 --header 'x-api-key: <YOUR_API_KEY>' \\
@@ -398,7 +465,7 @@ data: [DONE]`
 --header 'x-session-id: conv-123' \\
 --header 'Content-Type: application/json' \\
 --data '{
-  "model": "claude-sonnet-4-5",
+  "model": "claude-sonnet-4-6",
   "max_tokens": 300,
   "stream": true,
   "messages": [
@@ -406,7 +473,7 @@ data: [DONE]`
   ]
 }'`,
     response: `event: message_start
-data: {"type":"message_start","message":{"id":"msg_9d4e...","type":"message","role":"assistant","model":"claude-sonnet-4-5","content":[],"stop_reason":null,"stop_sequence":null,"usage":{"input_tokens":14,"output_tokens":0}}}
+data: {"type":"message_start","message":{"id":"msg_9d4e...","type":"message","role":"assistant","model":"claude-sonnet-4-6","content":[],"stop_reason":null,"stop_sequence":null,"usage":{"input_tokens":14,"output_tokens":0}}}
 
 event: content_block_start
 data: {"type":"content_block_start","index":0,"content_block":{"type":"text","text":""}}
@@ -422,23 +489,57 @@ data: {"type":"message_delta","delta":{"stop_reason":"end_turn","stop_sequence":
 
 event: message_stop
 data: {"type":"message_stop"}`
+  },
+  {
+    id: "anthropic-count-tokens",
+    category: "Compatibility",
+    name: "Anthropic Count Tokens",
+    method: "POST",
+    path: "/v1/messages/count_tokens",
+    description: "Pre-flight input token counting for Anthropic Messages payloads (messages, system, tools). It makes no provider call and costs nothing. Requires anthropic-version; max_tokens is not required.",
+    headers: [
+      { name: "x-api-key", required: false, description: "Your Basktre API key. Provide either x-api-key or Authorization: Bearer <YOUR_API_KEY>." },
+      { name: "Authorization", required: false, description: "Bearer <YOUR_API_KEY>. Accepted when x-api-key is omitted." },
+      { name: "anthropic-version", required: true, description: "Required Anthropic API version header: 2023-06-01 or 2026-10-21." },
+      { name: "Content-Type", required: true, description: "application/json" }
+    ],
+    params: [
+      { name: "model", type: "string", required: true, description: "Active catalog model tag used for provider-aware token estimation." },
+      { name: "messages", type: "array", required: true, description: "Anthropic conversation messages array." },
+      { name: "system", type: "string | array", required: false, description: "Optional system prompt string or text blocks." },
+      { name: "tools", type: "array", required: false, description: "Optional tool definitions included in the token count." }
+    ],
+    code: `curl --location 'https://api.basktre.in/v1/messages/count_tokens' \\
+--header 'x-api-key: <YOUR_API_KEY>' \\
+--header 'anthropic-version: 2023-06-01' \\
+--header 'Content-Type: application/json' \\
+--data '{
+  "model": "claude-sonnet-4-6",
+  "system": "Be concise.",
+  "messages": [
+    { "role": "user", "content": "How many tokens is this prompt?" }
+  ]
+}'`,
+    response: {
+      "input_tokens": 22
+    }
   }
 ];
 
 const ERROR_CODES = [
-  { status: "400", codes: "INVALID_JSON, VALIDATION_ERROR, TOOLS_NOT_SUPPORTED, MISSING_REQUIRED_FIELD", meaning: "The body or a parameter is invalid, or the model does not support the tools sent." },
-  { status: "401", codes: "UNAUTHORIZED, INVALID_CREDENTIALS", meaning: "The API key is missing, invalid or revoked, its workspace was deleted, or (BYOK) no provider key is configured for the model." },
-  { status: "402", codes: "INSUFFICIENT_FUNDS", meaning: "Your wallet balance is too low for this request (managed workspaces only)." },
-  { status: "403", codes: "FORBIDDEN", meaning: "The API key is paused (inactive)." },
-  { status: "404", codes: "NOT_FOUND", meaning: "Unknown model tag." },
-  { status: "408", codes: "CONTEXT_TIMEOUT", meaning: "The request ended before the provider responded." },
-  { status: "410", codes: "GONE", meaning: "The endpoint is retired (Model Call)." },
-  { status: "413", codes: "REQUEST_TOO_LARGE", meaning: "The request body exceeds the size limit." },
-  { status: "422", codes: "UNPROCESSABLE_ENTITY", meaning: "The model has no pricing configured." },
-  { status: "429", codes: "RATE_LIMIT_EXCEEDED", meaning: "Too many requests. Basktre's own limit replies with a plain-text body; a provider limit uses this code." },
-  { status: "502", codes: "PROVIDER_STREAM_ERROR, PROVIDER_AUTH_ERROR, PROVIDER_BILLING_ERROR, PROVIDER_MODEL_NOT_FOUND, EXTERNAL_API_ERROR", meaning: "The upstream provider failed." },
-  { status: "503", codes: "SERVICE_UNAVAILABLE, MODEL_PROVIDER_NOT_SUPPORTED", meaning: "Temporarily unavailable, or the provider is not supported." },
-  { status: "504", codes: "PROVIDER_STREAM_TIMEOUT", meaning: "The provider did not respond in time." }
+  { status: "400", codes: "BAD_REQUEST, VALIDATION_ERROR, INVALID_JSON, MISSING_FIELD, TOOLS_NOT_SUPPORTED (plus MODEL_NOT_SUPPORTED on /v1/*)", meaning: "Malformed JSON, missing required field (such as stream: true or anthropic-version), unsupported capability (e.g. json_schema on Anthropic/DeepSeek), or unsupported model on /v1/*. On /v1/*, a prompt over the model context window is also a 400 (code context_length_exceeded)." },
+  { status: "401", codes: "UNAUTHORIZED, INVALID_CREDENTIALS (native)", meaning: "Missing, invalid, or revoked Basktre workspace key, or (on native /api/v1/*) invalid credentials. On /v1/*, provider key failures map to 502 instead of 401." },
+  { status: "402", codes: "INSUFFICIENT_FUNDS", meaning: "Managed workspace wallet balance is too low for the request hold. Returned as type \"insufficient_quota\" on /v1 OpenAI/Responses and \"billing_error\" on /v1/messages." },
+  { status: "403", codes: "FORBIDDEN, CONTENT_FILTER", meaning: "API key or workspace is inactive, or the request was blocked by a content safety filter." },
+  { status: "404", codes: "NOT_FOUND", meaning: "Unknown or inactive model tag (including GET /v1/models/:id)." },
+  { status: "408", codes: "REQUEST_TIMEOUT, CONTEXT_TIMEOUT, EXTERNAL_API_TIMEOUT", meaning: "The request ended or was cancelled before the provider finished responding." },
+  { status: "410", codes: "GONE", meaning: "Retired endpoint (POST /api/v1/models/call)." },
+  { status: "413", codes: "REQUEST_TOO_LARGE", meaning: "Request body exceeds the 16 MiB (16,777,216 bytes) limit." },
+  { status: "422", codes: "CONTEXT_LENGTH_EXCEEDED, UNPROCESSABLE_ENTITY", meaning: "Prompt exceeds the model context window (native routes), or a managed model lacks required pricing tariffs." },
+  { status: "429", codes: "RATE_LIMIT_EXCEEDED", meaning: "Gateway IP limit, workspace RPM limit, workspace concurrent stream cap, workspace monthly token limit, or upstream rate limit. Includes Retry-After and returns protocol-shaped JSON." },
+  { status: "502", codes: "PROVIDER_STREAM_ERROR, PROVIDER_AUTH_ERROR, PROVIDER_BILLING_ERROR, PROVIDER_MODEL_NOT_FOUND, EXTERNAL_API_ERROR (plus INVALID_CREDENTIALS on /v1/*)", meaning: "Upstream provider failure, provider stream termination, or sanitized provider credential/billing failure." },
+  { status: "503", codes: "SERVICE_UNAVAILABLE, MODEL_NOT_SUPPORTED (native)", meaning: "The service is at capacity (includes Retry-After), or unsupported model on native routes." },
+  { status: "504", codes: "PROVIDER_STREAM_TIMEOUT", meaning: "Upstream provider failed to deliver its first event or went silent past the idle deadline." }
 ];
 
 const ERROR_EXAMPLE = {
@@ -448,6 +549,24 @@ const ERROR_EXAMPLE = {
   },
   "request_id": "36a70b2591f3670581b9d9ad4cce85fd",
   "success": false
+};
+
+const OPENAI_ERROR_EXAMPLE = {
+  "error": {
+    "type": "invalid_request_error",
+    "message": "Only streaming is supported. Set stream to true.",
+    "param": null,
+    "code": "VALIDATION_ERROR"
+  }
+};
+
+const ANTHROPIC_ERROR_EXAMPLE = {
+  "type": "error",
+  "error": {
+    "type": "invalid_request_error",
+    "message": "unsupported or missing anthropic-version"
+  },
+  "request_id": "36a70b2591f3670581b9d9ad4cce85fd"
 };
 
 const STREAM_ERROR_EXAMPLE = `event: error
@@ -508,7 +627,22 @@ export default function DocsContent() {
 
           <div>
             <h3 className="text-[14px] font-semibold text-[var(--text)] mb-2 px-2">
-              Guides
+              Documentation
+            </h3>
+            {DOC_NAV_ITEMS.filter((item) => item.href !== "/docs").map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="block px-2 py-1.5 text-[13px] text-[var(--text-2)] hover:text-[var(--text)] transition-colors"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
+
+          <div>
+            <h3 className="text-[14px] font-semibold text-[var(--text)] mb-2 px-2">
+              Guides on this page
             </h3>
             {GUIDES.map((guide) => (
               <a
@@ -562,9 +696,28 @@ export default function DocsContent() {
           <p className="text-[var(--text-2)] leading-relaxed">
             Basktre is streaming-only: model replies arrive as Server-Sent Events from <a href="#model-stream" className="text-[var(--accent)] hover:underline">Model Stream</a>. Successful JSON responses use the envelope <code className="text-[13px] font-mono text-[var(--text)]">{`{ "data": ..., "request_id": ..., "success": true }`}</code>. Response examples on this page are illustrative; live values such as prices come from the API.
           </p>
-          <div className="p-5 rounded-[var(--radius-lg)] bg-[var(--surface-sunken)] border border-[var(--border)] mt-8">
-            <span className="text-[14px] text-[var(--text-2)] block mb-1">Base URL</span>
-            <code className="text-base font-mono text-[var(--text)] font-semibold">https://api.basktre.in</code>
+          <div className="p-5 rounded-[var(--radius-lg)] bg-[var(--surface-sunken)] border border-[var(--border)] mt-8 space-y-4">
+            <div>
+              <span className="text-[14px] text-[var(--text-2)] block mb-1">Base URL</span>
+              <code className="text-base font-mono text-[var(--text)] font-semibold">https://api.basktre.in</code>
+            </div>
+            <div className="flex flex-wrap gap-2 pt-2 border-t border-[var(--border)]">
+              <Link href="/docs/quickstart" className="rounded-md bg-[var(--accent-light)] px-3 py-1.5 text-[13px] font-medium text-[var(--accent)] hover:underline">
+                Quickstart
+              </Link>
+              <Link href="/docs/coding-agents" className="rounded-md border border-[var(--border)] bg-white px-3 py-1.5 text-[13px] text-[var(--text-2)] hover:text-[var(--text)]">
+                Coding agents (Claude Code, Codex CLI, OpenCode, Roo Code, Aider, Cline)
+              </Link>
+              <Link href="/docs/billing" className="rounded-md border border-[var(--border)] bg-white px-3 py-1.5 text-[13px] text-[var(--text-2)] hover:text-[var(--text)]">
+                Billing, fee &amp; GST
+              </Link>
+              <Link href="/docs/rate-limits" className="rounded-md border border-[var(--border)] bg-white px-3 py-1.5 text-[13px] text-[var(--text-2)] hover:text-[var(--text)]">
+                Rate limits
+              </Link>
+              <Link href="/changelog" className="rounded-md border border-[var(--border)] bg-white px-3 py-1.5 text-[13px] text-[var(--text-2)] hover:text-[var(--text)]">
+                Changelog
+              </Link>
+            </div>
           </div>
         </section>
 
@@ -572,7 +725,7 @@ export default function DocsContent() {
         <section id="authentication" className="space-y-4">
           <h2 className="text-2xl font-semibold text-[var(--text)]">Authentication</h2>
           <p className="text-[var(--text-2)] leading-relaxed">
-            Requests to native model endpoints (<code className="text-[13px] font-mono text-[var(--text)]">/api/v1/models/*</code>) require your workspace API key in the <code className="text-[13px] font-mono text-[var(--text)]">api-key</code> header. OpenAI-compatible endpoints (<code className="text-[13px] font-mono text-[var(--text)]">/v1/chat/completions</code>, <code className="text-[13px] font-mono text-[var(--text)]">/v1/models</code>) accept <code className="text-[13px] font-mono text-[var(--text)]">Authorization: Bearer &lt;YOUR_API_KEY&gt;</code>, and the Anthropic-compatible endpoint (<code className="text-[13px] font-mono text-[var(--text)]">/v1/messages</code>) accepts either <code className="text-[13px] font-mono text-[var(--text)]">x-api-key</code> or <code className="text-[13px] font-mono text-[var(--text)]">Authorization: Bearer &lt;YOUR_API_KEY&gt;</code>. Create and revoke these keys under <a href="/dashboard/api-keys" className="text-[var(--accent)] hover:underline">Gateway Keys</a> in the dashboard. Keys start with <code className="text-[13px] font-mono text-[var(--text)]">sk-</code> (keys created before that format keep working). A new key is shown only once, so store it securely and keep it server-side; the dashboard shows only its prefix afterwards. A revoked key, or any key of a deleted workspace, is rejected. In a BYOK workspace, your own OpenAI, Anthropic and DeepSeek keys are separate: add them under <a href="/dashboard/provider-keys" className="text-[var(--accent)] hover:underline">Provider Keys</a> (up to 3 per provider, tried in the order you set) and keep calling Basktre with your gateway key. Listing providers is public and does not require an API key.
+            Requests to native model endpoints (<code className="text-[13px] font-mono text-[var(--text)]">/api/v1/models/*</code>) require your workspace API key in the <code className="text-[13px] font-mono text-[var(--text)]">api-key</code> header. OpenAI-compatible endpoints (<code className="text-[13px] font-mono text-[var(--text)]">/v1/chat/completions</code>, <code className="text-[13px] font-mono text-[var(--text)]">/v1/responses</code>, <code className="text-[13px] font-mono text-[var(--text)]">/v1/models</code>, <code className="text-[13px] font-mono text-[var(--text)]">/v1/models/:id</code>) accept <code className="text-[13px] font-mono text-[var(--text)]">Authorization: Bearer &lt;YOUR_API_KEY&gt;</code>. Anthropic-compatible endpoints (<code className="text-[13px] font-mono text-[var(--text)]">/v1/messages</code>, <code className="text-[13px] font-mono text-[var(--text)]">/v1/messages/count_tokens</code>) require <code className="text-[13px] font-mono text-[var(--text)]">anthropic-version</code> (<code className="text-[13px] font-mono text-[var(--text)]">2023-06-01</code> or <code className="text-[13px] font-mono text-[var(--text)]">2026-10-21</code>) and accept either <code className="text-[13px] font-mono text-[var(--text)]">x-api-key</code> or <code className="text-[13px] font-mono text-[var(--text)]">Authorization: Bearer &lt;YOUR_API_KEY&gt;</code>. Create and revoke these keys under <a href="/dashboard/api-keys" className="text-[var(--accent)] hover:underline">Gateway Keys</a> in the dashboard. Keys start with <code className="text-[13px] font-mono text-[var(--text)]">sk-</code> (keys created before that format keep working). A new key is shown only once, so store it securely and keep it server-side; the dashboard shows only its prefix afterwards. A revoked key, or any key of a deleted workspace, is rejected. In a BYOK workspace, your own OpenAI, Anthropic and DeepSeek keys are separate: add them under <a href="/dashboard/provider-keys" className="text-[var(--accent)] hover:underline">Provider Keys</a> (multiple keys per provider tried in priority order) and keep calling Basktre with your gateway key. Listing providers is public and does not require an API key.
           </p>
           <div className="bg-[var(--ink)] rounded-[var(--radius-lg)] p-5 font-mono text-sm overflow-x-auto space-y-1.5">
             <div className="flex items-center gap-2 mb-3 border-b border-white/10 pb-3">
@@ -586,12 +739,12 @@ export default function DocsContent() {
             <div>
               <span className="text-white/55">Authorization: </span>
               <span className="text-[#cfc4fb]">Bearer &lt;YOUR_API_KEY&gt;</span>
-              <span className="text-white/45">  # /v1/chat/completions, /v1/models, /v1/messages</span>
+              <span className="text-white/45">  # /v1/chat/completions, /v1/responses, /v1/models*, /v1/messages*</span>
             </div>
             <div>
-              <span className="text-white/55">x-api-key: </span>
-              <span className="text-[#cfc4fb]">&lt;YOUR_API_KEY&gt;</span>
-              <span className="text-white/45">  # /v1/messages</span>
+              <span className="text-white/55">x-api-key + anthropic-version: </span>
+              <span className="text-[#cfc4fb]">2023-06-01</span>
+              <span className="text-white/45">  # /v1/messages, /v1/messages/count_tokens</span>
             </div>
           </div>
         </section>
@@ -634,9 +787,12 @@ export default function DocsContent() {
               <code className="text-[13px] font-mono text-[var(--accent)]">event: done</code> with <code className="text-[13px] font-mono text-[var(--text)]">data: [DONE]</code> closes the stream.
             </li>
             <li>
-              <code className="text-[13px] font-mono text-[var(--accent)]">event: error</code> with <code className="text-[13px] font-mono text-[var(--text)]">{`{"code", "message"}`}</code> reports a failure after streaming has started, and is followed by <code className="text-[13px] font-mono text-[var(--text)]">event: done</code>. Failures before the first chunk are returned as a normal JSON error (see <a href="#errors" className="text-[var(--accent)] hover:underline">Errors &amp; Limits</a>).
+              <code className="text-[13px] font-mono text-[var(--accent)]">event: error</code> with <code className="text-[13px] font-mono text-[var(--text)]">{`{"code", "message"}`}</code> reports a failure after the stream has opened, and is followed by <code className="text-[13px] font-mono text-[var(--text)]">event: done</code>. Failures before the stream opens are returned as a normal JSON error (see <a href="#errors" className="text-[var(--accent)] hover:underline">Errors &amp; Limits</a>).
             </li>
           </ul>
+          <p className="text-[var(--text-2)] leading-relaxed">
+            While a model thinks, keepalives are sent: once the provider has started responding, 15 seconds without visible output opens the stream, and a keepalive follows every 15 seconds. This applies to Model Stream and the <code className="text-[13px] font-mono text-[var(--text)]">/v1</code> inference routes. A failure after that arrives as an error event inside a <code className="text-[13px] font-mono text-[var(--text)]">200</code> stream. Nothing is sent while Basktre can still move to another key or fallback model (up to 60 seconds per attempt, and attempts run one after another). See <Link href="/docs/interrupted-streams" className="text-[var(--accent)] hover:underline">Interrupted streams</Link> for billing.
+          </p>
           <div className="bg-[var(--ink)] rounded-[var(--radius-lg)] p-5 font-mono text-sm overflow-x-auto">
             <div className="flex items-center gap-2 mb-3 border-b border-white/10 pb-3">
               <span className="text-white/60 text-[13px]">Error Event Example</span>
@@ -656,10 +812,10 @@ export default function DocsContent() {
               <span className="text-[var(--text)] font-medium">Conversations.</span> Once auto routing picks a model, the same conversation keeps that model on later turns. Basktre identifies the conversation by <code className="text-[13px] font-mono text-[var(--text)]">session_id</code>, then the <code className="text-[13px] font-mono text-[var(--text)]">x-session-id</code> header, then <code className="text-[13px] font-mono text-[var(--text)]">prompt_cache_key</code>, and otherwise from the messages themselves. The choice expires after a period of inactivity (60 minutes by default).
             </li>
             <li>
-              <span className="text-[var(--text)] font-medium">Fallbacks.</span> If your workspace has a fallback rule for the requested model and that model fails before streaming starts, Basktre tries the rule&apos;s fallback models in order. The <code className="text-[13px] font-mono text-[var(--text)]">X-Basktre-Served-Model</code> response header names the model that answered, and <code className="text-[13px] font-mono text-[var(--text)]">X-Basktre-Fallback-From</code> is added when a fallback answered; the first chunk repeats both as served_model and fallback_from. Send <code className="text-[13px] font-mono text-[var(--text)]">{`"fallback": { "enabled": false }`}</code> to skip the rule for one request. Set rules under Settings in the dashboard: up to 3 fallbacks per model, and a model cannot be its own fallback.
+              <span className="text-[var(--text)] font-medium">Fallbacks.</span> If your workspace has a fallback rule for the requested model and that model fails before it produces output, Basktre tries the rule&apos;s fallback models in order. The <code className="text-[13px] font-mono text-[var(--text)]">X-Basktre-Served-Model</code> response header names the model that answered, and <code className="text-[13px] font-mono text-[var(--text)]">X-Basktre-Fallback-From</code> is added when a fallback answered; the first chunk repeats both as served_model and fallback_from. Send <code className="text-[13px] font-mono text-[var(--text)]">{`"fallback": { "enabled": false }`}</code> to skip the rule for one request. Set rules under Settings in the dashboard: up to 3 fallbacks per model, and a model cannot be its own fallback.
             </li>
             <li>
-              <span className="text-[var(--text)] font-medium">BYOK keys.</span> When a BYOK workspace has several keys for a provider, a provider-side failure on one key before streaming starts (bad key, rate limit, outage) moves the request to the next key, before any fallback model is tried.
+              <span className="text-[var(--text)] font-medium">BYOK keys.</span> When a BYOK workspace has several keys for a provider, a provider-side failure on one key before the model produces output (bad key, rate limit, outage) moves the request to the next key, before any fallback model is tried.
             </li>
           </ul>
         </section>
@@ -668,13 +824,21 @@ export default function DocsContent() {
         <section id="errors" className="space-y-4">
           <h2 className="text-2xl font-semibold text-[var(--text)]">Errors &amp; Limits</h2>
           <p className="text-[var(--text-2)] leading-relaxed">
-            Errors return a non-2xx status with a JSON body. <code className="text-[13px] font-mono text-[var(--text)]">error.code</code> is stable and safe to branch on; <code className="text-[13px] font-mono text-[var(--text)]">error.message</code> is for people. Include the <code className="text-[13px] font-mono text-[var(--text)]">request_id</code> when you contact support.
+            Errors raised before the stream opens return a non-2xx HTTP status with a JSON body formatted for the route family. Native routes (<code className="text-[13px] font-mono text-[var(--text)]">/api/v1/*</code>) return <code className="text-[13px] font-mono text-[var(--text)]">error.code</code> and <code className="text-[13px] font-mono text-[var(--text)]">request_id</code>; OpenAI and Responses routes (<code className="text-[13px] font-mono text-[var(--text)]">/v1/chat/completions</code>, <code className="text-[13px] font-mono text-[var(--text)]">/v1/responses</code>, <code className="text-[13px] font-mono text-[var(--text)]">/v1/models*</code>) return <code className="text-[13px] font-mono text-[var(--text)]">error.type</code>, <code className="text-[13px] font-mono text-[var(--text)]">error.message</code>, <code className="text-[13px] font-mono text-[var(--text)]">error.param</code>, and <code className="text-[13px] font-mono text-[var(--text)]">error.code</code>; Anthropic routes (<code className="text-[13px] font-mono text-[var(--text)]">/v1/messages*</code>) return Anthropic&apos;s <code className="text-[13px] font-mono text-[var(--text)]">{`{"type":"error","error":{"type","message"},"request_id"}`}</code> envelope. Provider key, billing, and upstream 5xx messages are sanitized before reaching the caller.
           </p>
-          <div className="bg-[var(--ink)] rounded-[var(--radius-lg)] p-5 font-mono text-sm overflow-x-auto">
-            <div className="flex items-center gap-2 mb-3 border-b border-white/10 pb-3">
-              <span className="text-white/60 text-[13px]">Error Example</span>
+          <div className="grid gap-4 lg:grid-cols-3">
+            <div className="bg-[var(--ink)] rounded-[var(--radius-lg)] p-4 font-mono text-xs overflow-x-auto">
+              <div className="mb-2 border-b border-white/10 pb-2 text-white/60">Native (/api/v1/*)</div>
+              <pre className="text-[#cfc4fb] leading-relaxed whitespace-pre">{JSON.stringify(ERROR_EXAMPLE, null, 2)}</pre>
             </div>
-            <pre className="text-[13px] text-[#cfc4fb] leading-relaxed whitespace-pre">{JSON.stringify(ERROR_EXAMPLE, null, 2)}</pre>
+            <div className="bg-[var(--ink)] rounded-[var(--radius-lg)] p-4 font-mono text-xs overflow-x-auto">
+              <div className="mb-2 border-b border-white/10 pb-2 text-white/60">OpenAI &amp; Responses (/v1/*)</div>
+              <pre className="text-[#cfc4fb] leading-relaxed whitespace-pre">{JSON.stringify(OPENAI_ERROR_EXAMPLE, null, 2)}</pre>
+            </div>
+            <div className="bg-[var(--ink)] rounded-[var(--radius-lg)] p-4 font-mono text-xs overflow-x-auto">
+              <div className="mb-2 border-b border-white/10 pb-2 text-white/60">Anthropic (/v1/messages*)</div>
+              <pre className="text-[#cfc4fb] leading-relaxed whitespace-pre">{JSON.stringify(ANTHROPIC_ERROR_EXAMPLE, null, 2)}</pre>
+            </div>
           </div>
           <div className="overflow-x-auto rounded-xl border border-[var(--border)]">
             <table className="w-full text-left text-[14px]">
@@ -697,7 +861,7 @@ export default function DocsContent() {
             </table>
           </div>
           <p className="text-[var(--text-2)] leading-relaxed">
-            Default limits on the model endpoints: request bodies up to 4 MiB; the first chunk must arrive within 120 seconds, later chunks no more than 60 seconds apart, and a whole request may run for up to 5 minutes. Rate limits apply per client IP and endpoint; every response carries <code className="text-[13px] font-mono text-[var(--text)]">RateLimit-Limit</code>, <code className="text-[13px] font-mono text-[var(--text)]">RateLimit-Remaining</code> and <code className="text-[13px] font-mono text-[var(--text)]">RateLimit-Reset</code> headers.
+            Default limits: request bodies up to <strong className="text-[var(--text)]">16 MiB</strong> (<code className="text-[13px] font-mono text-[var(--text)]">16,777,216</code> bytes; larger requests return <code className="text-[13px] font-mono text-[var(--text)]">413</code>); first visible event within <strong className="text-[var(--text)]">120 seconds</strong> (<strong className="text-[var(--text)]">60 seconds</strong> on non-final fallback attempts); idle gap between events up to <strong className="text-[var(--text)]">60 seconds</strong>, with keepalives every <strong className="text-[var(--text)]">15 seconds</strong>; total request timeout <strong className="text-[var(--text)]">900 seconds (15 minutes)</strong>. See <Link href="/docs/rate-limits" className="text-[var(--accent)] hover:underline">Rate limits</Link> for per-IP, per-minute, concurrent stream, and monthly token limits.
           </p>
         </section>
 

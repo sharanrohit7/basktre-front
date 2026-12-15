@@ -48,12 +48,12 @@ export function providerBrand(tag: string): string {
 
 export function estimateCost(provider: Provider, inputTokens: number, outputTokens: number, requests: number) {
   const usageCost = ((inputTokens / 1_000_000) * provider.input_cost_per_1m + (outputTokens / 1_000_000) * provider.output_cost_per_1m) * requests;
-  const total = usageCost / 0.96;
-  const topUpFee = total - usageCost;
+  const topUpFee = usageCost * 0.04;
+  const total = usageCost + topUpFee;
   return { usageCost, topUpFee, total };
 }
 
-const FEATURED_MODEL_FAMILIES = ["gpt-5", "gpt-4o", "claude-sonnet", "claude-haiku", "gemini", "deepseek", "llama", "qwen"];
+const FEATURED_MODEL_FAMILIES = ["gpt-6", "gpt-5", "gpt-4o", "claude-sonnet", "claude-haiku", "deepseek"];
 
 export function selectFeaturedProviders(providers: Provider[], limit = 10): Provider[] {
   const selected: Provider[] = [];

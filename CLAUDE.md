@@ -49,7 +49,7 @@ Single `request<T>()` helper; every authenticated function takes the bearer `tok
 - `app/sitemap.ts`, `robots.ts`, `opengraph-image.tsx`, `icon.tsx`, `apple-icon.tsx` — update the sitemap when adding public pages.
 
 ### Shared logic
-- `lib/pricing.ts` — isomorphic: validates/normalizes the `/providers` payload (`normalizeProviders`), price formatting, cost estimation (`estimateCost`: total = usage / 0.96, i.e. the 4% fee is taken from the amount topped up, not added on top of usage), brand detection from model tags.
+- `lib/pricing.ts` — isomorphic: validates/normalizes the `/providers` payload (`normalizeProviders`), price formatting, cost estimation (`estimateCost`: total = usage * 1.04, i.e. the 4% fee is added on top of the credit bought), brand detection from model tags.
 - `types/index.ts` — all API request/response types.
 
 ## Styling

@@ -1,9 +1,9 @@
 const facts = [
-  ["Models", "GPT, Claude, Gemini, Llama, DeepSeek, Qwen and more, with live availability on the models page"],
+  ["Models", "OpenAI GPT, Anthropic Claude and DeepSeek, with live availability on the models page"],
   ["Compatibility", "OpenAI Chat Completions and Anthropic Messages formats"],
   ["Routing", "Automatic cost-aware routing, pinned models, and up to 3 fallbacks per model"],
   ["Data", "Prompt and response content is never stored"],
-  ["Pricing", "Listed model prices with no markup, and a 4% fee on wallet top-ups"],
+  ["Pricing", "Listed model prices with no markup, and a 4% fee added on top when you add funds"],
   ["Company", "Operated by Microstack Labs"]
 ];
 

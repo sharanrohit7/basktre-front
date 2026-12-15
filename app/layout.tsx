@@ -13,7 +13,7 @@ const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", displ
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: { default: "Basktre — Intelligent LLM Router & Unified AI API Gateway", template: "%s | Basktre" },
-  description: "Access GPT, Claude, Gemini, Llama, DeepSeek and more through one API. Basktre automatically routes requests to cost-effective models with zero prompt or response logging.",
+  description: "Access OpenAI GPT, Anthropic Claude and DeepSeek through one API. Basktre automatically routes requests to cost-effective models with zero prompt or response logging.",
   keywords: ["LLM router", "unified LLM API", "AI API gateway", "LLM API pricing", "OpenRouter alternative"],
   alternates: { canonical: "/" },
   openGraph: {
