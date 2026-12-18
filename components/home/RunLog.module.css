@@ -1,0 +1,167 @@
+.log {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-sunken);
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  padding: 14px 20px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.total {
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+
+.steps {
+  padding: 10px 0;
+}
+
+.step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 18px 1fr auto;
+  gap: 14px;
+  padding: 11px 20px;
+  animation: stepIn 0.4s ease-out both;
+}
+
+/* Thread joining the steps */
+.step::before {
+  content: "";
+  position: absolute;
+  left: 28px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--border);
+}
+
+.step:first-child::before {
+  top: 20px;
+}
+
+.step:last-child::before {
+  bottom: calc(100% - 20px);
+}
+
+@keyframes stepIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.marker {
+  position: relative;
+  z-index: 1;
+  width: 12px;
+  height: 12px;
+  margin: 5px 0 0 3px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--text-3);
+}
+
+.tool .marker {
+  border-radius: 3px;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.fallback .marker {
+  background: var(--warn);
+  border-color: var(--warn);
+}
+
+.done .marker {
+  background: var(--success);
+  border-color: var(--success);
+}
+
+.stepHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.kind {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-3);
+}
+
+.title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.request .title,
+.fallback .title {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.tool .kind,
+.tool .title {
+  color: var(--accent);
+}
+
+.tool .title {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.fallback .kind {
+  color: var(--warn);
+}
+
+.detail,
+.args {
+  margin-top: 3px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.args {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.meta {
+  display: grid;
+  justify-items: end;
+  align-content: start;
+  gap: 2px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.cost {
+  color: var(--text);
+}
+
+.foot {
+  padding: 12px 20px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 13px;
+  color: var(--text-3);
+}

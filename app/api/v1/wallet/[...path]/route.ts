@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { buildUpstreamUrl } from "@/lib/server/upstream";
 
+export const dynamic = "force-dynamic";
+
 async function proxy(request: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
   const { path } = await params;
   const pathString = path.join("/");
@@ -42,6 +44,3 @@ async function proxy(request: NextRequest, { params }: { params: Promise<{ path:
 }
 
 export const GET = proxy;
-export const POST = proxy;
-export const PUT = proxy;
-export const DELETE = proxy;

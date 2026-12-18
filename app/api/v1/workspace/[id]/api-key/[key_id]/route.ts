@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * Proxies requests to /api/v1/workspace/:id/api-key/:key_id
- * Supports PUT (update) and DELETE (revoke/soft-delete) operations.
+ * Supports DELETE (revoke/soft-delete) operations.
  */
 async function proxy(
   request: NextRequest,
@@ -53,5 +53,4 @@ async function proxy(
   }
 }
 
-export const PUT = proxy;
 export const DELETE = proxy;

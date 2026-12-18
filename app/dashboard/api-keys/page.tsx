@@ -1,11 +1,13 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useAuth } from "@/lib/auth";
-import { getApiKeys, revokeApiKey } from "@/lib/api";
+import { getApiKeys, revokeApiKey, formatMutationError } from "@/lib/api";
 import type { ApiKey } from "@/types";
 import ApiKeyTable from "@/components/dashboard/ApiKeyTable";
+import KeyUsageModal from "@/components/dashboard/KeyUsageModal";
 import CreateApiKeyModal from "@/components/dashboard/CreateApiKeyModal";
+import CreateWorkspaceModal from "@/components/dashboard/CreateWorkspaceModal";
 import EmptyState from "@/components/dashboard/EmptyState";
 
 export default function ApiKeysPage() {
@@ -14,35 +16,54 @@ export default function ApiKeysPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
+  const [showCreateWs, setShowCreateWs] = useState(false);
+  const [usageKey, setUsageKey] = useState<ApiKey | null>(null);
+
+  const activeWsIdRef = useRef<number | undefined>(activeWorkspace?.id);
+  activeWsIdRef.current = activeWorkspace?.id;
 
   const fetchKeys = useCallback(async () => {
     if (!activeWorkspace || !token) return;
+    const wsId = activeWorkspace.id;
     setLoading(true);
     setError(null);
     try {
-      const res = await getApiKeys(token, activeWorkspace.id);
-      // Filter out soft-deleted keys
-      const activeKeys = (res.data?.api_keys ?? []).filter((k) => k.status !== "deleted");
-      setKeys(activeKeys);
-    } catch (e: any) {
-      setError(e.message || "Failed to load API keys");
+      const res = await getApiKeys(token, wsId);
+      if (activeWsIdRef.current !== wsId) return;
+      // Revoked keys are not returned; paused (inactive) keys are listed.
+      setKeys(res.data?.api_keys ?? []);
+    } catch (e: unknown) {
+      if (activeWsIdRef.current !== wsId) return;
+      setError(formatMutationError(e, "Failed to load API keys"));
     } finally {
+      if (activeWsIdRef.current !== wsId) return;
       setLoading(false);
     }
   }, [activeWorkspace, token]);
 
   useEffect(() => {
+    setKeys([]);
+    setError(null);
+    setUsageKey(null);
+  }, [activeWorkspace?.id]);
+
+  useEffect(() => {
     fetchKeys();
   }, [fetchKeys]);
 
-  async function handleRevoke(keyId: number) {
-    if (!activeWorkspace || !token) return;
+  async function handleRevoke(keyId: number): Promise<boolean> {
+    if (!activeWorkspace || !token) return false;
+    const wsId = activeWorkspace.id;
     try {
-      await revokeApiKey(token, activeWorkspace.id, keyId);
-      // Remove from local state
+      await revokeApiKey(token, wsId, keyId);
+      if (activeWsIdRef.current !== wsId) return false;
+      // Revoked keys are deleted server-side; drop it from the list.
       setKeys((prev) => prev.filter((k) => k.id !== keyId));
-    } catch (e: any) {
-      setError(e.message || "Failed to revoke key");
+      return true;
+    } catch (e: unknown) {
+      if (activeWsIdRef.current !== wsId) return false;
+      setError(formatMutationError(e, "Failed to revoke key"));
+      return false;
     }
   }
 
@@ -55,12 +76,12 @@ export default function ApiKeysPage() {
     return (
       <>
         <div style={{ marginBottom: 32 }}>
-          <h1 style={{ fontSize: 20, fontWeight: 600, marginBottom: 4 }}>API Keys</h1>
-          <p style={{ fontSize: 13, color: "var(--text-3)" }}>Manage your API keys</p>
+          <h1 className="font-display" style={{ fontSize: 28, lineHeight: 1.1, marginBottom: 6 }}>Gateway keys</h1>
+          <p style={{ fontSize: 13, color: "var(--text-3)" }}>Basktre API keys your apps use to call the gateway</p>
         </div>
         <EmptyState
           headline="No workspace selected"
-          subtext="Create or select a workspace from the sidebar to manage API keys."
+          subtext="Create or select a workspace from the sidebar to manage gateway keys."
           icon={
             <div
               style={{
@@ -87,7 +108,19 @@ export default function ApiKeysPage() {
               </svg>
             </div>
           }
+          action={
+            <button
+              onClick={() => setShowCreateWs(true)}
+              className="btn-accent"
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              </svg>
+              Create a workspace
+            </button>
+          }
         />
+        <CreateWorkspaceModal open={showCreateWs} onClose={() => setShowCreateWs(false)} />
       </>
     );
   }
@@ -104,9 +137,11 @@ export default function ApiKeysPage() {
         }}
       >
         <div>
-          <h1 style={{ fontSize: 20, fontWeight: 600, marginBottom: 4 }}>API Keys</h1>
+          <h1 className="font-display" style={{ fontSize: 28, lineHeight: 1.1, marginBottom: 6 }}>Gateway keys</h1>
           <p style={{ fontSize: 13, color: "var(--text-3)" }}>
-            Manage API keys for <strong>{activeWorkspace.name}</strong>
+            Basktre API keys for <strong>{activeWorkspace.name}</strong>. Send one in the <code>api-key</code> header
+            (or as <code>Authorization: Bearer</code> on the OpenAI and Anthropic routes).
+            {activeWorkspace.inference_mode === "byok" && " Your OpenAI, Anthropic and DeepSeek keys live under Provider Keys."}
           </p>
         </div>
         <button onClick={() => setShowCreate(true)} className="btn-accent" style={{ fontSize: 13 }}>
@@ -127,7 +162,7 @@ export default function ApiKeysPage() {
             borderRadius: "var(--radius-sm)",
             fontSize: 13,
             marginBottom: 24,
-            border: "1px solid rgba(220, 38, 38, 0.2)",
+            border: "1px solid var(--danger-border)",
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center"
@@ -139,7 +174,7 @@ export default function ApiKeysPage() {
             style={{
               padding: "4px 10px",
               borderRadius: "var(--radius-sm)",
-              border: "1px solid rgba(220, 38, 38, 0.3)",
+              border: "1px solid var(--danger)",
               background: "transparent",
               color: "var(--danger)",
               fontSize: 12,
@@ -166,11 +201,11 @@ export default function ApiKeysPage() {
           ))}
         </div>
       ) : keys.length > 0 ? (
-        <ApiKeyTable keys={keys} onRevoke={handleRevoke} />
+        <ApiKeyTable keys={keys} onRevoke={handleRevoke} onShowUsage={setUsageKey} />
       ) : (
         <EmptyState
-          headline="No API keys yet"
-          subtext="Generate your first API key to start making requests through Basktre."
+          headline="No gateway keys yet"
+          subtext="Generate your first Basktre API key to start making requests through the gateway."
           icon={
             <div
               style={{
@@ -208,7 +243,19 @@ export default function ApiKeysPage() {
         />
       )}
 
-      <CreateApiKeyModal open={showCreate} onClose={() => setShowCreate(false)} onKeyCreated={handleKeyCreated} />
+      <CreateApiKeyModal key={activeWorkspace.id} open={showCreate} onClose={() => setShowCreate(false)} onKeyCreated={handleKeyCreated} />
+      <CreateWorkspaceModal open={showCreateWs} onClose={() => setShowCreateWs(false)} />
+      {usageKey && token && (
+        <KeyUsageModal
+          open
+          onClose={() => setUsageKey(null)}
+          token={token}
+          workspaceId={activeWorkspace.id}
+          keyType="api_key"
+          keyId={usageKey.id}
+          keyLabel={`${usageKey.key_name} (${usageKey.prefix}…)`}
+        />
+      )}
     </>
   );
 }

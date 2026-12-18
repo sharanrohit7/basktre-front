@@ -1,20 +1,16 @@
-export interface WaitlistRequest {
-  email: string;
-}
+// ─── Status ──────────────────────────────────────────
 
-export interface WaitlistResponse {
-  message: string;
-}
+/**
+ * Lifecycle status of users, workspaces, memberships and API keys. Mirrors
+ * the router's constants.Status. A deleted row (revoked key, deleted
+ * workspace) is inactive and is no longer returned by the API.
+ */
+export const RecordStatus = {
+  Active: "active",
+  Inactive: "inactive"
+} as const;
 
-export interface FAQItem {
-  question: string;
-  answer: string;
-}
-
-export interface NavLink {
-  label: string;
-  href: string;
-}
+export type RecordStatus = (typeof RecordStatus)[keyof typeof RecordStatus];
 
 // ─── Auth ────────────────────────────────────────────
 
@@ -23,7 +19,7 @@ export interface User {
   email: string;
   name: string;
   google_id: string;
-  status: string;
+  status: RecordStatus;
 }
 
 export interface GoogleLoginResponse {
@@ -41,18 +37,14 @@ export interface AuthState {
 
 // ─── Workspace ───────────────────────────────────────
 
-export interface CreateWorkspaceRequest {
-  workspace_code: string;
-  workspace_name: string;
-  inference_mode: "managed" | "byok";
-}
+export type InferenceMode = "managed" | "byok";
 
 export interface Workspace {
   id: number;
   workspace_code: string;
   name: string;
-  status: string;
-  inference_mode: "managed" | "byok";
+  status: RecordStatus;
+  inference_mode?: InferenceMode;
 }
 
 export interface CreateWorkspaceResponse {
@@ -63,10 +55,14 @@ export interface CreateWorkspaceResponse {
 }
 
 export interface BYOKCredential {
+  credential_id: number;
   provider: string;
   name?: string;
   key_suffix: string;
+  /** 1 is tried first; inference falls through the provider's keys in order. */
+  priority: number;
   is_active: boolean;
+  created_at?: string;
 }
 
 export interface BYOKCredentialsResponse {
@@ -83,11 +79,104 @@ export interface BYOKCredentialResponse {
   };
 }
 
-// ─── API Keys ────────────────────────────────────────
-
-export interface CreateApiKeyRequest {
-  name: string;
+export interface ReorderBYOKCredentialsResponse {
+  success: boolean;
+  data: {
+    credentials: BYOKCredential[];
+  };
 }
+
+// ─── Workspace models (GET /workspace/:id/models) ────
+
+export interface WorkspaceModel {
+  tag: string;
+  name: string;
+  provider: string;
+  type: string;
+  available: boolean;
+  unavailable_reason?: string;
+}
+
+export interface ProviderModels {
+  provider: string;
+  models: WorkspaceModel[];
+}
+
+export interface WorkspaceModelsResponse {
+  success: boolean;
+  data: {
+    inference_mode: InferenceMode;
+    providers: ProviderModels[];
+  };
+}
+
+// ─── Navigation (GET /workspace/:id/navigation) ──────
+
+export interface NavigationItem {
+  key: string;
+  label: string;
+  href: string;
+  icon: string;
+  section: string;
+  sort_order: number;
+}
+
+export interface NavigationResponse {
+  success: boolean;
+  data: {
+    workspace_id: number;
+    inference_mode: InferenceMode;
+    role: string;
+    items: NavigationItem[];
+  };
+}
+
+export interface WorkspaceFallback {
+  primary_model: string;
+  fallback_models: string[];
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface WorkspaceFallbacksResponse {
+  success: boolean;
+  data: {
+    fallbacks: WorkspaceFallback[];
+  };
+}
+
+export interface PutFallbackRequest {
+  fallback_models: string[];
+  is_active?: boolean;
+}
+
+export interface PutFallbackResponse {
+  success: boolean;
+  data: {
+    fallback: WorkspaceFallback;
+    warnings?: string[];
+  };
+}
+
+export interface ProviderModelOption {
+  id: string;
+  name: string;
+  provider?: string;
+  context_limit?: number;
+  type?: string;
+  is_tools_supported?: boolean;
+}
+
+export interface ModelsByProvidersResponse {
+  success: boolean;
+  data: {
+    provider_tags: string[];
+    models: ProviderModelOption[];
+  };
+}
+
+// ─── API Keys ────────────────────────────────────────
 
 export interface ApiKeyResponse {
   success: boolean;
@@ -101,9 +190,9 @@ export interface ApiKey {
   workspace_id: number;
   key_name: string;
   prefix: string;
-  status: string;
+  status: RecordStatus;
+  last_used_at?: string | null;
   created_at: string;
-  updated_at: string;
 }
 
 export interface ApiKeyListResponse {
@@ -125,6 +214,8 @@ export interface Provider {
   tag: string;
   input_cost_per_1m: number;
   output_cost_per_1m: number;
+  is_tools_supported?: boolean;
+  capabilities?: Record<string, unknown>;
 }
 
 export interface ProvidersResponse {
@@ -175,12 +266,42 @@ export interface WorkspaceWallet {
 
 export interface WalletTransaction {
   id: number;
-  wallet_id: number;
+  wallet_id?: number;
   amount: number;
   transaction_type: string;
+  reference_type?: string;
   reference_id: string;
-  description: string;
+  balance_before?: number | null;
+  balance_after?: number | null;
+  description?: string;
   created_at: string;
+}
+
+// ─── Per-key usage (GET /dashboard/workspace/:id/usage/by-key) ─
+
+export type UsageKeyType = "api_key" | "byok_credential";
+
+export interface KeyUsageTotals {
+  requests: number;
+  success_requests: number;
+  error_requests: number;
+  prompt_tokens: number;
+  completion_tokens: number;
+  total_tokens: number;
+  total_cost: number;
+  avg_latency_ms: number;
+  last_used_at: string | null;
+}
+
+export interface KeyUsageResponse {
+  success: boolean;
+  data: {
+    key_type: UsageKeyType;
+    key_id: number;
+    days: number;
+    totals: KeyUsageTotals;
+    daily: DailyUsage[];
+  };
 }
 
 export interface WorkspaceListResponse {
@@ -218,17 +339,104 @@ export interface TransactionsResponse {
   };
 }
 
-export interface ModelInfo {
-  id: string;
-  name: string;
-  context_limit?: number;
-  type?: string;
+// ─── Billing (INR top-ups) ───────────────────────────
+
+export interface FxRate {
+  base_currency: "USD";
+  quote_currency: "INR";
+  /** INR per USD before spread, decimal string e.g. "85.000000". */
+  rate: string;
+  /** Spread in basis points; 200 = 2%. */
+  spread_bps: number;
+  /** INR per USD after spread, e.g. "86.700000". Use this for "≈ ₹" display. */
+  effective_rate: string;
+  /** ISO time. */
+  as_of: string;
 }
 
-export interface GetModelsResponse {
+export interface FxRateResponse {
   success: boolean;
   data: {
-    provider: string;
-    models: ModelInfo[];
+    fx_rate: FxRate | null;
+  };
+}
+
+export interface BillingDefaults {
+  phone?: string;
+  billing_name?: string;
+  billing_state_code?: string;
+  gstin?: string;
+}
+
+export interface TopupQuote {
+  currency: "INR";
+  amount_inr: number;
+  /** Rupees as decimal strings, e.g. "1000.00". */
+  credit_amount: string;
+  platform_fee: string;
+  platform_fee_bps?: number;
+  taxable_amount: string;
+  gst_amount: string;
+  total_amount: string;
+  gst_rate_bps: number;
+  fx_rate: string;
+  fx_spread_bps: number;
+  effective_rate: string;
+  /** USD credited to the wallet, e.g. "11.534025". */
+  credit_usd: string;
+  rate_as_of: string;
+  min_amount_inr: number;
+  max_amount_inr: number;
+  billing_defaults: BillingDefaults;
+}
+
+export interface TopupQuoteResponse {
+  success: boolean;
+  data: {
+    quote: TopupQuote;
+  };
+}
+
+export interface CreateTopupRequest {
+  amount_inr: number;
+  phone?: string;
+  billing_name: string;
+  billing_state_code: string;
+  gstin?: string;
+}
+
+export type TopupStatus = "pending" | "credited" | "expired" | "failed" | "review";
+
+export interface Topup {
+  order_id: string;
+  status: TopupStatus;
+  currency: string;
+  credit_amount: string;
+  platform_fee: string;
+  taxable_amount: string;
+  gst_amount: string;
+  total_amount: string;
+  fx_rate: string;
+  fx_spread_bps: number;
+  credit_usd: string;
+  expires_at: string;
+  created_at: string;
+  paid_at?: string;
+  credited_at?: string;
+}
+
+export interface CreateTopupResponse {
+  success: boolean;
+  data: {
+    topup: Topup;
+    payment_session_id: string;
+    mode: "sandbox" | "production";
+  };
+}
+
+export interface TopupResponse {
+  success: boolean;
+  data: {
+    topup: Topup;
   };
 }
