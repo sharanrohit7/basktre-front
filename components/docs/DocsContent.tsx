@@ -527,7 +527,7 @@ data: {"type":"message_stop"}`
 ];
 
 const ERROR_CODES = [
-  { status: "400", codes: "BAD_REQUEST, VALIDATION_ERROR, INVALID_JSON, MISSING_FIELD, TOOLS_NOT_SUPPORTED (plus MODEL_NOT_SUPPORTED on /v1/*)", meaning: "Malformed JSON, missing required field (such as stream: true or anthropic-version), unsupported capability (e.g. json_schema on Anthropic/DeepSeek), or unsupported model on /v1/*. On /v1/*, a prompt over the model context window is also a 400 (code context_length_exceeded)." },
+  { status: "400", codes: "BAD_REQUEST, VALIDATION_ERROR, INVALID_JSON, MISSING_REQUIRED_FIELD, TOOLS_NOT_SUPPORTED (plus MODEL_PROVIDER_NOT_SUPPORTED on /v1/*)", meaning: "Malformed JSON, missing required field (such as stream: true or anthropic-version), unsupported capability (e.g. json_schema on Anthropic/DeepSeek), or unsupported model on /v1/*. On /v1/*, a prompt over the model context window is also a 400 (code context_length_exceeded)." },
   { status: "401", codes: "UNAUTHORIZED, INVALID_CREDENTIALS (native)", meaning: "Missing, invalid, or revoked Basktre workspace key, or (on native /api/v1/*) invalid credentials. On /v1/*, provider key failures map to 502 instead of 401." },
   { status: "402", codes: "INSUFFICIENT_FUNDS", meaning: "Managed workspace wallet balance is too low for the request hold. Returned as type \"insufficient_quota\" on /v1 OpenAI/Responses and \"billing_error\" on /v1/messages." },
   { status: "403", codes: "FORBIDDEN, CONTENT_FILTER", meaning: "API key or workspace is inactive, or the request was blocked by a content safety filter." },
@@ -538,7 +538,7 @@ const ERROR_CODES = [
   { status: "422", codes: "CONTEXT_LENGTH_EXCEEDED, UNPROCESSABLE_ENTITY", meaning: "Prompt exceeds the model context window (native routes), or a managed model lacks required pricing tariffs." },
   { status: "429", codes: "RATE_LIMIT_EXCEEDED", meaning: "Gateway IP limit, workspace RPM limit, workspace concurrent stream cap, workspace monthly token limit, or upstream rate limit. Includes Retry-After and returns protocol-shaped JSON." },
   { status: "502", codes: "PROVIDER_STREAM_ERROR, PROVIDER_AUTH_ERROR, PROVIDER_BILLING_ERROR, PROVIDER_MODEL_NOT_FOUND, EXTERNAL_API_ERROR (plus INVALID_CREDENTIALS on /v1/*)", meaning: "Upstream provider failure, provider stream termination, or sanitized provider credential/billing failure." },
-  { status: "503", codes: "SERVICE_UNAVAILABLE, MODEL_NOT_SUPPORTED (native)", meaning: "The service is at capacity (includes Retry-After), or unsupported model on native routes." },
+  { status: "503", codes: "SERVICE_UNAVAILABLE, MODEL_PROVIDER_NOT_SUPPORTED (native)", meaning: "The service is at capacity (includes Retry-After), or unsupported model on native routes." },
   { status: "504", codes: "PROVIDER_STREAM_TIMEOUT", meaning: "Upstream provider failed to deliver its first event or went silent past the idle deadline." }
 ];
 
