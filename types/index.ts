@@ -17,9 +17,10 @@ export type RecordStatus = (typeof RecordStatus)[keyof typeof RecordStatus];
 export interface User {
   id: number;
   email: string;
-  name: string;
-  google_id: string;
+  name: string | null;
+  google_id: string | null;
   status: RecordStatus;
+  email_verified_at?: string | null;
 }
 
 export interface GoogleLoginResponse {
@@ -29,9 +30,28 @@ export interface GoogleLoginResponse {
   };
 }
 
+export interface SendEmailOTPResponse {
+  success: boolean;
+  data: {
+    expires_in_seconds: number;
+    resend_after_seconds: number;
+  };
+}
+
+export interface VerifyEmailOTPResponse {
+  success: boolean;
+  data: {
+    user: User;
+    is_new_user: boolean;
+    token: string;
+    token_type: "Bearer";
+    expires_at: string;
+  };
+}
+
 export interface AuthState {
   user: User | null;
-  token: string | null; // Google ID token for authenticated requests
+  token: string | null; // Google ID token or gateway-issued session JWT
   isAuthenticated: boolean;
 }
 

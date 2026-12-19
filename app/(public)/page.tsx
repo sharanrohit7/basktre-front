@@ -7,7 +7,7 @@ import ProviderShowcase from "@/components/home/ProviderShowcase";
 import ReceiptSection from "@/components/home/ReceiptSection";
 import RoutingSection from "@/components/home/RoutingSection";
 import SignUpOffer from "@/components/home/SignUpOffer";
-import GoogleSignInButton from "@/components/ui/GoogleSignInButton";
+import AuthButtons from "@/components/auth/AuthButtons";
 import { getProviders } from "@/lib/server/pricing";
 import { selectFeaturedProviders } from "@/lib/pricing";
 
@@ -62,7 +62,7 @@ export default async function HomePage() {
             </p>
           </div>
           <div className="flex flex-col gap-4">
-            <GoogleSignInButton />
+            <AuthButtons variant="dark" />
             <Link href="/docs" className="text-[15px] text-white/75 underline-offset-4 hover:text-white hover:underline">
               Read the quick start in the docs
             </Link>

@@ -48,6 +48,7 @@ interface AuthContextValue extends AuthState {
   activeWorkspace: Workspace | null;
   isLoading: boolean;
   login: (googleIdToken: string) => Promise<User>;
+  loginWithSession: (authToken: string, userData: User) => Promise<User>;
   logout: () => void;
   addWorkspace: (ws: Workspace) => void;
   updateWorkspaceInState: (ws: Workspace) => void;
@@ -156,23 +157,30 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => { cancelled = true; };
   }, [fetchWorkspaces]);
 
+  const applySession = useCallback(
+    async (authToken: string, userData: User) => {
+      setUser(userData);
+      setToken(authToken);
+      localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(userData));
+      localStorage.setItem(STORAGE_KEY_TOKEN, authToken);
+      await fetchWorkspaces(authToken, userData.id);
+      return userData;
+    },
+    [fetchWorkspaces]
+  );
+
   const login = useCallback(
     async (googleIdToken: string) => {
       // The backend derives identity exclusively from the verified Google ID token.
       const response = await googleLogin(googleIdToken);
-
-      const userData = response.data.user;
-      setUser(userData);
-      setToken(googleIdToken);
-
-      localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(userData));
-      localStorage.setItem(STORAGE_KEY_TOKEN, googleIdToken);
-
-      // Fetch workspaces from the API after login
-      await fetchWorkspaces(googleIdToken, userData.id);
-      return userData;
+      return applySession(googleIdToken, response.data.user);
     },
-    [fetchWorkspaces]
+    [applySession]
+  );
+
+  const loginWithSession = useCallback(
+    async (authToken: string, userData: User) => applySession(authToken, userData),
+    [applySession]
   );
 
   // There is no server session or refresh token to revoke: the browser holds
@@ -267,6 +275,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       activeWorkspace,
       isLoading,
       login,
+      loginWithSession,
       logout,
       addWorkspace,
       updateWorkspaceInState,
@@ -281,6 +290,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       activeWorkspace,
       isLoading,
       login,
+      loginWithSession,
       logout,
       addWorkspace,
       updateWorkspaceInState,

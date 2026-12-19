@@ -1,4 +1,4 @@
-import GoogleSignInButton from "@/components/ui/GoogleSignInButton";
+import AuthButtons from "@/components/auth/AuthButtons";
 
 const terms = ["No credit card", "Credited instantly", "Works on every live model", "Credit does not expire"];
 
@@ -26,7 +26,7 @@ export default function SignUpOffer() {
           <p className="text-[14px] text-[var(--text-2)]">Launch credit</p>
           <p className="mt-1 font-mono text-[44px] font-medium leading-none">$1.00</p>
           <div className="mt-5">
-            <GoogleSignInButton />
+            <AuthButtons variant="card" />
           </div>
         </div>
       </div>
