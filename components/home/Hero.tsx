@@ -1,5 +1,5 @@
 import Link from "next/link";
-import GoogleSignInButton from "@/components/ui/GoogleSignInButton";
+import AuthButtons from "@/components/auth/AuthButtons";
 import RunLog from "./RunLog";
 
 export default function Hero() {
@@ -13,10 +13,10 @@ export default function Hero() {
           One API key for GPT, Claude and DeepSeek. Tool calls, parallel tool calls and streaming work
           the same way on every model, and when a model fails before it answers, your fallback models take over.
         </p>
-        <div className="mt-8 flex flex-wrap items-center gap-3">
-          <GoogleSignInButton />
-          <Link href="/docs" className="btn-secondary !py-[11px]">
-            Read the docs
+        <div className="mt-8 flex flex-col items-start gap-3">
+          <AuthButtons variant="light" />
+          <Link href="/docs" className="text-[14px] font-medium text-[var(--text-2)] underline-offset-4 hover:text-[var(--text)] hover:underline">
+            Read the docs →
           </Link>
         </div>
         <p className="mt-5 text-[14px] text-[var(--text-3)]">
