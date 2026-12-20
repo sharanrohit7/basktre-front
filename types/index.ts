@@ -38,7 +38,7 @@ export interface SendEmailOTPResponse {
   };
 }
 
-export interface VerifyEmailOTPResponse {
+export interface SessionAuthResponse {
   success: boolean;
   data: {
     user: User;
@@ -48,6 +48,9 @@ export interface VerifyEmailOTPResponse {
     expires_at: string;
   };
 }
+
+export type VerifyEmailOTPResponse = SessionAuthResponse;
+export type GitHubExchangeResponse = SessionAuthResponse;
 
 export interface AuthState {
   user: User | null;
