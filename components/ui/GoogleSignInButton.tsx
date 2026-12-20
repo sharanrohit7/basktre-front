@@ -8,7 +8,13 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Spinner from "@/components/ui/Spinner";
 
-function GoogleSignInInner({ label }: { label?: string }) {
+function GoogleSignInInner({
+  label,
+  onAuthenticated
+}: {
+  label?: string;
+  onAuthenticated?: () => void;
+}) {
   const { login } = useAuth();
   const { addToast } = useToast();
   const router = useRouter();
@@ -25,6 +31,7 @@ function GoogleSignInInner({ label }: { label?: string }) {
     try {
       const user = await login(idToken);
       addToast("success", `Welcome, ${user.name || user.email}!`);
+      onAuthenticated?.();
       router.push("/dashboard");
     } catch (err) {
       addToast("error", err instanceof Error ? err.message : "Login failed. Please try again.");
@@ -74,14 +81,20 @@ function GoogleSignInInner({ label }: { label?: string }) {
   );
 }
 
-export default function GoogleSignInButton({ label }: { label?: string }) {
+export default function GoogleSignInButton({
+  label,
+  onAuthenticated
+}: {
+  label?: string;
+  onAuthenticated?: () => void;
+}) {
   const clientId = env.googleClientId;
 
   if (!clientId) {
     return (
       <div
         style={{
-          padding: "12px 20px",
+          padding: "10px 16px",
           borderRadius: "var(--radius-sm)",
           border: "1px solid var(--border)",
           color: "var(--text-3)",
@@ -96,7 +109,7 @@ export default function GoogleSignInButton({ label }: { label?: string }) {
 
   return (
     <GoogleOAuthProvider clientId={clientId}>
-      <GoogleSignInInner label={label} />
+      <GoogleSignInInner label={label} onAuthenticated={onAuthenticated} />
     </GoogleOAuthProvider>
   );
 }

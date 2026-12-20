@@ -1,6 +1,8 @@
 import { env } from "@/config/env";
 import type {
   GoogleLoginResponse,
+  SendEmailOTPResponse,
+  VerifyEmailOTPResponse,
   CreateWorkspaceResponse,
   InferenceMode,
   ApiKeyResponse,
@@ -33,13 +35,23 @@ import type {
 export class ApiError extends Error {
   status: number;
   code?: string;
+  retryAfterSeconds?: number;
 
-  constructor(message: string, status: number, code?: string) {
+  constructor(message: string, status: number, code?: string, retryAfterSeconds?: number) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.code = code;
+    this.retryAfterSeconds = retryAfterSeconds;
   }
+}
+
+function parseRetryAfter(header: string | null): number | undefined {
+  if (!header) return undefined;
+  const trimmed = header.trim();
+  if (!/^\d+$/.test(trimmed)) return undefined;
+  const seconds = Number(trimmed);
+  return Number.isSafeInteger(seconds) && seconds > 0 ? seconds : undefined;
 }
 
 export function isForbiddenError(err: unknown): boolean {
@@ -120,7 +132,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
         message = `Permission denied (owner or admin required): ${rawMessage}`;
       }
     }
-    throw new ApiError(message, response.status, code);
+    throw new ApiError(message, response.status, code, parseRetryAfter(response.headers.get("retry-after")));
   }
 
   return response.json();
@@ -132,6 +144,28 @@ export async function googleLogin(googleIdToken: string): Promise<GoogleLoginRes
   return request<GoogleLoginResponse>("/auth/google-login", {
     method: "POST",
     headers: { Authorization: `Bearer ${googleIdToken}` }
+  });
+}
+
+export async function sendEmailOTP(email: string): Promise<SendEmailOTPResponse> {
+  return request<SendEmailOTPResponse>("/auth/email/send-otp", {
+    method: "POST",
+    body: JSON.stringify({ email })
+  });
+}
+
+export async function verifyEmailOTP(
+  email: string,
+  otp: string,
+  name?: string
+): Promise<VerifyEmailOTPResponse> {
+  const payload: { email: string; otp: string; name?: string } = { email, otp };
+  if (name && name.trim()) {
+    payload.name = name.trim();
+  }
+  return request<VerifyEmailOTPResponse>("/auth/email/verify-otp", {
+    method: "POST",
+    body: JSON.stringify(payload)
   });
 }
 
