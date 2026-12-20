@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Modal from "@/components/ui/Modal";
 import Spinner from "@/components/ui/Spinner";
 import GoogleSignInButton from "@/components/ui/GoogleSignInButton";
+import GitHubSignInButton from "@/components/auth/GitHubSignInButton";
 import OtpInput, { OTP_LENGTH, type OtpInputHandle } from "@/components/auth/OtpInput";
 import { ApiError, sendEmailOTP, verifyEmailOTP } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -310,8 +311,9 @@ export default function AuthModal({ open, onClose }: AuthModalProps) {
             <span className="h-px flex-1 bg-[var(--border)]" />
           </div>
 
-          <div className="flex justify-center">
+          <div className="flex flex-col items-center gap-2.5">
             <GoogleSignInButton onAuthenticated={handleClose} />
+            <GitHubSignInButton variant="modal" />
           </div>
 
           <p className="mt-5 text-center text-[12px] text-[var(--text-3)]">

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import GoogleSignInButton from "@/components/ui/GoogleSignInButton";
+import GitHubSignInButton from "@/components/auth/GitHubSignInButton";
 import AuthModal from "@/components/auth/AuthModal";
 
 interface AuthButtonsProps {
@@ -41,6 +42,7 @@ export default function AuthButtons({ variant = "light" }: AuthButtonsProps) {
           <MailIcon />
           <span>Continue with email</span>
         </button>
+        <GitHubSignInButton variant={variant} />
         <GoogleSignInButton />
       </div>
       <AuthModal open={open} onClose={() => setOpen(false)} />

@@ -3,6 +3,7 @@ import type {
   GoogleLoginResponse,
   SendEmailOTPResponse,
   VerifyEmailOTPResponse,
+  GitHubExchangeResponse,
   CreateWorkspaceResponse,
   InferenceMode,
   ApiKeyResponse,
@@ -166,6 +167,16 @@ export async function verifyEmailOTP(
   return request<VerifyEmailOTPResponse>("/auth/email/verify-otp", {
     method: "POST",
     body: JSON.stringify(payload)
+  });
+}
+
+export async function exchangeGitHubCode(
+  code: string,
+  state: string
+): Promise<GitHubExchangeResponse> {
+  return request<GitHubExchangeResponse>("/auth/github/exchange", {
+    method: "POST",
+    body: JSON.stringify({ code, state })
   });
 }
 
