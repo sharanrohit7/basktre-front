@@ -37,8 +37,8 @@ const ENDPOINTS: Endpoint[] = [
           "is_tools_supported": true,
           "name": "DeepSeek-V4-Flash",
           "tag": "deepseek-v4-flash",
-          "input_cost_per_1m": 0.14,
-          "output_cost_per_1m": 0.28,
+          "input_cost_per_1m": 0.30,
+          "output_cost_per_1m": 1.20,
           "capabilities": {}
         },
         {
