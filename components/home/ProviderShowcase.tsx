@@ -8,10 +8,10 @@ export default function ProviderShowcase({ initialProviders = [] }: { initialPro
     <section className="section" id="providers">
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
-          <h2 className="font-display text-[clamp(30px,3.6vw,42px)] leading-[1.08]">Listed prices, no markup.</h2>
+          <h2 className="font-display text-[clamp(30px,3.6vw,42px)] leading-[1.08]">Live models, listed prices.</h2>
           <p className="mt-4 max-w-[52ch] text-[17px] leading-[1.65] text-[var(--text-2)]">
-            Every model is billed at the price shown here. Each provider keeps the same colour across Basktre, from this
-            table to your usage charts.
+            OpenAI, Anthropic and DeepSeek models, billed from your USD wallet at the price shown here with zero token
+            markup. Prices load from the live catalog every hour.
           </p>
         </div>
         <Link href="/llm-api-pricing" className="btn-secondary">
