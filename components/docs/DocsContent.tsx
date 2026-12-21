@@ -671,7 +671,7 @@ export default function DocsContent() {
                 Quickstart
               </Link>
               <Link href="/guides" className="rounded-md border border-[var(--border)] bg-white px-3 py-1.5 text-[13px] text-[var(--text-2)] hover:text-[var(--text)]">
-                Coding agent guides (Claude Code, Codex CLI, OpenCode, Aider, Cline CLI)
+                Coding agent guides (Claude Code, Codex CLI, OpenCode, Aider, Cline CLI, DeepSeek Harness)
               </Link>
               <Link href="/docs/billing" className="rounded-md border border-[var(--border)] bg-white px-3 py-1.5 text-[13px] text-[var(--text-2)] hover:text-[var(--text)]">
                 Billing, fee &amp; GST
