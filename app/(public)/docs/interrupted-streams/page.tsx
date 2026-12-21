@@ -3,7 +3,7 @@ import Link from "next/link";
 import { DocPageLayout } from "@/components/docs/DocPageLayout";
 
 export const metadata: Metadata = {
-  title: "Interrupted Streams & Settlement Rules — Basktre API Docs",
+  title: "Interrupted Streams & Settlement Rules — API Docs",
   description:
     "What you pay when a stream finishes, you disconnect, a time limit is reached, the provider fails, or Basktre restarts.",
   alternates: { canonical: "/docs/interrupted-streams" }

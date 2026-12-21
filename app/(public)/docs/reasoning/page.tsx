@@ -3,7 +3,7 @@ import Link from "next/link";
 import { DocPageLayout } from "@/components/docs/DocPageLayout";
 
 export const metadata: Metadata = {
-  title: "Reasoning Controls & Multi-Turn Replay — Basktre API Docs",
+  title: "Reasoning Controls & Multi-Turn Replay — API Docs",
   description:
     "How Basktre normalizes reasoning_effort, thinking budgets, hidden reasoning, provider encryption, and multi-turn tool replay across OpenAI, Anthropic, and DeepSeek.",
   alternates: { canonical: "/docs/reasoning" }

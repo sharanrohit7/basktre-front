@@ -109,7 +109,7 @@ export default function CostCalculator({ providers }: { providers: Provider[] })
       <div>
         <h2 className="text-[22px] font-semibold tracking-[-0.02em]">Estimated cost</h2>
         <p className="mt-1 text-[15px] text-[var(--text-2)]">
-          Cheapest first. Totals include the 4% fee charged when you add funds. Auto routing may choose a different model.
+          Cheapest first. Totals include the 4% platform fee on top-ups. INR payments also add 18% GST and a 2% FX spread, not shown here. BYOK traffic costs $0. Auto routing may choose a different model.
         </p>
         <ol className="mt-5 space-y-3">
           {results.map(({ p, usageCost, topUpFee, total }) => (

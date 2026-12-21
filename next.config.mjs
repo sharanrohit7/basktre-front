@@ -7,6 +7,13 @@ const nextConfig = {
     remotePatterns: [
       // { protocol: "https", hostname: "cdn.example.com" },
     ]
+  },
+
+  async redirects() {
+    return [
+      // Agent setup moved to per-agent guides (Dec 2026). 308 keeps old links and rankings.
+      { source: "/docs/coding-agents", destination: "/guides", permanent: true }
+    ];
   }
 };
 

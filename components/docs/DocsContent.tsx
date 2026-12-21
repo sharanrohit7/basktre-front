@@ -1,8 +1,6 @@
-"use client";
-
-import { useState } from "react";
 import Link from "next/link";
 import { DOC_NAV_ITEMS } from "./docsNav";
+import EndpointExample from "./EndpointExample";
 
 type Header = { name: string; required: boolean; description: string };
 type Param = { name: string; type: string; required: boolean; description: string };
@@ -29,7 +27,7 @@ const ENDPOINTS: Endpoint[] = [
     name: "List Providers",
     method: "GET",
     path: "/api/v1/providers",
-    description: "Retrieve every active model available through Basktre, with its unique tag, price per 1 million tokens, tool-calling support and declared capabilities. This endpoint is public and does not require an API key. Prices are null for a model without published pricing; capabilities lists only the flags set for that model (supports_thinking, supports_parallel_tools, supports_forced_tool_choice, supports_streaming, supports_vision, supports_web_search, max_parallel_tool_calls, max_context_tokens, default_output_tokens, reasoning_efforts).",
+    description: "Retrieve every active model available through Basktre, with its unique tag, price per 1 million tokens, tool-calling support and declared capabilities. This endpoint is public and does not require an API key. Prices are null for a model without published pricing; capabilities lists only the flags set for that model (supports_thinking, supports_parallel_tools, supports_forced_tool_choice, supports_streaming, supports_web_search, max_parallel_tool_calls, max_context_tokens, default_output_tokens, reasoning_efforts).",
     headers: [],
     params: [],
     code: `curl --location 'https://api.basktre.in/api/v1/providers'`,
@@ -70,7 +68,7 @@ const ENDPOINTS: Endpoint[] = [
     ],
     params: [
       { name: "model", type: "string", required: true, description: "The unique tag of the model to use (e.g., 'deepseek-v4-flash') or 'auto' for intelligent routing." },
-      { name: "messages", type: "array", required: true, description: "The conversation history, with at least one message. Each message has a 'role' (one of: 'system', 'developer', 'user', 'assistant', 'tool') and 'content': a string, or an array of parts such as {\"type\":\"text\",\"text\":\"...\"} and {\"type\":\"image_url\",\"image_url\":{\"url\":\"...\"}}. Image URLs must be http(s) or base64 data URLs (JPEG, PNG, GIF or WebP). Assistant messages may carry 'tool_calls' and 'reasoning_details'; tool messages need 'tool_call_id'." },
+      { name: "messages", type: "array", required: true, description: "The conversation history, with at least one message. Each message has a 'role' (one of: 'system', 'developer', 'user', 'assistant', 'tool') and 'content': a string, or an array of text parts such as {\"type\":\"text\",\"text\":\"...\"}. Assistant messages may carry 'tool_calls' and 'reasoning_details'; tool messages need 'tool_call_id'." },
       { name: "max_tokens", type: "number", required: false, description: "The maximum number of tokens to generate." },
       { name: "temperature", type: "number", required: false, description: "Sampling temperature. Higher values make the output more random. The maximum depends on the model (parameters.temperature_max in the Model Catalog)." },
       { name: "top_p", type: "number", required: false, description: "Nucleus sampling: the model considers only the tokens within the top_p probability mass." },
@@ -118,7 +116,7 @@ data: [DONE]`
     name: "Model Catalog",
     method: "GET",
     path: "/api/v1/models/catalog",
-    description: "List every active model with the capabilities Basktre will actually honour for your workspace: context limits, image input, tools, reasoning, web search, response formats, prompt caching, parameters and pricing. Check a model here before relying on a feature. A model with available: false carries an unavailable_reason ('no_byok_credential', 'missing_pricing', 'provider_unsupported' or 'no_provider'). Prices are in USD per 1 million tokens; billed is false for BYOK workspaces, where prices are for reference only.",
+    description: "List every active model with the capabilities Basktre will actually honour for your workspace: context limits, tools, reasoning, web search, response formats, prompt caching, parameters and pricing. Check a model here before relying on a feature. A model with available: false carries an unavailable_reason ('no_byok_credential', 'missing_pricing', 'provider_unsupported' or 'no_provider'). Prices are in USD per 1 million tokens; billed is false for BYOK workspaces, where prices are for reference only.",
     headers: [
       { name: "api-key", required: true, description: "Your Basktre API key." }
     ],
@@ -143,7 +141,7 @@ data: [DONE]`
             "unavailable_reason": "",
             "verified": true,
             "limits": { "max_context_tokens": 128000, "max_context_enforced": false, "default_output_tokens": null, "min_output_tokens": 0 },
-            "input": { "text": true, "images": { "supported": false, "verified": true, "on_unsupported": "rejected" } },
+            "input": { "text": true },
             "tools": {
               "supported": true,
               "max_name_length": 64,
@@ -226,7 +224,7 @@ data: [DONE]`
     name: "Estimate Tokens",
     method: "POST",
     path: "/api/v1/models/tokens/estimate",
-    description: "Estimate the token count of a request before you send it. When the model is unknown, a generic estimate is returned in the same shape. When max_tokens is set, it is used as the output estimate and output_tokens_known is true; otherwise estimated_output_tokens is 0. Requests with images also return images, image_tokens (included in input_tokens), uncounted_images (not included) and image_tokens_known.",
+    description: "Estimate the token count of a request before you send it. When the model is unknown, a generic estimate is returned in the same shape. When max_tokens is set, it is used as the output estimate and output_tokens_known is true; otherwise estimated_output_tokens is 0.",
     headers: [
       { name: "api-key", required: true, description: "Your Basktre API key." },
       { name: "Content-Type", required: true, description: "application/json" }
@@ -291,7 +289,7 @@ data: [DONE]`
     name: "OpenAI Chat Completions",
     method: "POST",
     path: "/v1/chat/completions",
-    description: "OpenAI-compatible Chat Completions endpoint for drop-in use with OpenAI SDKs (set base_url to https://api.basktre.in/v1). Streaming-only: always responds with Server-Sent Events (SSE), and requests without \"stream\": true return HTTP 400.",
+    description: "OpenAI-compatible Chat Completions endpoint for OpenAI SDKs (set base_url to https://api.basktre.in/v1). Streaming-only: always responds with Server-Sent Events (SSE), and requests without \"stream\": true return HTTP 400.",
     headers: [
       { name: "Authorization", required: true, description: "Bearer <YOUR_API_KEY> (your Basktre workspace API key)." },
       { name: "Content-Type", required: true, description: "application/json" },
@@ -436,7 +434,7 @@ data: {"type":"response.completed","response":{"id":"resp_...","object":"respons
     name: "Anthropic Messages",
     method: "POST",
     path: "/v1/messages",
-    description: "Anthropic-compatible Messages endpoint for drop-in use with Anthropic SDKs (set base_url to https://api.basktre.in). Accepts x-api-key or Authorization: Bearer <api-key>, requires anthropic-version, and streams responses as Anthropic SSE events.",
+    description: "Anthropic-compatible Messages endpoint for Anthropic SDKs (set base_url to https://api.basktre.in). Accepts x-api-key or Authorization: Bearer <api-key>, requires anthropic-version, and streams responses as Anthropic SSE events.",
     headers: [
       { name: "x-api-key", required: false, description: "Your Basktre API key. Provide either x-api-key or Authorization: Bearer <YOUR_API_KEY> (if both are sent, they must match)." },
       { name: "Authorization", required: false, description: "Bearer <YOUR_API_KEY>. Accepted when x-api-key is omitted." },
@@ -447,7 +445,7 @@ data: {"type":"response.completed","response":{"id":"resp_...","object":"respons
     params: [
       { name: "model", type: "string", required: true, description: "Model tag (e.g., 'claude-sonnet-4-6', 'deepseek-v4-flash') or 'auto'." },
       { name: "max_tokens", type: "number", required: true, description: "Maximum number of output tokens to generate (must be positive)." },
-      { name: "messages", type: "array", required: true, description: "Anthropic conversation messages (user/assistant content strings or blocks including text, image, tool_use, tool_result)." },
+      { name: "messages", type: "array", required: true, description: "Anthropic conversation messages (user/assistant content strings or blocks including text, tool_use, tool_result)." },
       { name: "system", type: "string | array", required: false, description: "Optional system prompt string or array of text blocks." },
       { name: "temperature", type: "number", required: false, description: "Sampling temperature. Models that do not accept it (Claude Opus 4.7 and later, OpenAI reasoning models) return 400 for any value except 1." },
       { name: "top_p", type: "number", required: false, description: "Nucleus sampling threshold. Same rule as temperature; Claude models accept only one of the two." },
@@ -582,108 +580,75 @@ const GUIDES = [
   { id: "errors", name: "Errors & Limits" }
 ];
 
-export default function DocsContent() {
-  const [activeTabMap, setActiveTabMap] = useState<Record<string, string>>(
-    Object.fromEntries(ENDPOINTS.map(e => [e.id, "code"]))
-  );
-  const [activeSection, setActiveSection] = useState(ENDPOINTS[0].id);
+const methodColors: Record<string, string> = {
+  GET: "var(--success)",
+  POST: "var(--accent)",
+  PUT: "var(--warn)",
+  DELETE: "var(--danger)"
+};
 
-  const methodColors: Record<string, string> = {
-    GET: "var(--success)",
-    POST: "var(--accent)",
-    PUT: "var(--warn)",
-    DELETE: "var(--danger)"
-  };
+const responseText = (response: unknown) =>
+  typeof response === "string" ? response : JSON.stringify(response, null, 2);
 
-  const copyToClipboard = (text: string) => {
-    navigator.clipboard.writeText(text);
-  };
+const navLink = "block px-2 py-2 text-[13px] text-[var(--text-2)] hover:text-[var(--text)] transition-colors";
 
-  const responseText = (response: unknown) =>
-    typeof response === "string" ? response : JSON.stringify(response, null, 2);
-
+/** Page navigation. Rendered twice: collapsed on mobile, as a sticky sidebar from lg up. */
+function DocsNav() {
   return (
-    <div className="flex flex-col lg:flex-row gap-12">
-      {/* ── Sidebar ── */}
-      <div className="w-full lg:w-64 flex-shrink-0">
-        <div className="sticky top-24 space-y-6">
-          <div>
-            <h3 className="text-[14px] font-semibold text-[var(--text)] mb-2 px-2">
-              Introduction
-            </h3>
-            <a
-              href="#getting-started"
-              className="block px-2 py-1.5 text-[13px] text-[var(--text-2)] hover:text-[var(--text)] transition-colors"
-            >
-              Getting Started
-            </a>
-            <a
-              href="#authentication"
-              className="block px-2 py-1.5 text-[13px] text-[var(--text-2)] hover:text-[var(--text)] transition-colors"
-            >
-              Authentication
-            </a>
-          </div>
-
-          <div>
-            <h3 className="text-[14px] font-semibold text-[var(--text)] mb-2 px-2">
-              Documentation
-            </h3>
-            {DOC_NAV_ITEMS.filter((item) => item.href !== "/docs").map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="block px-2 py-1.5 text-[13px] text-[var(--text-2)] hover:text-[var(--text)] transition-colors"
-              >
-                {item.label}
-              </Link>
-            ))}
-          </div>
-
-          <div>
-            <h3 className="text-[14px] font-semibold text-[var(--text)] mb-2 px-2">
-              Guides on this page
-            </h3>
-            {GUIDES.map((guide) => (
+    <div className="space-y-6">
+      <div>
+        <p className="text-[14px] font-semibold text-[var(--text)] mb-2 px-2">Introduction</p>
+        <a href="#getting-started" className={navLink}>Getting Started</a>
+        <a href="#authentication" className={navLink}>Authentication</a>
+      </div>
+      <div>
+        <p className="text-[14px] font-semibold text-[var(--text)] mb-2 px-2">Documentation</p>
+        {DOC_NAV_ITEMS.filter((item) => item.href !== "/docs").map((item) => (
+          <Link key={item.href} href={item.href} className={navLink}>{item.label}</Link>
+        ))}
+      </div>
+      <div>
+        <p className="text-[14px] font-semibold text-[var(--text)] mb-2 px-2">Guides on this page</p>
+        {GUIDES.map((guide) => (
+          <a key={guide.id} href={`#${guide.id}`} className={navLink}>{guide.name}</a>
+        ))}
+      </div>
+      {["Models", "Compatibility"].map((category) => (
+        <div key={category}>
+          <p className="text-[14px] font-semibold text-[var(--text)] mb-2 px-2">{category}</p>
+          <div className="space-y-0.5">
+            {ENDPOINTS.filter((endpoint) => endpoint.category === category).map((endpoint) => (
               <a
-                key={guide.id}
-                href={`#${guide.id}`}
-                className="block px-2 py-1.5 text-[13px] text-[var(--text-2)] hover:text-[var(--text)] transition-colors"
+                key={endpoint.id}
+                href={`#${endpoint.id}`}
+                className={`flex items-center gap-2.5 px-2 py-2 rounded-md text-[13px] text-[var(--text-2)] hover:text-[var(--text)] hover:bg-[var(--surface-hover)] ${endpoint.deprecated ? "line-through opacity-60" : ""}`}
               >
-                {guide.name}
+                <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: methodColors[endpoint.method] }} />
+                {endpoint.name}
               </a>
             ))}
           </div>
-
-          {["Models", "Compatibility"].map((category) => (
-            <div key={category}>
-              <h3 className="text-[14px] font-semibold text-[var(--text)] mb-2 px-2">
-                {category}
-              </h3>
-              <div className="space-y-1">
-                {ENDPOINTS.filter((endpoint) => endpoint.category === category).map((endpoint) => (
-                  <a
-                    key={endpoint.id}
-                    href={`#${endpoint.id}`}
-                    onClick={() => setActiveSection(endpoint.id)}
-                    className={`flex items-center gap-2.5 px-2 py-1.5 rounded-md text-[13px] transition-all ${
-                      activeSection === endpoint.id
-                        ? "bg-[var(--surface-hover)] text-[var(--text)] font-medium"
-                        : "text-[var(--text-2)] hover:text-[var(--text)] hover:bg-[var(--surface-hover)]"
-                    } ${endpoint.deprecated ? "line-through opacity-60" : ""}`}
-                  >
-                    <span
-                      className="w-1.5 h-1.5 rounded-full"
-                      style={{ backgroundColor: methodColors[endpoint.method] }}
-                    />
-                    {endpoint.name}
-                  </a>
-                ))}
-              </div>
-            </div>
-          ))}
         </div>
-      </div>
+      ))}
+    </div>
+  );
+}
+
+/** Server-rendered API reference: all text, including every code and response sample, is in the HTML. */
+export default function DocsContent() {
+  return (
+    <div className="flex flex-col lg:flex-row gap-12">
+      <details className="rounded-[var(--radius-lg)] border border-[var(--border)] p-3 lg:hidden">
+        <summary className="cursor-pointer px-2 py-1 text-[14px] font-semibold">On this page</summary>
+        <nav aria-label="API reference, mobile" className="mt-3">
+          <DocsNav />
+        </nav>
+      </details>
+      <nav aria-label="API reference" className="hidden w-64 flex-shrink-0 lg:block">
+        <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto">
+          <DocsNav />
+        </div>
+      </nav>
 
       {/* ── Content ── */}
       <div className="flex-1 max-w-4xl space-y-24 pb-24">
@@ -705,8 +670,8 @@ export default function DocsContent() {
               <Link href="/docs/quickstart" className="rounded-md bg-[var(--accent-light)] px-3 py-1.5 text-[13px] font-medium text-[var(--accent)] hover:underline">
                 Quickstart
               </Link>
-              <Link href="/docs/coding-agents" className="rounded-md border border-[var(--border)] bg-white px-3 py-1.5 text-[13px] text-[var(--text-2)] hover:text-[var(--text)]">
-                Coding agents (Claude Code, Codex CLI, OpenCode, Roo Code, Aider, Cline)
+              <Link href="/guides" className="rounded-md border border-[var(--border)] bg-white px-3 py-1.5 text-[13px] text-[var(--text-2)] hover:text-[var(--text)]">
+                Coding agent guides (Claude Code, Codex CLI, OpenCode, Aider, Cline CLI)
               </Link>
               <Link href="/docs/billing" className="rounded-md border border-[var(--border)] bg-white px-3 py-1.5 text-[13px] text-[var(--text-2)] hover:text-[var(--text)]">
                 Billing, fee &amp; GST
@@ -869,7 +834,7 @@ export default function DocsContent() {
         {ENDPOINTS.map((endpoint) => (
           <section key={endpoint.id} id={endpoint.id} className="space-y-8 pt-8">
             <div className="border-b border-[var(--border)] pb-6">
-              <div className="flex items-center gap-3 mb-4">
+              <div className="flex flex-wrap items-center gap-3 mb-4">
                 <span
                   className="rounded-md border px-2 py-0.5 font-mono text-[12px] font-semibold"
                   style={{ color: methodColors[endpoint.method], borderColor: "currentColor" }}
@@ -946,46 +911,7 @@ export default function DocsContent() {
                 )}
               </div>
 
-              {/* Right: Code & Response Tabs */}
-              <div className="bg-[var(--ink)] rounded-[var(--radius-lg)] overflow-hidden flex flex-col h-fit xl:sticky xl:top-24">
-                <div className="flex items-center gap-1 p-2 bg-white/5 border-b border-white/5">
-                  {["code", "response"].map((tab) => (
-                    <button
-                      key={tab}
-                      onClick={() => setActiveTabMap(prev => ({ ...prev, [endpoint.id]: tab }))}
-                      className={`px-3 py-1.5 rounded-md text-[13px] font-medium transition-colors ${
-                        activeTabMap[endpoint.id] === tab
-                          ? "bg-white/10 text-white"
-                          : "text-white/55 hover:text-white/80"
-                      }`}
-                    >
-                      {tab === "code" ? "Request" : "Response"}
-                    </button>
-                  ))}
-                  <button
-                    onClick={() => copyToClipboard(activeTabMap[endpoint.id] === "code" ? endpoint.code : responseText(endpoint.response))}
-                    className="ml-auto p-2 text-white/30 hover:text-white/60 transition-colors"
-                    title="Copy to clipboard"
-                  >
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                    </svg>
-                  </button>
-                </div>
-
-                <div className="p-6 overflow-auto max-h-[500px] scrollbar-thin scrollbar-thumb-white/10">
-                  {activeTabMap[endpoint.id] === "code" ? (
-                    <pre className="font-mono text-[13px] text-white/85 leading-relaxed whitespace-pre-wrap">
-                      {endpoint.code}
-                    </pre>
-                  ) : (
-                    <pre className="font-mono text-[13px] text-[#cfc4fb] leading-relaxed whitespace-pre">
-                      {responseText(endpoint.response)}
-                    </pre>
-                  )}
-                </div>
-              </div>
+              <EndpointExample id={endpoint.id} code={endpoint.code} response={responseText(endpoint.response)} />
             </div>
           </section>
         ))}

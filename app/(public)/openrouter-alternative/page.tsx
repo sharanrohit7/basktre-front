@@ -3,39 +3,135 @@ import Link from "next/link";
 import { SeoPage } from "@/components/seo/SeoPage";
 
 export const metadata: Metadata = {
-  title: "Best OpenRouter Alternative for Lower LLM API Costs",
-  description: "Compare Basktre and OpenRouter using dated, publicly documented facts about pricing, routing, model access, privacy, BYOK, API compatibility and voice support.",
-  alternates: { canonical: "/openrouter-alternative" },
+  title: "OpenRouter Alternative: $0 BYOK, UPI, No Logs",
+  description:
+    "Basktre vs OpenRouter, checked 21 Dec 2026: credit fees, BYOK pricing, UPI and INR payments, streaming endpoints, logging and model coverage.",
+  alternates: { canonical: "/openrouter-alternative" }
 };
 
+const CHECKED = "21 December 2026";
+
 const faqs = [
-  { question: "Does Basktre store prompts or model responses?", answer: "No. Basktre does not store prompt or response bodies. Limited usage metadata is retained for billing and operations." },
-  { question: "Can I choose a model manually?", answer: "Yes. Specify a model tag for direct control or use model: auto for automatic cost-aware routing." },
-  { question: "Does Basktre support voice APIs?", answer: "No. Basktre currently focuses on text model calls and does not offer a voice or text-to-speech endpoint." },
+  {
+    question: "Is Basktre cheaper than OpenRouter?",
+    answer:
+      "It depends on how you pay. With your own keys, Basktre charges $0 at any volume. On managed credit, Basktre adds a 4% platform fee to top-ups (plus 18% GST and a 2% FX spread on INR payments), against OpenRouter's 5.5% card fee. Compare your own monthly spend."
+  },
+  {
+    question: "Can I pay for Basktre in rupees?",
+    answer:
+      "Yes. Top-ups are paid in INR through Cashfree, and UPI works. The wallet holds US dollars and models are billed in dollars. OpenRouter's FAQ lists cards, AliPay in some countries, and USDC, with no UPI."
+  },
+  {
+    question: "Does Basktre support non-streaming requests?",
+    answer:
+      "No. Basktre is streaming-only, and a request without stream: true gets HTTP 400. Coding agents and chat UIs stream anyway. If you need blocking, non-streaming calls, OpenRouter supports them."
+  }
 ];
 
 export default function Page() {
-  return <SeoPage path="/openrouter-alternative" title="A cost-saving OpenRouter alternative for developers" intro="Basktre is a smaller, agent-focused alternative built around a 4% fee added on wallet top-ups, a growing model catalog, automatic cost-aware routing and no prompt or response-body logging. Live model availability may vary during beta. The comparison below uses current Basktre behavior and OpenRouter’s official documentation." faqs={faqs}>
-    <h2>Basktre vs OpenRouter</h2>
-    <p><strong>OpenRouter details last checked:</strong> 18 July 2026. OpenRouter features and pricing can change; follow the linked official sources before migrating production traffic.</p>
-    <table><thead><tr><th>Capability</th><th>Basktre</th><th>OpenRouter</th></tr></thead><tbody>
-      <tr><td>Credit-purchase fee</td><td>4% added on top of wallet top-ups; no per-token markup</td><td>5.5% with a $0.80 minimum, according to its <a href="https://openrouter.ai/docs/faq" rel="nofollow">official FAQ</a></td></tr>
-      <tr><td>Model access</td><td>Growing beta catalog; see <Link href="/llm-api-pricing">live availability</Link></td><td>400+ models on its <a href="https://openrouter.ai/pricing" rel="nofollow">official pricing page</a></td></tr>
-      <tr><td>Automatic model routing</td><td><code>model: &quot;auto&quot;</code> selects a cost-effective capable model</td><td><code>openrouter/auto</code> selects from a curated pool; see <a href="https://openrouter.ai/docs/guides/routing/routers/auto-router" rel="nofollow">Auto Router docs</a></td></tr>
-      <tr><td>Manual model selection</td><td>Yes</td><td>Yes</td></tr>
-      <tr><td>Tool calling</td><td>Tools, tool choice and parallel tool calls on supported models</td><td>Supported on supported models; see its API reference</td></tr>
-      <tr><td>Fallbacks</td><td>Up to 3 fallback models per model, set per workspace</td><td>See its model routing documentation</td></tr>
-      <tr><td>Prompt retention by gateway</td><td>Prompt and response bodies are not stored</td><td>OpenRouter states prompts are not retained unless logging is opted into; see its <a href="https://openrouter.ai/docs/guides/features/zdr" rel="nofollow">ZDR documentation</a></td></tr>
-      <tr><td>BYOK</td><td>Supported for OpenAI, Anthropic and DeepSeek keys, up to 3 per provider with automatic failover between them</td><td>Supported; the first 1M BYOK requests per month are documented as free, followed by a fee—see <a href="https://openrouter.ai/docs/guides/overview/auth/byok" rel="nofollow">BYOK docs</a></td></tr>
-      <tr><td>API compatibility</td><td>OpenAI-compatible Chat Completions and Anthropic-compatible Messages endpoints, plus Basktre&apos;s native API</td><td>Schemas described as very similar to OpenAI Chat API in its <a href="https://openrouter.ai/docs/api/reference/overview" rel="nofollow">API reference</a></td></tr>
-      <tr><td>Voice / TTS</td><td>Not currently supported</td><td>Supported through an OpenAI-compatible speech endpoint; see <a href="https://openrouter.ai/docs/guides/overview/multimodal/tts" rel="nofollow">TTS docs</a></td></tr>
-      <tr><td>Signup credit</td><td>$1, no card required</td><td>Check current offer</td></tr>
-    </tbody></table>
-    <h2>Who should consider Basktre?</h2>
-    <p>Basktre fits text and agent workloads that value a lower wallet funding fee, OpenAI and Anthropic SDK compatibility, cost-aware routing with fallbacks, and a gateway that does not retain content bodies. OpenRouter currently offers broader model coverage, richer provider routing and voice support.</p>
-    <h2>Migration checklist</h2>
-    <ol><li>Create a Basktre API key and fund the wallet or use the signup credit.</li><li>Point your OpenAI or Anthropic SDK at the Basktre base URL and use your Basktre key.</li><li>Choose a supported model tag or use <code>auto</code>.</li><li>Test streaming, errors and every parameter your application depends on.</li><li>Keep voice workloads on a compatible provider because Basktre does not currently support them.</li></ol>
-    <pre>{`from openai import OpenAI\n\nclient = OpenAI(base_url="https://api.basktre.in/v1", api_key="YOUR_BASKTRE_KEY")`}</pre>
-    <p>Review the <Link href="/docs">Basktre API documentation</Link> and <Link href="/llm-api-pricing">live model pricing</Link> before switching production traffic.</p>
-  </SeoPage>;
+  return (
+    <SeoPage
+      path="/openrouter-alternative"
+      title="An OpenRouter alternative for coding agents"
+      intro="Basktre is a smaller, streaming-only gateway for OpenAI, Anthropic and DeepSeek models. Pick it over OpenRouter if you want $0 BYOK at any volume, INR top-ups over UPI, and a gateway that never stores prompts. Pick OpenRouter if you need hundreds of models or non-streaming calls."
+      faqs={faqs}
+      updated="2026-12-21"
+    >
+      <h2>Basktre vs OpenRouter at a glance</h2>
+      <p className="answer">
+        The biggest differences are BYOK pricing, how you pay, and scope. Basktre charges nothing for your own keys and
+        takes UPI. OpenRouter has a far larger catalog and supports non-streaming requests. OpenRouter details were
+        checked against its official pages on {CHECKED}; they can change, so follow the links before you migrate.
+      </p>
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr><th>What matters</th><th>Basktre</th><th>OpenRouter</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>BYOK fee</td>
+              <td>$0 at any volume. No monthly call cap; 300 requests/min and 50 streams per workspace.</td>
+              <td>Free for the first $25,000 a month of list-price usage, then 5% (<a href="https://openrouter.ai/docs/guides/overview/auth/byok" rel="nofollow">BYOK docs</a>)</td>
+            </tr>
+            <tr>
+              <td>Credit fee</td>
+              <td>4% platform fee on top-ups. INR payments add 18% GST and a 2% FX spread. Zero token markup.</td>
+              <td>5.5% on card purchases ($0.80 minimum), 5% on crypto (<a href="https://openrouter.ai/docs/faq" rel="nofollow">FAQ</a>)</td>
+            </tr>
+            <tr>
+              <td>Payment methods</td>
+              <td>INR through Cashfree, with UPI live. GST invoices on request.</td>
+              <td>Cards, AliPay in some countries, USDC. No UPI listed (<a href="https://openrouter.ai/docs/faq" rel="nofollow">FAQ</a>)</td>
+            </tr>
+            <tr>
+              <td>Models</td>
+              <td>OpenAI, Anthropic and DeepSeek. See the <Link href="/llm-api-pricing">live catalog</Link>.</td>
+              <td>700+ models (<a href="https://openrouter.ai/pricing" rel="nofollow">pricing page</a>)</td>
+            </tr>
+            <tr>
+              <td>Endpoints</td>
+              <td>OpenAI-compatible at <code>https://api.basktre.in/v1</code>, Anthropic-compatible at <code>https://api.basktre.in</code></td>
+              <td>OpenAI-style <code>/chat/completions</code>, <code>/responses</code> and <code>/completions</code></td>
+            </tr>
+            <tr>
+              <td>Streaming</td>
+              <td>Streaming-only. <code>stream: true</code> is required.</td>
+              <td>Streaming is opt-in. Non-streaming is supported.</td>
+            </tr>
+            <tr>
+              <td>Prompt logging</td>
+              <td>Never stores prompt or response bodies</td>
+              <td>Not logged by default; you can opt in for a discount (<a href="https://openrouter.ai/docs/faq" rel="nofollow">FAQ</a>)</td>
+            </tr>
+            <tr>
+              <td>Failover</td>
+              <td>Up to 3 fallback models per model, plus up to 3 BYOK keys per provider</td>
+              <td>Provider and model routing; see its routing docs</td>
+            </tr>
+            <tr>
+              <td>Free credit</td>
+              <td>$1 for eligible new accounts, no card</td>
+              <td>A set of free models on its Free plan</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>When is Basktre the better choice?</h2>
+      <p className="answer">
+        Basktre fits developers who run coding agents like Claude Code or Codex CLI on GPT, Claude and DeepSeek. It
+        suits you if you want to bring your own keys without a usage fee, pay in rupees over UPI, or need a gateway
+        that stores no prompt text. It also serves an Anthropic-compatible Messages endpoint for Claude Code.
+      </p>
+
+      <h2>When is OpenRouter the better choice?</h2>
+      <p className="answer">
+        Choose OpenRouter if you need models beyond OpenAI, Anthropic and DeepSeek, or multimodal models. It is also
+        the better fit if your code needs blocking, non-streaming responses, or if you pay by card or crypto and need
+        hundreds of models behind one key. Basktre deliberately covers less.
+      </p>
+
+      <h2>How do I move from OpenRouter to Basktre?</h2>
+      <p className="answer">
+        Create a Basktre key, change your SDK base URL to <code>https://api.basktre.in/v1</code>, and map OpenRouter
+        model names like <code>anthropic/claude-sonnet-4.6</code> to Basktre tags like <code>claude-sonnet-4-6</code>.
+        Make sure every call sets <code>stream: true</code>. Then test tools and structured output on each model you use.
+      </p>
+      <pre>{`from openai import OpenAI
+
+client = OpenAI(base_url="https://api.basktre.in/v1", api_key="sk-YOUR_BASKTRE_KEY")
+
+stream = client.chat.completions.create(
+    model="claude-sonnet-4-6",   # was "anthropic/claude-sonnet-4.6"
+    messages=[{"role": "user", "content": "Hello"}],
+    stream=True,
+)`}</pre>
+      <p>
+        For coding agents, follow the <Link href="/guides">agent guides</Link>. For your own keys, see the{" "}
+        <Link href="/byok-llm-gateway">BYOK gateway</Link> page.
+      </p>
+    </SeoPage>
+  );
 }

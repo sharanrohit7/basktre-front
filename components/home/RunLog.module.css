@@ -8,6 +8,8 @@
 
 .head {
   display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
   justify-content: space-between;
   padding: 14px 20px;
   background: var(--surface);
@@ -164,4 +166,12 @@
   background: var(--surface);
   font-size: 13px;
   color: var(--text-3);
+}
+
+.body {
+  min-width: 0;
+}
+
+.args {
+  overflow-wrap: anywhere;
 }

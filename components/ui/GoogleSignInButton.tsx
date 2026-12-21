@@ -5,7 +5,7 @@ import { env } from "@/config/env";
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/components/ui/Toast";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import Spinner from "@/components/ui/Spinner";
 
 function GoogleSignInInner({
@@ -19,6 +19,19 @@ function GoogleSignInInner({
   const { addToast } = useToast();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  // Google renders the button at a fixed pixel width (200–400). Fit it to the
+  // container so it never overflows a narrow phone screen.
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(300);
+  useLayoutEffect(() => {
+    const el = boxRef.current?.parentElement;
+    if (!el) return;
+    const fit = () => setWidth(Math.round(Math.max(200, Math.min(320, el.clientWidth || 300))));
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   async function handleSuccess(response: CredentialResponse) {
     const idToken = response.credential;
@@ -67,7 +80,7 @@ function GoogleSignInInner({
   }
 
   return (
-    <div>
+    <div ref={boxRef} className="max-w-full">
       <GoogleLogin
         onSuccess={handleSuccess}
         onError={handleError}
@@ -75,7 +88,7 @@ function GoogleSignInInner({
         shape="rectangular"
         theme="outline"
         size="large"
-        width="300"
+        width={String(width)}
       />
     </div>
   );

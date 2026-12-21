@@ -41,7 +41,7 @@ export default function PricingExplorer({ providers }: { providers: Provider[] }
     return (
       <div className="mt-8 rounded-[var(--radius-lg)] border border-[var(--border)] bg-white p-6">
         <strong>Live prices could not be loaded.</strong>
-        <p className="mt-2 text-[var(--text-2)]">Try again in a minute. Model prices carry no Basktre markup; the only fee is 4% added on top when you add funds.</p>
+        <p className="mt-2 text-[var(--text-2)]">Try again in a minute. Model prices carry zero Basktre token markup. INR top-ups add a 4% platform fee, 18% GST and a 2% FX spread.</p>
       </div>
     );
   }
