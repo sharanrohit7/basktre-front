@@ -53,14 +53,14 @@ export const GUIDES: Guide[] = [
     description:
       "Run Claude Code through Basktre: set ANTHROPIC_BASE_URL to https://api.basktre.in, pick a Claude model, cap output tokens and keep prompt caching.",
     intro:
-      "Set `ANTHROPIC_BASE_URL` to `https://api.basktre.in`, set `ANTHROPIC_MODEL` to a Claude tag such as `claude-sonnet-4-6`, and give Claude Code a Basktre key. Claude Code then streams through Basktre's Anthropic-compatible Messages endpoint with prompt caching.1.",
+      "Set `ANTHROPIC_BASE_URL` to `https://api.basktre.in`, set `ANTHROPIC_MODEL` to a Claude tag such as `claude-sonnet-4-6`, and give Claude Code a Basktre key. Claude Code then streams through Basktre's Anthropic-compatible Messages endpoint with prompt caching.",
     endpoint: "/v1/messages",
     baseUrl: "https://api.basktre.in",
     steps: [
       KEY_STEP,
       {
         name: "Add Basktre to your project settings",
-        text: "Save your key in `~/.basktre-key`, then put this in `.claude/settings.json` in your project, or in `~/.claude/settings.json` for every project. Claude Code runs `apiKeyHelper` to read the key, so the key stays out of the settings file.",
+        text: "Save your key in `~/.basktre-key`, then put this in `.claude/settings.json` in your project, or in `~/.claude/settings.json` for every project. Claude Code runs `apiKeyHelper` to read the key, so the key stays out of the settings file. On Windows, `cat` is usually not available to Claude Code: use `\"apiKeyHelper\": \"type \\\"%USERPROFILE%\\\\.basktre-key\\\"\"` instead.",
         code: `{
   "apiKeyHelper": "cat ~/.basktre-key",
   "env": {
@@ -115,7 +115,7 @@ export CLAUDE_CODE_MAX_OUTPUT_TOKENS="8000"`
       {
         heading: "What do common errors mean?",
         answer:
-          "\"Only streaming is supported\" usually means the model name is wrong: check `ANTHROPIC_MODEL`. HTTP 402 means the balance cannot hold the request: top up, or lower `CLAUDE_CODE_MAX_OUTPUT_TOKENS`. \"Not logged in\" means Claude Code found no key: check `apiKeyHelper` or `ANTHROPIC_API_KEY`."
+          "\"Only streaming is supported\" usually means the model name is wrong: check `ANTHROPIC_MODEL`. HTTP 402 means the balance cannot hold the request: top up, or lower `CLAUDE_CODE_MAX_OUTPUT_TOKENS`. \"Not logged in\" means Claude Code found no key: check `apiKeyHelper` or `ANTHROPIC_API_KEY`. \"Your apiKeyHelper script is failing\" means the command could not read the key file; on Windows, use the `type` form above."
       },
       BYOK_SECTION("Anthropic")
     ],
@@ -138,7 +138,7 @@ export CLAUDE_CODE_MAX_OUTPUT_TOKENS="8000"`
     description:
       "Add Basktre to Codex CLI as a profile with a custom provider. Use GPT, Claude or DeepSeek models over a streaming, stateless Responses API.",
     intro:
-      "Save a Basktre profile as `~/.codex/basktre.config.toml` with `base_url = \"https://api.basktre.in/v1\"`, then run `codex --profile basktre`. Codex CLI streams through Basktre's Responses endpoint, and your normal Codex setup stays as it is.164.",
+      "Save a Basktre profile as `~/.codex/basktre.config.toml` with `base_url = \"https://api.basktre.in/v1\"`, then run `codex --profile basktre`. Codex CLI streams through Basktre's Responses endpoint, and your normal Codex setup stays as it is.",
     endpoint: "/v1/responses",
     baseUrl: "https://api.basktre.in/v1",
     steps: [
@@ -242,9 +242,9 @@ codex --profile basktre`
         "apiKey": "{env:BASKTRE_API_KEY}"
       },
       "models": {
-        "claude-sonnet-4-6": { "name": "Claude Sonnet 4.6" },
-        "gpt-5.2": { "name": "GPT-5.2" },
-        "deepseek-v4-flash": { "name": "DeepSeek V4 Flash" }
+        "claude-sonnet-4-6": { "name": "Claude Sonnet 4.6", "limit": { "context": 200000, "output": 8000 } },
+        "gpt-5.2": { "name": "GPT-5.2", "limit": { "context": 200000, "output": 8000 } },
+        "deepseek-v4-flash": { "name": "DeepSeek V4 Flash", "limit": { "context": 200000, "output": 8000 } }
       }
     }
   }
@@ -252,8 +252,9 @@ codex --profile basktre`
       },
       {
         name: "Export the key and start OpenCode",
-        text: "OpenCode reads the key through `{env:BASKTRE_API_KEY}`.",
+        text: "OpenCode reads the key through `{env:BASKTRE_API_KEY}`. Its background service only sees variables that were set when it started, so restart it after setting the key. In PowerShell, use `$env:BASKTRE_API_KEY=\"sk-YOUR_BASKTRE_KEY\"`.",
         code: `export BASKTRE_API_KEY="sk-YOUR_BASKTRE_KEY"
+opencode service restart
 opencode`
       }
     ],
@@ -261,7 +262,17 @@ opencode`
       {
         heading: "Should I use the OpenAI-compatible or the Anthropic provider?",
         answer:
-          "The OpenAI-compatible provider covers every model with one config and is the simplest start. For Claude-heavy work, configure OpenCode's `anthropic` provider with base URL `https://api.basktre.in/v1` to keep Anthropic's native prompt caching. Unlike Claude Code, OpenCode's Anthropic provider needs the `/v1` on the end."
+          "The OpenAI-compatible provider covers every model with one config and is the simplest start. For Claude-heavy work, configure OpenCode's `anthropic` provider with base URL `https://api.basktre.in/v1` to keep Anthropic's native prompt caching. Unlike Claude Code, OpenCode's Anthropic provider needs the `/v1` on the end. Set an output limit, or OpenCode asks for 128,000 output tokens, which a small balance cannot cover.",
+        code: `{
+  "$schema": "https://opencode.ai/config.json",
+  "small_model": "anthropic/claude-haiku-4-5",
+  "provider": {
+    "anthropic": {
+      "options": { "baseURL": "https://api.basktre.in/v1", "apiKey": "{env:BASKTRE_API_KEY}" },
+      "models": { "claude-sonnet-4-6": { "limit": { "context": 200000, "output": 8000 } } }
+    }
+  }
+}`
       },
       {
         heading: "Does model auto work in OpenCode?",
@@ -289,7 +300,7 @@ opencode`
       KEY_STEP,
       {
         name: "Point Aider at Basktre and start it",
-        text: "The `openai/` prefix tells Aider to send OpenAI Chat Completions requests to the base URL.",
+        text: "The `openai/` prefix tells Aider to send OpenAI Chat Completions requests to the base URL. In PowerShell, set each variable as `$env:NAME=\"value\"`.",
         code: `export OPENAI_API_BASE="https://api.basktre.in/v1"
 export OPENAI_API_KEY="sk-YOUR_BASKTRE_KEY"
 
@@ -364,7 +375,7 @@ aider --model openai/claude-sonnet-4-6 --no-auto-commits`
     description:
       "Add Basktre to the DeepSeek Harness desktop app as a Custom model API, load the model list from Basktre, and use DeepSeek, Claude or GPT models.",
     intro:
-      "In DeepSeek Harness, add a model provider of type Custom model API with the OpenAI Chat Completions protocol, base URL `https://api.basktre.in/v1` and a Basktre key. Fetch available models loads Basktre's model list, so you do not type model names.2.",
+      "In DeepSeek Harness, add a model provider of type Custom model API with the OpenAI Chat Completions protocol, base URL `https://api.basktre.in/v1` and a Basktre key. Fetch available models loads Basktre's model list, so you do not type model names.",
     endpoint: "/v1/chat/completions",
     baseUrl: "https://api.basktre.in/v1",
     steps: [
