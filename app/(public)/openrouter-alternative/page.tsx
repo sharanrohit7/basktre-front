@@ -3,7 +3,7 @@ import Link from "next/link";
 import { SeoPage } from "@/components/seo/SeoPage";
 
 export const metadata: Metadata = {
-  title: "OpenRouter Alternative: $0 BYOK, UPI Top-ups, No Logs",
+  title: "OpenRouter Alternative: $0 BYOK, UPI, No Logs",
   description:
     "Basktre vs OpenRouter, checked 21 Dec 2026: credit fees, BYOK pricing, UPI and INR payments, streaming endpoints, logging and model coverage.",
   alternates: { canonical: "/openrouter-alternative" }
@@ -103,7 +103,7 @@ export default function Page() {
       <p className="answer">
         Basktre fits developers who run coding agents like Claude Code or Codex CLI on GPT, Claude and DeepSeek. It
         suits you if you want to bring your own keys without a usage fee, pay in rupees over UPI, or need a gateway
-        that stores no prompt text. It also speaks the Anthropic Messages API natively.
+        that stores no prompt text. It also serves an Anthropic-compatible Messages endpoint for Claude Code.
       </p>
 
       <h2>When is OpenRouter the better choice?</h2>

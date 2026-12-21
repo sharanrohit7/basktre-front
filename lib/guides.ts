@@ -33,7 +33,7 @@ const KEY_STEP: GuideStep = {
 
 const BYOK_SECTION = (provider: string): GuideSection => ({
   heading: `Can I use my own ${provider} key?`,
-  answer: `Yes. Create a BYOK workspace, add up to three ${provider} keys under Provider keys, and keep your Basktre key in the agent. Basktre charges $0 for BYOK traffic, with no monthly call cap. If one key is rate-limited or down before streaming starts, the next key takes over. Limits are 300 requests per minute and 50 concurrent streams.`
+  answer: `Yes. Create a BYOK workspace, add up to three ${provider} keys under Provider keys and keep your Basktre key in the agent. Basktre charges $0, with no monthly call cap. If one key is rate-limited or down before streaming starts, the next key takes over. Limits are 300 requests per minute and 50 concurrent streams.`
 });
 
 const LOGGING_FAQ: GuideFaq = {
@@ -163,7 +163,7 @@ codex`
     slug: "opencode",
     name: "OpenCode",
     title: "Use OpenCode with Basktre",
-    metaTitle: "OpenCode Custom Provider Setup for GPT, Claude & DeepSeek",
+    metaTitle: "OpenCode Setup for GPT, Claude & DeepSeek",
     description:
       "Add Basktre to opencode.json as an OpenAI-compatible provider, or use the Anthropic provider for native Claude prompt caching. Tested December 2026.",
     intro:
@@ -226,7 +226,7 @@ opencode`
     slug: "aider",
     name: "Aider",
     title: "Use Aider with Basktre",
-    metaTitle: "Aider with an OpenAI-Compatible API Base: Setup Guide",
+    metaTitle: "Aider with an OpenAI-Compatible API Base",
     description:
       "Run Aider through Basktre with OPENAI_API_BASE and an openai/ model prefix. Covers streaming, --no-auto-commits and reasoning effort. Tested December 2026.",
     intro:
@@ -269,7 +269,7 @@ aider --model openai/claude-sonnet-4-6 --no-auto-commits`
     slug: "cline-cli",
     name: "Cline CLI",
     title: "Use the Cline CLI with Basktre",
-    metaTitle: "Cline CLI with an OpenAI-Compatible Base URL: Setup",
+    metaTitle: "Cline CLI with an OpenAI-Compatible Base URL",
     description:
       "Connect the Cline command line to Basktre with the OpenAI Compatible provider and base URL https://api.basktre.in/v1. Tested December 2026.",
     intro:

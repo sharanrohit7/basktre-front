@@ -4,7 +4,7 @@ const features = [
   { title: "Fallback chains", body: "Give any model up to three fallbacks. If it fails before the first token, the next one answers and the response says which." },
   { title: "Key failover", body: "Add up to three keys per provider. A 429, bad key or outage on one moves the request to the next, before any fallback model." },
   { title: "Prompt caching", body: "Anthropic cache_control breakpoints pass through on messages and tools, so long agent prompts are read back at the cached price." },
-  { title: "300 RPM, 50 streams", body: "Per workspace, with no monthly call cap. Long reasoning streams get keepalives instead of timing out." },
+  { title: "300 RPM, 50 streams", body: "Per workspace, with no monthly call cap. Long reasoning streams get a keepalive every 15 seconds." },
   { title: "Zero prompt logs", body: "Same rule as managed workspaces: prompt and response bodies are never stored. Only token counts and timing." },
   { title: "Encrypted keys", body: "Provider keys are encrypted with AES-256. The dashboard only ever shows a short suffix." }
 ];

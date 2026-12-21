@@ -3,7 +3,7 @@ import Link from "next/link";
 import { DocPageLayout } from "@/components/docs/DocPageLayout";
 
 export const metadata: Metadata = {
-  title: "Fallback & Retries — Basktre API Docs",
+  title: "Fallback & Retries — API Docs",
   description:
     "How Basktre workspace model fallback chains, credential failover, commit points, and routing headers work across native and /v1 APIs.",
   alternates: { canonical: "/docs/fallback" }

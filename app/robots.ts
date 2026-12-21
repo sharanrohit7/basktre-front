@@ -6,7 +6,7 @@ const PRIVATE = ["/dashboard", "/dashboard/", "/api", "/api/", "/auth/"];
 /**
  * Search and AI crawlers we explicitly welcome. A named group replaces the
  * `*` group for that bot, so each one repeats the private paths.
- * Google-Extended is a control token (no crawler of its own) for Gemini
+ * Google-Extended is a control token (no crawler of its own) for Google AI
  * grounding and training; listing it allows Google's AI fetches of /docs.
  */
 const AI_AND_SEARCH_BOTS = [

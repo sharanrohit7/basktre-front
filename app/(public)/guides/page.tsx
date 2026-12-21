@@ -6,7 +6,7 @@ import { RichText } from "@/components/seo/RichText";
 import { GUIDES, UNTESTED_GUIDES } from "@/lib/guides";
 
 export const metadata: Metadata = {
-  title: "Coding Agent Setup Guides: Claude Code, Codex CLI, Aider",
+  title: "Coding Agent Guides: Claude Code, Codex CLI, Aider",
   description:
     "Tested setups for Claude Code, Codex CLI, OpenCode, Aider and the Cline CLI on GPT, Claude and DeepSeek through one streaming gateway.",
   alternates: { canonical: "/guides" }
@@ -36,7 +36,7 @@ export default function GuidesPage() {
     >
       <h2>Which agents have tested guides?</h2>
       <p className="answer">
-        Five agents have full guides. Claude Code uses the Anthropic-compatible endpoint at <code>https://api.basktre.in</code>.
+        Five agents have full, step-by-step setup guides. Claude Code uses the Anthropic-compatible endpoint at <code>https://api.basktre.in</code>.
         Codex CLI, OpenCode, Aider and the Cline CLI use the OpenAI-compatible endpoint at <code>https://api.basktre.in/v1</code>.
         All of them stream every request, which Basktre requires.
       </p>

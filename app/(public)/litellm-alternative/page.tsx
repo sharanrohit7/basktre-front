@@ -3,7 +3,7 @@ import Link from "next/link";
 import { SeoPage } from "@/components/seo/SeoPage";
 
 export const metadata: Metadata = {
-  title: "LiteLLM Alternative: Hosted Gateway, $0 BYOK, No Proxy to Run",
+  title: "LiteLLM Alternative: Hosted, $0 BYOK, No Proxy",
   description:
     "Basktre vs a self-hosted LiteLLM proxy: hosting, providers, BYOK cost, logging, UPI payments and how to migrate. LiteLLM details checked 21 Dec 2026.",
   alternates: { canonical: "/litellm-alternative" }
@@ -63,7 +63,7 @@ export default function Page() {
       <h2>When is Basktre simpler?</h2>
       <p className="answer">
         Basktre is simpler when you would rather not run infrastructure. There is no proxy, database or upgrade cycle
-        to own. Claude Code, Codex CLI and other agents have tested guides, Claude Code gets a native Anthropic
+        to own. Claude Code, Codex CLI and other agents have tested guides, Claude Code gets an Anthropic-compatible
         endpoint, and you can pay in rupees over UPI or bring your own keys for $0.
       </p>
 

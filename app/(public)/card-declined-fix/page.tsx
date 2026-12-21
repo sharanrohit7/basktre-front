@@ -3,7 +3,7 @@ import Link from "next/link";
 import { SeoPage } from "@/components/seo/SeoPage";
 
 export const metadata: Metadata = {
-  title: "AI API Card Declined in India? Fixes for OpenAI, Claude & DeepSeek",
+  title: "AI API Card Declined in India? How to Fix It",
   description:
     "Why Indian debit and credit cards get declined on foreign AI API billing pages, how to fix it in your bank app, and how to pay for the same models over UPI.",
   alternates: { canonical: "/card-declined-fix" }
@@ -13,7 +13,7 @@ const faqs = [
   {
     question: "Is Basktre the same as an OpenAI or Anthropic account?",
     answer:
-      "No. Basktre is a separate gateway with its own key and wallet. It calls OpenAI, Anthropic and DeepSeek models for you, but it does not top up or unlock your account on those providers' own consoles."
+      "No. Basktre is a separate gateway with its own key and wallet. It calls OpenAI, Anthropic and DeepSeek models for you, but it does not top up or change your account on those providers' own consoles."
   },
   {
     question: "Does Basktre store my prompts?",

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { DocPageLayout } from "@/components/docs/DocPageLayout";
 
 export const metadata: Metadata = {
-  title: "Prompt & Tool Caching — Basktre API Docs",
+  title: "Prompt & Tool Caching — API Docs",
   description:
     "How Anthropic cache_control breakpoints work across /v1/messages, /v1/chat/completions, /v1/responses, and /api/v1/models/stream, plus cache usage reporting and billing.",
   alternates: { canonical: "/docs/caching" }

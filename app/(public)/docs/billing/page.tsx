@@ -3,7 +3,7 @@ import Link from "next/link";
 import { DocPageLayout } from "@/components/docs/DocPageLayout";
 
 export const metadata: Metadata = {
-  title: "Billing, Platform Fee & GST — Basktre API Docs",
+  title: "Billing, Platform Fee & GST — API Docs",
   description:
     "How Basktre prepaid USD wallets, INR top-ups (4% platform fee + 18% GST), pre-run wallet holds, and exact per-token settlements work.",
   alternates: { canonical: "/docs/billing" }

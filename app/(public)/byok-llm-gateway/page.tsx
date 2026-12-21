@@ -3,7 +3,7 @@ import Link from "next/link";
 import { SeoPage } from "@/components/seo/SeoPage";
 
 export const metadata: Metadata = {
-  title: "BYOK LLM Gateway: Use Your Own OpenAI & Anthropic Keys for $0",
+  title: "BYOK LLM Gateway: Your Own Keys for $0",
   description:
     "Route your own OpenAI, Anthropic and DeepSeek keys through one streaming endpoint for $0: key failover, fallback chains, prompt caching, no prompt logging.",
   alternates: { canonical: "/byok-llm-gateway" }

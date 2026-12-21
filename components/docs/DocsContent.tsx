@@ -834,7 +834,7 @@ export default function DocsContent() {
         {ENDPOINTS.map((endpoint) => (
           <section key={endpoint.id} id={endpoint.id} className="space-y-8 pt-8">
             <div className="border-b border-[var(--border)] pb-6">
-              <div className="flex items-center gap-3 mb-4">
+              <div className="flex flex-wrap items-center gap-3 mb-4">
                 <span
                   className="rounded-md border px-2 py-0.5 font-mono text-[12px] font-semibold"
                   style={{ color: methodColors[endpoint.method], borderColor: "currentColor" }}

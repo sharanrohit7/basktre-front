@@ -3,7 +3,7 @@ import Link from "next/link";
 import { DocPageLayout } from "@/components/docs/DocPageLayout";
 
 export const metadata: Metadata = {
-  title: "Quickstart — Basktre API Docs",
+  title: "Quickstart — API Docs",
   description:
     "Create a Basktre workspace API key and send your first streaming request using OpenAI Chat Completions, OpenAI Responses, Anthropic Messages, or Basktre's native API.",
   alternates: { canonical: "/docs/quickstart" }

@@ -46,7 +46,7 @@ export default function PayloadDiff() {
               <span className="font-semibold">What your agent sends</span>
               <span className="font-medium text-[var(--danger)]">Streamed through, never stored</span>
             </figcaption>
-            <pre className="overflow-x-auto px-4 py-4 font-mono text-[12.5px] leading-[1.7] text-[var(--text-2)] line-through decoration-[var(--danger)]/40" tabIndex={0}>
+            <pre className="overflow-x-auto px-4 py-4 font-mono text-[12.5px] leading-[1.7] text-[var(--text-2)]" tabIndex={0}>
               {request}
             </pre>
           </figure>

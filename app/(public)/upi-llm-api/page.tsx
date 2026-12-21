@@ -4,7 +4,7 @@ import { SeoPage } from "@/components/seo/SeoPage";
 import { TOPUP_EXAMPLE as X } from "@/lib/facts";
 
 export const metadata: Metadata = {
-  title: "LLM API with UPI Payments: GPT, Claude & DeepSeek in INR",
+  title: "LLM API with UPI: GPT, Claude & DeepSeek in INR",
   description:
     "Pay for OpenAI, Anthropic and DeepSeek API usage in rupees over UPI. USD wallet, zero token markup, every fee shown up front, GST invoices on request.",
   alternates: { canonical: "/upi-llm-api" }
