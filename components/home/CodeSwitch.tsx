@@ -163,8 +163,7 @@ export default function CodeSwitch() {
             Change the base URL. Keep streaming.
           </h2>
           <p className="mt-4 max-w-[42ch] text-[17px] leading-[1.65] text-[var(--text-2)]">
-            Point your agent or SDK at Basktre, paste a key, and pick a model. We ran each agent below on real code
-            changes in December 2026.
+            Point your agent or SDK at Basktre, paste a key, and pick a model. Each agent below has a full setup guide.
           </p>
           <ul className="mt-6 space-y-2.5 text-[15px] leading-[1.55] text-[var(--text-2)]">
             {points.map((p, i) => (

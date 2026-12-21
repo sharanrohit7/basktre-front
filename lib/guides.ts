@@ -24,6 +24,8 @@ export type Guide = {
   sections: GuideSection[];
   faqs: GuideFaq[];
   updated: string;
+  /** Month we last ran the guide end to end, shown as its status. Bump it only after re-running. */
+  tested: string;
 };
 
 const KEY_STEP: GuideStep = {
@@ -51,7 +53,7 @@ export const GUIDES: Guide[] = [
     description:
       "Run Claude Code through Basktre: set ANTHROPIC_BASE_URL to https://api.basktre.in, pick a Claude model, cap output tokens and keep prompt caching.",
     intro:
-      "Set `ANTHROPIC_BASE_URL` to `https://api.basktre.in`, set `ANTHROPIC_MODEL` to a Claude tag such as `claude-sonnet-4-6`, and give Claude Code a Basktre key. Claude Code then streams through Basktre's Anthropic-compatible Messages endpoint with prompt caching. We tested this setup end to end in December 2026 on Claude Code 2.1.",
+      "Set `ANTHROPIC_BASE_URL` to `https://api.basktre.in`, set `ANTHROPIC_MODEL` to a Claude tag such as `claude-sonnet-4-6`, and give Claude Code a Basktre key. Claude Code then streams through Basktre's Anthropic-compatible Messages endpoint with prompt caching.1.",
     endpoint: "/v1/messages",
     baseUrl: "https://api.basktre.in",
     steps: [
@@ -125,7 +127,8 @@ export CLAUDE_CODE_MAX_OUTPUT_TOKENS="8000"`
           "Yes. In workspace settings, give `claude-sonnet-4-6` up to three fallback models. If it fails before the first output, Basktre tries them in order and names the model that answered in the `X-Basktre-Served-Model` header. Pick Claude models as fallbacks for agent work."
       }
     ],
-    updated: "2026-12-21"
+    updated: "2026-12-21",
+    tested: "December 2026"
   },
   {
     slug: "codex-cli",
@@ -135,7 +138,7 @@ export CLAUDE_CODE_MAX_OUTPUT_TOKENS="8000"`
     description:
       "Add Basktre to Codex CLI as a profile with a custom provider. Use GPT, Claude or DeepSeek models over a streaming, stateless Responses API.",
     intro:
-      "Save a Basktre profile as `~/.codex/basktre.config.toml` with `base_url = \"https://api.basktre.in/v1\"`, then run `codex --profile basktre`. Codex CLI streams through Basktre's Responses endpoint, and your normal Codex setup stays as it is. We tested this setup end to end in December 2026 on Codex CLI 0.164.",
+      "Save a Basktre profile as `~/.codex/basktre.config.toml` with `base_url = \"https://api.basktre.in/v1\"`, then run `codex --profile basktre`. Codex CLI streams through Basktre's Responses endpoint, and your normal Codex setup stays as it is.164.",
     endpoint: "/v1/responses",
     baseUrl: "https://api.basktre.in/v1",
     steps: [
@@ -152,8 +155,6 @@ name = "Basktre"
 base_url = "https://api.basktre.in/v1"
 env_key = "BASKTRE_API_KEY"
 wire_api = "responses"
-request_max_retries = 1
-stream_max_retries = 1
 
 [features]
 apps = false`
@@ -208,10 +209,11 @@ codex --profile basktre`
       {
         question: "Why do failed requests take a while?",
         answer:
-          "Codex retries a failed request several times by default, including errors that cannot succeed on retry, such as a wrong key or a low balance. `request_max_retries` and `stream_max_retries` in the provider block keep that short."
+          "Codex retries a failed request several times by default, including errors that cannot succeed on retry, such as a wrong key or a low balance. Set `request_max_retries` and `stream_max_retries` in the provider block to retry less; `0` turns retries off, so a failed request fails at once."
       }
     ],
-    updated: "2026-12-21"
+    updated: "2026-12-21",
+    tested: "December 2026"
   },
   {
     slug: "opencode",
@@ -219,9 +221,9 @@ codex --profile basktre`
     title: "Use OpenCode with Basktre",
     metaTitle: "OpenCode Setup for GPT, Claude & DeepSeek",
     description:
-      "Add Basktre to opencode.json as an OpenAI-compatible provider, or use the Anthropic provider for native Claude prompt caching. Tested December 2026.",
+      "Add Basktre to opencode.json as an OpenAI-compatible provider, or use the Anthropic provider for native Claude prompt caching.",
     intro:
-      "Add Basktre to `opencode.json` as a provider using `@ai-sdk/openai-compatible` with `baseURL` set to `https://api.basktre.in/v1`. OpenCode then streams GPT, Claude and DeepSeek models through one key. For native Claude prompt caching, use OpenCode's Anthropic provider instead. We tested both in December 2026.",
+      "Add Basktre to `opencode.json` as a provider using `@ai-sdk/openai-compatible` with `baseURL` set to `https://api.basktre.in/v1`. OpenCode then streams GPT, Claude and DeepSeek models through one key. For native Claude prompt caching, use OpenCode's Anthropic provider instead.",
     endpoint: "/v1/chat/completions",
     baseUrl: "https://api.basktre.in/v1",
     steps: [
@@ -269,7 +271,8 @@ opencode`
       BYOK_SECTION("OpenAI, Anthropic or DeepSeek")
     ],
     faqs: [LOGGING_FAQ],
-    updated: "2026-12-21"
+    updated: "2026-12-21",
+    tested: "December 2026"
   },
   {
     slug: "aider",
@@ -277,9 +280,9 @@ opencode`
     title: "Use Aider with Basktre",
     metaTitle: "Aider with an OpenAI-Compatible API Base",
     description:
-      "Run Aider through Basktre with OPENAI_API_BASE and an openai/ model prefix. Covers streaming, --no-auto-commits and reasoning effort. Tested December 2026.",
+      "Run Aider through Basktre with OPENAI_API_BASE and an openai/ model prefix. Covers streaming, --no-auto-commits and reasoning effort.",
     intro:
-      "Set `OPENAI_API_BASE` to `https://api.basktre.in/v1`, use a Basktre key as `OPENAI_API_KEY`, and run Aider with a catalog tag prefixed by `openai/`, for example `openai/claude-sonnet-4-6`. Add `--no-auto-commits` and keep streaming on. We tested this setup end to end in December 2026.",
+      "Set `OPENAI_API_BASE` to `https://api.basktre.in/v1`, use a Basktre key as `OPENAI_API_KEY`, and run Aider with a catalog tag prefixed by `openai/`, for example `openai/claude-sonnet-4-6`. Add `--no-auto-commits` and keep streaming on.",
     endpoint: "/v1/chat/completions",
     baseUrl: "https://api.basktre.in/v1",
     steps: [
@@ -312,7 +315,8 @@ aider --model openai/claude-sonnet-4-6 --no-auto-commits`
       BYOK_SECTION("OpenAI, Anthropic or DeepSeek")
     ],
     faqs: [LOGGING_FAQ],
-    updated: "2026-12-21"
+    updated: "2026-12-21",
+    tested: "December 2026"
   },
   {
     slug: "cline-cli",
@@ -320,9 +324,9 @@ aider --model openai/claude-sonnet-4-6 --no-auto-commits`
     title: "Use the Cline CLI with Basktre",
     metaTitle: "Cline CLI with an OpenAI-Compatible Base URL",
     description:
-      "Connect the Cline command line to Basktre with the OpenAI Compatible provider and base URL https://api.basktre.in/v1. Tested December 2026.",
+      "Connect the Cline command line to Basktre with the OpenAI Compatible provider and base URL https://api.basktre.in/v1.",
     intro:
-      "In the Cline command line, run `cline auth`, choose the OpenAI Compatible provider, and enter `https://api.basktre.in/v1` as the base URL, a Basktre key, and a catalog model ID. Cline then streams GPT, Claude or DeepSeek models through Basktre. We tested this setup end to end in December 2026.",
+      "In the Cline command line, run `cline auth`, choose the OpenAI Compatible provider, and enter `https://api.basktre.in/v1` as the base URL, a Basktre key, and a catalog model ID. Cline then streams GPT, Claude or DeepSeek models through Basktre.",
     endpoint: "/v1/chat/completions",
     baseUrl: "https://api.basktre.in/v1",
     steps: [
@@ -349,7 +353,8 @@ aider --model openai/claude-sonnet-4-6 --no-auto-commits`
       BYOK_SECTION("OpenAI, Anthropic or DeepSeek")
     ],
     faqs: [LOGGING_FAQ],
-    updated: "2026-12-21"
+    updated: "2026-12-21",
+    tested: "December 2026"
   },
   {
     slug: "deepseek-harness",
@@ -359,7 +364,7 @@ aider --model openai/claude-sonnet-4-6 --no-auto-commits`
     description:
       "Add Basktre to the DeepSeek Harness desktop app as a Custom model API, load the model list from Basktre, and use DeepSeek, Claude or GPT models.",
     intro:
-      "In DeepSeek Harness, add a model provider of type Custom model API with the OpenAI Chat Completions protocol, base URL `https://api.basktre.in/v1` and a Basktre key. Fetch available models loads Basktre's model list, so you do not type model names. We tested this setup end to end in December 2026 on DeepSeek Harness 0.2.",
+      "In DeepSeek Harness, add a model provider of type Custom model API with the OpenAI Chat Completions protocol, base URL `https://api.basktre.in/v1` and a Basktre key. Fetch available models loads Basktre's model list, so you do not type model names.2.",
     endpoint: "/v1/chat/completions",
     baseUrl: "https://api.basktre.in/v1",
     steps: [
@@ -400,7 +405,8 @@ aider --model openai/claude-sonnet-4-6 --no-auto-commits`
       BYOK_SECTION("DeepSeek, OpenAI or Anthropic")
     ],
     faqs: [LOGGING_FAQ],
-    updated: "2026-12-21"
+    updated: "2026-12-21",
+    tested: "December 2026"
   }
 ];
 

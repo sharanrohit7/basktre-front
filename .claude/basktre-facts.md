@@ -29,6 +29,7 @@ Last confirmed by the founder: 2026-12-21.
     - Codex: profiles are `~/.codex/<name>.config.toml` files since 0.134. ChatGPT-signed-in users need `[features] apps = false`, or requests exceed the 128-tool limit. `web_search = "live"` breaks `deepseek-v4-pro`.
     - DeepSeek Harness works through Custom model API (OpenAI Chat Completions at `/v1`, or Anthropic Messages without `/v1`). Its built-in DeepSeek card does not work with Basktre.
 - NOT tested: Claude desktop app (gateway mode), Codex desktop app.
+- Copy rule: the only "tested" date is each guide's `tested` field (shown as its status). Site-wide copy says "setup guides" with no date or version, so it never needs updating. Bump a guide's `tested` only after re-running it; re-run when the router changes or a user reports a broken setting.
 - Setup guides only, NOT tested: Cline editor extension, Roo Code editor extension.
 
 ## Pricing and wallet

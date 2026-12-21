@@ -51,7 +51,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
         </div>
         <div>
           <dt className="text-[13px] text-[var(--text-3)]">Status</dt>
-          <dd className="mt-1 font-medium text-[var(--success)]">Tested, December 2026</dd>
+          <dd className="mt-1 font-medium text-[var(--success)]">Tested, {guide.tested}</dd>
         </div>
       </dl>
 

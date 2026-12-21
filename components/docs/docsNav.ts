@@ -16,7 +16,7 @@ export const DOC_NAV_ITEMS: DocNavItem[] = [
     href: "/guides",
     label: "Coding agent guides",
     group: "Start",
-    summary: "Tested setups for Claude Code, Codex CLI, OpenCode, Aider, the Cline CLI and DeepSeek Harness."
+    summary: "Setup guides for Claude Code, Codex CLI, OpenCode, Aider, the Cline CLI and DeepSeek Harness."
   },
   {
     href: "/docs",

@@ -34,7 +34,7 @@ export const TOPUP_EXAMPLE = {
 
 export const SIGNUP_CREDIT = "$1";
 
-/** Agents run end-to-end through Basktre in December 2026. */
+/** Agents with a tested setup guide. Each guide's `tested` field in lib/guides.ts holds the month it was last run. */
 export const TESTED_AGENTS = ["Claude Code", "Codex CLI", "OpenCode", "Aider", "Cline CLI", "DeepSeek Harness"] as const;
 
 /** Editor extensions with setup notes that have not been tested. */

@@ -8,7 +8,7 @@ import { GUIDES, UNTESTED_GUIDES } from "@/lib/guides";
 export const metadata: Metadata = {
   title: "Coding Agent Guides: Claude Code, Codex CLI, Aider",
   description:
-    "Tested setups for Claude Code, Codex CLI, OpenCode, Aider, the Cline CLI and DeepSeek Harness on GPT, Claude and DeepSeek through one streaming gateway.",
+    "Setup guides for Claude Code, Codex CLI, OpenCode, Aider, the Cline CLI and DeepSeek Harness on GPT, Claude and DeepSeek through one streaming gateway.",
   alternates: { canonical: "/guides" }
 };
 
@@ -16,7 +16,7 @@ const faqs = [
   {
     question: "What does tested mean here?",
     answer:
-      "We ran the agent on real code changes through Basktre in December 2026: reading files, calling tools, editing and running tests, with the settings on its guide page. Agents change often, so tell us at tech@basktre.in if a setting stops working."
+      "We ran the agent on real code changes through Basktre, reading files, calling tools and editing code, with the settings on its guide page. Each guide shows the month we last ran it. Agents change often, so tell us at tech@basktre.in if a setting stops working."
   },
   {
     question: "Do the Claude and Codex desktop apps work?",
@@ -30,11 +30,11 @@ export default function GuidesPage() {
     <SeoPage
       path="/guides"
       title="Coding agent guides"
-      intro="Basktre works with Claude Code, Codex CLI, OpenCode, Aider, the Cline CLI and DeepSeek Harness, which we ran on real code changes in December 2026. Each guide gives the base URL, the config, and the limits we hit. Setup notes for two editor extensions are below, marked untested."
+      intro="Basktre works with Claude Code, Codex CLI, OpenCode, Aider, the Cline CLI and DeepSeek Harness. Each guide gives the base URL, the config, the limits we hit, and the month we last ran it on real code changes. Setup notes for two editor extensions are below, marked untested."
       faqs={faqs}
       updated="2026-12-21"
     >
-      <h2>Which agents have tested guides?</h2>
+      <h2>Which agents have setup guides?</h2>
       <p className="answer">
         Six agents have full, step-by-step setup guides. Claude Code uses the Anthropic-compatible endpoint at <code>https://api.basktre.in</code>.
         Codex CLI, OpenCode, Aider, the Cline CLI and DeepSeek Harness use the OpenAI-compatible endpoint at <code>https://api.basktre.in/v1</code>.
