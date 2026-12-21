@@ -53,6 +53,10 @@ export default function GuidesPage() {
                 <td><code>{g.endpoint}</code></td>
               </tr>
             ))}
+            <tr>
+              <td>DeepSeek Harness</td>
+              <td colSpan={2}>Tested, December 2026. Setup guide coming soon.</td>
+            </tr>
           </tbody>
         </table>
       </div>

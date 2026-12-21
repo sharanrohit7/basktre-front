@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/lib/auth";
+import GetKeyButton from "@/components/auth/GetKeyButton";
 
 /** `show` is the breakpoint from which a link appears; Docs is always visible. */
 const links = [
@@ -29,7 +30,7 @@ export default function Navbar() {
             Beta
           </span>
         </Link>
-        <div className="flex min-w-0 items-center gap-0.5 text-[15px] sm:gap-1">
+        <div className="flex min-w-0 items-center gap-0 text-[15px] sm:gap-1">
           {links.map((link) => {
             const active = pathname === link.href || pathname?.startsWith(`${link.href}/`);
             return (
@@ -37,7 +38,7 @@ export default function Navbar() {
                 key={link.href}
                 href={link.href}
                 aria-current={active ? "page" : undefined}
-                className={`${link.show} rounded-md px-2.5 py-2 transition-colors lg:px-3 ${
+                className={`${link.show} rounded-md px-2 py-2 transition-colors sm:px-2.5 lg:px-3 ${
                   active ? "font-medium text-[var(--text)]" : "text-[var(--text-2)] hover:text-[var(--text)]"
                 }`}
               >
@@ -50,10 +51,10 @@ export default function Navbar() {
               Dashboard
             </Link>
           ) : (
-            <Link href="/#start-building" className="btn-primary ml-1 whitespace-nowrap !px-4 !py-2 sm:ml-2">
-              <span className="sm:hidden">Get a key</span>
-              <span className="hidden sm:inline">Get an API key</span>
-            </Link>
+            <div className="ml-1 flex flex-shrink-0 items-center gap-1 sm:ml-2">
+              <GetKeyButton mode="signin" variant="ghost" size="sm" label="Sign in" className="!px-2.5" />
+              <GetKeyButton mode="signup" size="sm" label="Get an API key" mobileLabel="Get a key" />
+            </div>
           )}
         </div>
       </div>

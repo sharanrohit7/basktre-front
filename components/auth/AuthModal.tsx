@@ -48,9 +48,11 @@ function hasControlChar(value: string): boolean {
 interface AuthModalProps {
   open: boolean;
   onClose: () => void;
+  /** Only changes the first screen's title; the email, Google and GitHub flow is the same. */
+  mode?: "signin" | "signup";
 }
 
-export default function AuthModal({ open, onClose }: AuthModalProps) {
+export default function AuthModal({ open, onClose, mode = "signup" }: AuthModalProps) {
   const { loginWithSession } = useAuth();
   const { addToast } = useToast();
   const router = useRouter();
@@ -252,7 +254,7 @@ export default function AuthModal({ open, onClose }: AuthModalProps) {
   }
 
   return (
-    <Modal open={open} onClose={handleClose} title={MODAL_TITLES[step]} maxWidth={420}>
+    <Modal open={open} onClose={handleClose} title={step === "email" && mode === "signin" ? "Sign in to Basktre" : MODAL_TITLES[step]} maxWidth={420}>
       {step === "email" && (
         <form onSubmit={handleEmailSubmit} noValidate>
           <p className="text-[14px] leading-relaxed text-[var(--text-2)]">

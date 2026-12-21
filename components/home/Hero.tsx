@@ -22,7 +22,7 @@ export default function Hero() {
           and pay us $0, or top up in rupees over UPI. We never store your prompts or responses.
         </p>
         <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-          <GetKeyButton />
+          <GetKeyButton mode="signup" />
           <Link href="/guides/claude-code" className="py-2 text-[15px] font-medium text-[var(--text)] underline-offset-4 hover:underline">
             Set up Claude Code →
           </Link>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import JsonLd from "./JsonLd";
+import GetKeyButton from "@/components/auth/GetKeyButton";
 import { RichText, plain } from "./RichText";
 import { siteConfig } from "@/config/site";
 
@@ -136,9 +137,7 @@ export function SeoPage({
               No card needed for eligible new accounts. Or bring your own keys and pay Basktre $0.
             </p>
           </div>
-          <Link href="/#start-building" className="inline-flex items-center justify-center rounded-[var(--radius-md)] bg-white px-5 py-3 font-semibold text-[var(--ink)] hover:bg-white/90">
-            Get an API key
-          </Link>
+          <GetKeyButton mode="signup" variant="white" />
         </section>
       </article>
     </>

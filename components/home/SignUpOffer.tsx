@@ -3,7 +3,7 @@ import GetKeyButton from "@/components/auth/GetKeyButton";
 
 const terms = ["No card needed", "Eligible new accounts", "Works on every live model", "Or BYOK for $0"];
 
-/** Closing call to action. #start-building is the target of every "Get an API key" link. */
+/** Closing call to action. #start-building stays as an anchor for external links. */
 export default function SignUpOffer() {
   return (
     <section id="start-building" aria-labelledby="start-building-title" className="bg-[var(--ink)] text-white">
@@ -25,7 +25,7 @@ export default function SignUpOffer() {
           </ul>
         </div>
         <div className="flex flex-col items-start gap-4">
-          <GetKeyButton tone="white" />
+          <GetKeyButton mode="signup" variant="white" />
           <Link href="/docs/quickstart" className="py-1 text-[15px] text-white/80 underline-offset-4 hover:text-white hover:underline">
             Read the quickstart
           </Link>

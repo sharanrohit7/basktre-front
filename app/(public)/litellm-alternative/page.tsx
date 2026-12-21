@@ -48,7 +48,7 @@ export default function Page() {
             <tr><td>Managed credit</td><td>USD wallet, INR top-ups over UPI, 4% fee + GST + 2% FX spread</td><td>Not applicable; you pay providers directly</td></tr>
             <tr><td>Endpoints</td><td>OpenAI-compatible <code>/v1</code> and Anthropic-compatible Messages, streaming-only</td><td>OpenAI-compatible endpoint for all providers</td></tr>
             <tr><td>Prompt storage</td><td>Never stores prompt or response bodies</td><td>Depends on your configuration and logging callbacks</td></tr>
-            <tr><td>Coding agents</td><td>Claude Code, Codex CLI, OpenCode, Aider, Cline CLI tested</td><td>Depends on your setup</td></tr>
+            <tr><td>Coding agents</td><td>Claude Code, Codex CLI, OpenCode, Aider, Cline CLI and DeepSeek Harness tested</td><td>Depends on your setup</td></tr>
           </tbody>
         </table>
       </div>

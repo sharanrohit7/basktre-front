@@ -5,3 +5,4 @@ out
 .env.*.local
 .vercel
 tsconfig.tsbuildinfo
+.playwright-mcp/

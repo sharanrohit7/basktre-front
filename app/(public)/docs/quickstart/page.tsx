@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DocPageLayout } from "@/components/docs/DocPageLayout";
+import GetKeyButton from "@/components/auth/GetKeyButton";
 
 export const metadata: Metadata = {
   title: "Quickstart — API Docs",
@@ -19,7 +20,7 @@ export default function QuickstartPage() {
       <h2>1. Create a workspace API key</h2>
       <ol>
         <li>
-          Sign in at <Link href="/#start-building">basktre.in</Link> and open{" "}
+          <GetKeyButton mode="signin" variant="ghost" label="Sign in" className="!inline !h-auto !p-0 !text-[length:inherit] !font-medium !text-[var(--accent)] underline underline-offset-4" /> and open{" "}
           <Link href="/dashboard/api-keys">Gateway Keys</Link> in your workspace dashboard.
         </li>
         <li>
