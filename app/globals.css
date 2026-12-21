@@ -279,7 +279,7 @@ body {
 .seo-content > p.answer { color: var(--text); }
 .seo-content > .table-wrap { margin-top: 1.5rem; overflow-x: auto; }
 .seo-content > .table-wrap > table { margin-top: 0; min-width: 640px; }
-.seo-content > .guide-steps { margin-top: 1.25rem; counter-reset: step; }
+.seo-content > ol.guide-steps { margin: 1.25rem 0 0; list-style: none; counter-reset: step; }
 .seo-content > .guide-steps > li { position: relative; margin-top: 1.5rem; padding-left: 2.5rem; counter-increment: step; }
 .seo-content > .guide-steps > li::before { content: counter(step); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 999px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 600; }
 .seo-content > .guide-steps pre { margin-top: .75rem; overflow-x: auto; border-radius: var(--radius-lg); background: var(--ink); padding: 1rem 1.25rem; color: rgba(255,255,255,.85); font-family: var(--font-mono); font-size: 13px; line-height: 1.7; }
