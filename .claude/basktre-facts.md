@@ -24,7 +24,12 @@ Last confirmed by the founder: 2026-12-21.
 
 ## Coding agents
 - Tested end-to-end in Dec 2026: Claude Code, Codex CLI, OpenCode, Aider, Cline CLI, DeepSeek Harness.
-  - The DeepSeek Harness guide is held back until the founder shares the tested config.
+  - Re-tested 2026-12-21 (Claude Code 2.1, Codex CLI 0.164, OpenCode 2.6, DeepSeek Harness 0.2):
+    - Claude Code needs `ANTHROPIC_MODEL` (its default model is not in the catalog) and a lower `CLAUDE_CODE_MAX_OUTPUT_TOKENS` (the wallet hold covers the full 32k output limit).
+    - Codex: profiles are `~/.codex/<name>.config.toml` files since 0.134. ChatGPT-signed-in users need `[features] apps = false`, or requests exceed the 128-tool limit. `web_search = "live"` breaks `deepseek-v4-pro`.
+    - DeepSeek Harness works through Custom model API (OpenAI Chat Completions at `/v1`, or Anthropic Messages without `/v1`). Its built-in DeepSeek card does not work with Basktre.
+- NOT tested: Claude desktop app (gateway mode), Codex desktop app.
+- Copy rule: the only "tested" date is each guide's `tested` field (shown as its status). Site-wide copy says "setup guides" with no date or version, so it never needs updating. Bump a guide's `tested` only after re-running it; re-run when the router changes or a user reports a broken setting.
 - Setup guides only, NOT tested: Cline editor extension, Roo Code editor extension.
 
 ## Pricing and wallet

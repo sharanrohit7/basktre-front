@@ -21,7 +21,7 @@ export function llmsTxt(): string {
 - Supported: text input, text and tool-call output, tool choice, parallel tool calls, fallback chains (up to 3 per model), BYOK key failover (up to 3 keys per provider), \`model: "auto"\` (managed workspaces only), prompt caching, reasoning controls, web search, structured output.
 - Not supported: image or vision input, audio, voice, video, image generation.
 - Logging: prompt and response bodies are not stored. Kept for billing: token counts, cost, model, status, latency, timestamp, key id.
-- Tested coding agents (Dec 2026): Claude Code, Codex CLI, OpenCode, Aider, Cline CLI, DeepSeek Harness. Setup notes for the Cline and Roo Code editor extensions are untested.
+- Coding agent setup guides: Claude Code, Codex CLI, OpenCode, Aider, Cline CLI, DeepSeek Harness. Each guide states the month it was last tested. Setup notes for the Cline and Roo Code editor extensions are untested.
 - BYOK: $0 from Basktre, no monthly call cap; ${BYOK_LIMITS.requestsPerMinute} requests/min and ${BYOK_LIMITS.concurrentStreams} concurrent streams per workspace.
 - Managed billing: USD wallet at listed per-token prices with zero token markup. $1 free credit for eligible new users, no card.
 - Top-ups: paid in INR through Cashfree, UPI live. ${TOPUP.platformFeePct}% platform fee, ${TOPUP.gstPct}% GST on credit plus fee, ${TOPUP.fxSpreadPct}% FX spread on the USD conversion. GST invoices on request, issued manually.
