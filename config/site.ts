@@ -1,7 +1,7 @@
 export const siteConfig = {
   name: "Basktre",
   description:
-    "One API key for a growing model catalog, with automatic cost-aware routing and transparent pricing.",
+    "Streaming LLM gateway for coding agents and apps: OpenAI, Anthropic and DeepSeek through one key. $0 BYOK, INR top-ups over UPI, zero prompt logging.",
   url: "https://basktre.in",
   logo: "https://basktre.in/basktre-logo.svg",
   socialProfiles: [] as string[]

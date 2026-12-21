@@ -39,11 +39,13 @@ export function formatPrice(value: number): string {
 export function providerBrand(tag: string): string {
   if (/^(gpt|o\d|chatgpt)/.test(tag)) return "OpenAI";
   if (tag.startsWith("claude")) return "Anthropic";
-  if (/^(gemini|gemma)/.test(tag)) return "Google";
-  if (tag.startsWith("llama")) return "Meta";
   if (tag.startsWith("deepseek")) return "DeepSeek";
-  if (tag.startsWith("qwen")) return "Qwen";
   return "Other";
+}
+
+/** Keeps only models from live providers (OpenAI, Anthropic, DeepSeek). */
+export function filterLiveProviders(providers: Provider[]): Provider[] {
+  return providers.filter((p) => providerBrand(p.tag.toLowerCase()) !== "Other");
 }
 
 export function estimateCost(provider: Provider, inputTokens: number, outputTokens: number, requests: number) {
@@ -72,10 +74,7 @@ export function selectFeaturedProviders(providers: Provider[], limit = 10): Prov
 const BRAND_COLOR: Record<string, string> = {
   OpenAI: "var(--p-openai)",
   Anthropic: "var(--p-anthropic)",
-  Google: "var(--p-google)",
-  Meta: "var(--p-meta)",
-  DeepSeek: "var(--p-deepseek)",
-  Qwen: "var(--p-qwen)"
+  DeepSeek: "var(--p-deepseek)"
 };
 
 /** The provider's line colour, used wherever that provider appears. */

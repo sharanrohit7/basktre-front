@@ -3,7 +3,7 @@ import Link from "next/link";
 import { DocPageLayout } from "@/components/docs/DocPageLayout";
 
 export const metadata: Metadata = {
-  title: "Billing, Platform Fee & GST — Basktre API Docs",
+  title: "Billing, Platform Fee & GST — API Docs",
   description:
     "How Basktre prepaid USD wallets, INR top-ups (4% platform fee + 18% GST), pre-run wallet holds, and exact per-token settlements work.",
   alternates: { canonical: "/docs/billing" }
@@ -28,7 +28,7 @@ export default function BillingPage() {
 
       <h2>INR wallet top-ups: platform fee, GST &amp; FX spread</h2>
       <p>
-        When you add funds via Cashfree in INR (minimum <strong>₹100</strong>, maximum <strong>₹1,00,000</strong> in whole rupees of wallet credit), Basktre calculates the quote to the paisa:
+        When you add funds in INR through Cashfree (UPI is live) (minimum <strong>₹100</strong>, maximum <strong>₹1,00,000</strong> in whole rupees of wallet credit), Basktre calculates the quote to the paisa:
       </p>
       <ol>
         <li>
@@ -41,7 +41,7 @@ export default function BillingPage() {
           <strong>Taxable value:</strong> the credit plus the platform fee.
         </li>
         <li>
-          <strong>GST (18%):</strong> calculated on the taxable value, rounded half-up to the nearest paisa, and billed as CGST+SGST or IGST using your 2-digit GST state code. Optional GSTIN is validated and printed on the invoice for B2B input tax credit.
+          <strong>GST (18%):</strong> calculated on the taxable value, rounded half-up to the nearest paisa, and billed as CGST+SGST or IGST using your 2-digit GST state code. You can add a GSTIN at checkout for B2B input tax credit. GST invoices are available on request and issued manually: email tech@basktre.in with the payment reference.
         </li>
         <li>
           <strong>USD credited:</strong> the credit bought, converted at the current USD/INR rate plus a <strong>2% FX spread</strong>, rounded down to 6 decimal places.
@@ -102,7 +102,7 @@ export default function BillingPage() {
       </p>
       <ul>
         <li>
-          <strong>Input estimate:</strong> local token count plus a <strong>20%</strong> safety margin, model-aware image token counts (or <strong>1,600 tokens</strong> fallback per image when exact dimensions aren&apos;t known), and <strong>10,000 extra input tokens</strong> when web search is enabled. It is held at the cache write price when your request has a <code className="font-mono text-[13px]">cache_control</code> hint or the provider caches automatically (the one-hour write price when a hint asks for <code className="font-mono text-[13px]">&quot;ttl&quot;: &quot;1h&quot;</code>), for models that have such a price.
+          <strong>Input estimate:</strong> local token count plus a <strong>20%</strong> safety margin, and <strong>10,000 extra input tokens</strong> when web search is enabled. It is held at the cache write price when your request has a <code className="font-mono text-[13px]">cache_control</code> hint or the provider caches automatically (the one-hour write price when a hint asks for <code className="font-mono text-[13px]">&quot;ttl&quot;: &quot;1h&quot;</code>), for models that have such a price.
         </li>
         <li>
           <strong>Output limit:</strong> uses your <code className="font-mono text-[13px]">max_tokens</code> / <code className="font-mono text-[13px]">max_completion_tokens</code> / <code className="font-mono text-[13px]">max_output_tokens</code>. If omitted, Basktre uses the model&apos;s default output budget; if your remaining balance is below that full hold, Basktre automatically lowers the output cap down to at least <strong>1,024 tokens</strong>. If you cannot cover the minimum hold, the request returns <code className="font-mono text-[13px]">402 INSUFFICIENT_FUNDS</code>.

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { DocPageLayout } from "@/components/docs/DocPageLayout";
 
 export const metadata: Metadata = {
-  title: "Rate Limits & Capacity — Basktre API Docs",
+  title: "Rate Limits & Capacity — API Docs",
   description:
     "Basktre per-IP limits, workspace requests per minute, concurrent streams, monthly token limits, request size and stream timeouts.",
   alternates: { canonical: "/docs/rate-limits" }

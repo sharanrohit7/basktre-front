@@ -3,7 +3,7 @@ import Link from "next/link";
 import { DocPageLayout } from "@/components/docs/DocPageLayout";
 
 export const metadata: Metadata = {
-  title: "BYOK (Bring Your Own Key) — Basktre API Docs",
+  title: "BYOK (Bring Your Own Key) — API Docs",
   description:
     "How BYOK workspaces store encrypted OpenAI, Anthropic, and DeepSeek keys, reorder failover credentials, and route with zero Basktre token charges.",
   alternates: { canonical: "/docs/byok" }

@@ -2,7 +2,7 @@ const values = [
   { title: "Transparency", body: "Every response tells you which model answered, and your dashboard shows what it cost." },
   { title: "Privacy", body: "We never store prompts or model responses. We keep only what billing and operations need." },
   { title: "Simplicity", body: "One key, one wallet and the SDKs you already use." },
-  { title: "Fairness", body: "Provider rates are passed through at cost. The only fee is 4% added on top when you add funds." }
+  { title: "Fairness", body: "Model prices are passed through with zero token markup. Top-ups carry a 4% platform fee, plus 18% GST and a 2% FX spread on INR payments, and every charge is shown before you pay." }
 ];
 
 export default function Values() {

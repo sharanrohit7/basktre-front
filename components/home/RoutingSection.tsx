@@ -17,7 +17,7 @@ function routePath(y: number) {
 const points = [
   {
     title: "Automatic routing",
-    body: 'Send model "auto" and each request goes to a model that can handle it at low cost. Add a session ID to keep a conversation on one model.'
+    body: 'In a managed workspace, send model "auto" and each request goes to a capable, low-cost model. Add a session ID to keep a conversation on one model.'
   },
   {
     title: "Pinned models",
@@ -29,7 +29,7 @@ const points = [
   },
   {
     title: "Key failover",
-    body: "Using your own provider keys? Add up to 3 per provider. A rate limit or outage on one key moves the request to the next."
+    body: "Using your own provider keys? Add up to 3 per provider. A rate limit or outage on one key moves the request to the next, before any fallback model."
   }
 ];
 

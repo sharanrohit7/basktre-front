@@ -37,7 +37,7 @@
   --danger: #c0262d;
   --danger-light: #fdf0f0;
   --danger-border: #f1c7c9;
-  --success: #1e8a4c;
+  --success: #167a41; /* 5.3:1 on white (AA for body text) */
   --success-light: #edf7f1;
   --success-border: #cbe6d6;
   --warn: #b4570a;
@@ -49,10 +49,7 @@
   /* ─── Provider lines: same colour everywhere a provider appears ── */
   --p-openai: #10a37f;
   --p-anthropic: #c2410c;
-  --p-google: #2563eb;
-  --p-meta: #0891b2;
   --p-deepseek: #be185d;
-  --p-qwen: #ca8a04;
   --p-other: #8b8f98;
 
   /* ─── Shape ────────────────────────────────────── */
@@ -272,11 +269,20 @@ body {
 .seo-content > ul { list-style: disc; }
 .seo-content > ol { list-style: decimal; }
 .seo-content > ul li, .seo-content > ol li { margin-top: .55rem; line-height: 1.6; padding-left: .25rem; }
-.seo-content > table { margin-top: 1.5rem; width: 100%; border-collapse: collapse; font-size: 15px; }
-.seo-content > table th { color: var(--text-3); font-weight: 500; }
-.seo-content > table th, .seo-content > table td { border-bottom: 1px solid var(--border); padding: .85rem .75rem .85rem 0; text-align: left; vertical-align: top; }
+.seo-content > table, .seo-content > .table-wrap > table { margin-top: 1.5rem; width: 100%; border-collapse: collapse; font-size: 15px; }
+.seo-content > table th, .seo-content > .table-wrap > table th { color: var(--text-3); font-weight: 500; }
+.seo-content > table th, .seo-content > table td, .seo-content > .table-wrap > table th, .seo-content > .table-wrap > table td { border-bottom: 1px solid var(--border); padding: .85rem .75rem .85rem 0; text-align: left; vertical-align: top; }
 .seo-content > pre { margin-top: 1.5rem; overflow-x: auto; border-radius: var(--radius-lg); background: var(--ink); padding: 1.25rem; color: rgba(255,255,255,.85); font-family: var(--font-mono); font-size: 13px; line-height: 1.7; }
 .seo-content a { color: var(--accent); text-underline-offset: 4px; }
+.seo-content code:not(pre code) { font-family: var(--font-mono); font-size: .86em; background: var(--surface-sunken); border: 1px solid var(--border); border-radius: 4px; padding: .05em .35em; color: var(--text); overflow-wrap: anywhere; }
+/* A 40–60 word direct answer right under an H2, quoted by search and AI answers. */
+.seo-content > p.answer { color: var(--text); }
+.seo-content > .table-wrap { margin-top: 1.5rem; overflow-x: auto; }
+.seo-content > .table-wrap > table { margin-top: 0; min-width: 640px; }
+.seo-content > ol.guide-steps { margin: 1.25rem 0 0; list-style: none; counter-reset: step; }
+.seo-content > .guide-steps > li { position: relative; margin-top: 1.5rem; padding-left: 2.5rem; counter-increment: step; }
+.seo-content > .guide-steps > li::before { content: counter(step); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 999px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 600; }
+.seo-content > .guide-steps pre { margin-top: .75rem; overflow-x: auto; border-radius: var(--radius-lg); background: var(--ink); padding: 1rem 1.25rem; color: rgba(255,255,255,.85); font-family: var(--font-mono); font-size: 13px; line-height: 1.7; }
 
 /* Torn top and bottom edges, as on a paper receipt. */
 .receipt {

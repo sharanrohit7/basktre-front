@@ -13,10 +13,10 @@ export const DOC_NAV_ITEMS: DocNavItem[] = [
     summary: "Create a workspace key and send your first streaming request in Python, TypeScript, or curl."
   },
   {
-    href: "/docs/coding-agents",
-    label: "Coding agents",
+    href: "/guides",
+    label: "Coding agent guides",
     group: "Start",
-    summary: "Configure Claude Code, Codex CLI, OpenCode, Roo Code, Aider, and Cline."
+    summary: "Tested setups for Claude Code, Codex CLI, OpenCode, Aider and the Cline CLI."
   },
   {
     href: "/docs",
@@ -34,7 +34,7 @@ export const DOC_NAV_ITEMS: DocNavItem[] = [
     href: "/docs/billing",
     label: "Billing, fee & GST",
     group: "Platform",
-    summary: "Prepaid USD wallets, INR top-ups with 4% platform fee + 18% GST, wallet holds, and settlement."
+    summary: "Prepaid USD wallet, INR top-ups over UPI (4% fee, 18% GST, 2% FX spread), wallet holds and settlement."
   },
   {
     href: "/docs/interrupted-streams",

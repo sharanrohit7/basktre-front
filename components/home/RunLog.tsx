@@ -2,6 +2,7 @@ import styles from "./RunLog.module.css";
 
 type Step = {
   kind: "message" | "request" | "tool" | "fallback" | "done";
+  label: string;
   title: string;
   detail: string;
   time: string;
@@ -9,33 +10,25 @@ type Step = {
 };
 
 /**
- * Sample agent run. Every request in it is a real Basktre feature:
- * parallel tool calls, workspace fallbacks (used when a model fails before it
- * starts answering) and per-request cost. The figures are illustrative.
+ * Sample Claude Code session through a BYOK workspace. Every step is a real
+ * Basktre behaviour: key failover before streaming starts, streamed tool calls,
+ * and no Basktre charge on BYOK traffic. Figures are illustrative.
  */
 const steps: Step[] = [
-  { kind: "message", title: "User message", detail: "Find a flight to Lisbon on Friday and check the weather there.", time: "0.00s" },
-  { kind: "request", title: "gpt-4.1-mini", detail: "Returned 2 tool calls in parallel", time: "0.84s", cost: "$0.0004" },
-  { kind: "tool", title: "search_flights", detail: '{ "to": "LIS", "date": "2026-12-11" }', time: "1.31s" },
-  { kind: "tool", title: "get_weather", detail: '{ "city": "Lisbon", "date": "2026-12-11" }', time: "1.31s" },
-  { kind: "fallback", title: "claude-haiku-4-5 answered", detail: "gpt-4.1-mini failed before answering, so your fallback took over", time: "2.10s" },
-  { kind: "done", title: "Answer streamed", detail: "3 flights found, 17°C and sunny", time: "3.62s", cost: "$0.0019" }
+  { kind: "message", label: "Prompt", title: "claude in ~/api-server", detail: "Fix the failing date parser test.", time: "0.00s" },
+  { kind: "request", label: "Model", title: "claude-sonnet-4-6", detail: "Anthropic key 1 hit a rate limit (429) before streaming", time: "0.41s" },
+  { kind: "fallback", label: "Key failover", title: "Key 2 took over", detail: "Same model, next key in your priority order", time: "0.63s" },
+  { kind: "tool", label: "Tool call", title: "Read", detail: '{ "file_path": "src/date.ts" }', time: "1.48s" },
+  { kind: "tool", label: "Tool call", title: "Bash", detail: '{ "command": "npm test -- date" }', time: "3.02s" },
+  { kind: "done", label: "Done", title: "Edit streamed", detail: "1 file changed, tests pass", time: "6.87s", cost: "$0.00" }
 ];
-
-const kindLabel: Record<Step["kind"], string> = {
-  message: "Message",
-  request: "Model",
-  tool: "Tool call",
-  fallback: "Fallback",
-  done: "Done"
-};
 
 export default function RunLog() {
   return (
-    <figure className={styles.log} aria-label="Example agent run through Basktre">
+    <figure className={`${styles.log} min-w-0`} aria-label="Example Claude Code session through Basktre">
       <figcaption className={styles.head}>
-        <span>Agent run</span>
-        <span className={styles.total}>Total $0.0023</span>
+        <span>Claude Code session</span>
+        <span className={styles.total}>BYOK · Basktre charge $0.00</span>
       </figcaption>
       <ol className={styles.steps}>
         {steps.map((step, i) => (
@@ -43,7 +36,7 @@ export default function RunLog() {
             <span className={styles.marker} aria-hidden="true" />
             <div className={styles.body}>
               <div className={styles.stepHead}>
-                <span className={styles.kind}>{kindLabel[step.kind]}</span>
+                <span className={styles.kind}>{step.label}</span>
                 <strong className={styles.title}>{step.title}</strong>
               </div>
               <p className={step.kind === "tool" ? styles.args : styles.detail}>{step.detail}</p>
@@ -55,7 +48,7 @@ export default function RunLog() {
           </li>
         ))}
       </ol>
-      <p className={styles.foot}>Sample run. Prompts and responses pass through Basktre without being stored.</p>
+      <p className={styles.foot}>Illustrative run. Prompts and code pass through Basktre without being stored.</p>
     </figure>
   );
 }
