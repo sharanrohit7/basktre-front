@@ -3,7 +3,7 @@ export const HOME_FAQS = [
   {
     question: "Which coding agents work with Basktre?",
     answer:
-      "In December 2026 we ran Claude Code, Codex CLI, OpenCode, Aider, the Cline CLI and DeepSeek Harness on real code changes through Basktre. Step-by-step guides for the first five are on the guides page. We also publish setup notes for the Cline and Roo Code editor extensions, which we have not tested yet."
+      "In December 2026 we ran Claude Code, Codex CLI, OpenCode, Aider, the Cline CLI and DeepSeek Harness on real code changes through Basktre. Step-by-step guides for all six are on the guides page. We also publish setup notes for the Cline and Roo Code editor extensions, which we have not tested yet."
   },
   {
     question: "Do requests have to stream?",

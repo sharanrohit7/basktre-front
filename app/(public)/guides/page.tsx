@@ -8,7 +8,7 @@ import { GUIDES, UNTESTED_GUIDES } from "@/lib/guides";
 export const metadata: Metadata = {
   title: "Coding Agent Guides: Claude Code, Codex CLI, Aider",
   description:
-    "Tested setups for Claude Code, Codex CLI, OpenCode, Aider and the Cline CLI on GPT, Claude and DeepSeek through one streaming gateway.",
+    "Tested setups for Claude Code, Codex CLI, OpenCode, Aider, the Cline CLI and DeepSeek Harness on GPT, Claude and DeepSeek through one streaming gateway.",
   alternates: { canonical: "/guides" }
 };
 
@@ -19,9 +19,9 @@ const faqs = [
       "We ran the agent on real code changes through Basktre in December 2026: reading files, calling tools, editing and running tests, with the settings on its guide page. Agents change often, so tell us at tech@basktre.in if a setting stops working."
   },
   {
-    question: "Why is there no DeepSeek Harness guide yet?",
+    question: "Do the Claude and Codex desktop apps work?",
     answer:
-      "DeepSeek Harness passed our December 2026 tests, but we are still writing up the exact configuration. Its guide will appear here and in llms.txt once it is published."
+      "We have not tested them yet. The Claude desktop app has its own gateway setting and ignores the Claude Code environment variables, and the Codex app changes the default provider for the Codex CLI too. Their guides will appear here once we have run them."
   }
 ];
 
@@ -36,8 +36,8 @@ export default function GuidesPage() {
     >
       <h2>Which agents have tested guides?</h2>
       <p className="answer">
-        Five agents have full, step-by-step setup guides. Claude Code uses the Anthropic-compatible endpoint at <code>https://api.basktre.in</code>.
-        Codex CLI, OpenCode, Aider and the Cline CLI use the OpenAI-compatible endpoint at <code>https://api.basktre.in/v1</code>.
+        Six agents have full, step-by-step setup guides. Claude Code uses the Anthropic-compatible endpoint at <code>https://api.basktre.in</code>.
+        Codex CLI, OpenCode, Aider, the Cline CLI and DeepSeek Harness use the OpenAI-compatible endpoint at <code>https://api.basktre.in/v1</code>.
         All of them stream every request, which Basktre requires.
       </p>
       <div className="table-wrap">
@@ -53,10 +53,6 @@ export default function GuidesPage() {
                 <td><code>{g.endpoint}</code></td>
               </tr>
             ))}
-            <tr>
-              <td>DeepSeek Harness</td>
-              <td colSpan={2}>Tested, December 2026. Setup guide coming soon.</td>
-            </tr>
           </tbody>
         </table>
       </div>

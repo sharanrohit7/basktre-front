@@ -16,10 +16,11 @@ const samples: Sample[] = [
         id: "claude-code",
         label: "Claude Code",
         href: "/guides/claude-code",
-        note: "Anthropic-compatible. No /v1 on the base URL: Claude Code adds it.",
+        note: "No /v1 on the base URL, and always set ANTHROPIC_MODEL.",
         code: `export ANTHROPIC_BASE_URL="https://api.basktre.in"
 export ANTHROPIC_API_KEY="sk-YOUR_BASKTRE_KEY"
 export ANTHROPIC_MODEL="claude-sonnet-4-6"
+export CLAUDE_CODE_MAX_OUTPUT_TOKENS="8000"
 
 claude`
       }
@@ -33,7 +34,7 @@ claude`
         id: "codex",
         label: "Codex CLI",
         href: "/guides/codex-cli",
-        note: "~/.codex/config.toml. Codex uses the stateless Responses endpoint.",
+        note: "~/.codex/basktre.config.toml, then run codex --profile basktre.",
         code: `model = "gpt-5.2"
 model_provider = "basktre"
 
@@ -41,7 +42,10 @@ model_provider = "basktre"
 name = "Basktre"
 base_url = "https://api.basktre.in/v1"
 env_key = "BASKTRE_API_KEY"
-wire_api = "responses"`
+wire_api = "responses"
+
+[features]
+apps = false   # if you sign in to Codex with ChatGPT`
       },
       {
         id: "opencode",
