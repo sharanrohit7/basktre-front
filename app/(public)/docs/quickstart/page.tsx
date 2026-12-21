@@ -151,7 +151,7 @@ with client.messages.stream(
       <h2>Next steps</h2>
       <ul>
         <li>
-          <Link href="/docs/coding-agents">Connect a coding agent</Link> (Claude Code, Codex CLI, OpenCode, Roo Code, Aider, Cline).
+          <Link href="/guides">Connect a coding agent</Link> (Claude Code, Codex CLI, OpenCode, Aider, Cline CLI).
         </li>
         <li>
           <Link href="/docs">Explore the full API reference</Link> including capabilities, token counting, and error codes.

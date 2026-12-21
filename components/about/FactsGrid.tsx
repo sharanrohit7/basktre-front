@@ -3,7 +3,7 @@ const facts = [
   ["Compatibility", "OpenAI Chat Completions and Anthropic Messages formats"],
   ["Routing", "Automatic cost-aware routing, pinned models, and up to 3 fallbacks per model"],
   ["Data", "Prompt and response content is never stored"],
-  ["Pricing", "Listed model prices with no markup, and a 4% fee added on top when you add funds"],
+  ["Pricing", "Listed model prices with zero token markup. INR top-ups add a 4% fee, 18% GST and a 2% FX spread. BYOK costs $0"],
   ["Company", "Operated by Microstack Labs"]
 ];
 

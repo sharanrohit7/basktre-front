@@ -11,8 +11,8 @@ export default function Image() {
         basktre
       </div>
       <div style={{ display: "flex", flexDirection: "column" }}>
-        <div style={{ fontSize: 72, fontWeight: 700, lineHeight: 1.04, letterSpacing: -2, maxWidth: 1000 }}>The model gateway for agents that call tools.</div>
-        <div style={{ fontSize: 30, color: "#4b4f58", marginTop: 28 }}>One API key for OpenAI GPT, Anthropic Claude and DeepSeek.</div>
+        <div style={{ fontSize: 72, fontWeight: 700, lineHeight: 1.04, letterSpacing: -2, maxWidth: 1000 }}>A streaming LLM gateway for coding agents and apps.</div>
+        <div style={{ fontSize: 30, color: "#4b4f58", marginTop: 28 }}>GPT, Claude and DeepSeek · $0 BYOK · UPI top-ups · zero prompt logs</div>
       </div>
       <div style={{ display: "flex", gap: 12 }}>
         {["#10a37f", "#c2410c", "#be185d", "#5b3fd6"].map((c) => (

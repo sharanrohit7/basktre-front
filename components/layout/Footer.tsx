@@ -10,7 +10,6 @@ const groups = [
       ["/llm-router", "Automatic routing"],
       ["/unified-llm-api", "Unified API"],
       ["/docs", "API docs"],
-      ["/docs/coding-agents", "Coding agents"],
       ["/changelog", "Changelog"]
     ]
   },

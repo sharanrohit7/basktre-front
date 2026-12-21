@@ -577,7 +577,7 @@ function AddFundsForm({
             {gstinError && (showErrors || cleanGstin.length === 15) ? (
               <div style={fieldErrorStyle}>{gstinError}</div>
             ) : (
-              <div style={hintStyle}>Add it to claim input tax credit on the GST invoice.</div>
+              <div style={hintStyle}>Add it to claim input tax credit. GST invoices are issued on request.</div>
             )}
           </div>
 

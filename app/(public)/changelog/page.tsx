@@ -19,7 +19,7 @@ export default function ChangelogPage() {
       <h2>2026-12-14 — OpenAI Responses API &amp; Compatibility Endpoints</h2>
       <ul>
         <li>
-          Added streaming-only <code className="font-mono text-[13px]">POST /v1/responses</code> (gated by <code className="font-mono text-[13px]">responses_enabled</code>) for OpenAI SDKs and <Link href="/docs/coding-agents">Codex CLI</Link>, supporting string/item inputs, <code className="font-mono text-[13px]">instructions</code>, function, custom &amp; <code className="font-mono text-[13px]">web_search</code> tools, <code className="font-mono text-[13px]">reasoning</code> effort/summary controls, and <code className="font-mono text-[13px]">text.format</code>. Server-side state (<code className="font-mono text-[13px]">store: true</code>, <code className="font-mono text-[13px]">previous_response_id</code>, <code className="font-mono text-[13px]">item_reference</code>) and non-streaming requests return <code className="font-mono text-[13px]">400</code>.
+          Added streaming-only <code className="font-mono text-[13px]">POST /v1/responses</code> (gated by <code className="font-mono text-[13px]">responses_enabled</code>) for OpenAI SDKs and <Link href="/guides/codex-cli">Codex CLI</Link>, supporting string/item inputs, <code className="font-mono text-[13px]">instructions</code>, function, custom &amp; <code className="font-mono text-[13px]">web_search</code> tools, <code className="font-mono text-[13px]">reasoning</code> effort/summary controls, and <code className="font-mono text-[13px]">text.format</code>. Server-side state (<code className="font-mono text-[13px]">store: true</code>, <code className="font-mono text-[13px]">previous_response_id</code>, <code className="font-mono text-[13px]">item_reference</code>) and non-streaming requests return <code className="font-mono text-[13px]">400</code>.
         </li>
         <li>
           Added <code className="font-mono text-[13px]">GET /v1/models/:id</code> to retrieve a single active catalog model object (<code className="font-mono text-[13px]">404</code> when unknown/inactive).
@@ -66,7 +66,7 @@ export default function ChangelogPage() {
       <h2>2026-12 — INR Wallet Top-ups, Interrupted Stream Rules &amp; Capabilities</h2>
       <ul>
         <li>
-          Added INR wallet top-ups via Cashfree (<code className="font-mono text-[13px]">₹100–₹1,00,000</code>) with a <strong className="text-[var(--text)]">4%</strong> platform fee, <strong className="text-[var(--text)]">18%</strong> GST on <code className="font-mono text-[13px]">credit + fee</code>, 2% FX spread, and optional GSTIN state validation for B2B invoices. See <Link href="/docs/billing">Billing, fee &amp; GST</Link>.
+          Added INR wallet top-ups via Cashfree (<code className="font-mono text-[13px]">₹100–₹1,00,000</code>) with a <strong className="text-[var(--text)]">4%</strong> platform fee, <strong className="text-[var(--text)]">18%</strong> GST on <code className="font-mono text-[13px]">credit + fee</code>, 2% FX spread, and optional GSTIN state validation (GST invoices on request). See <Link href="/docs/billing">Billing, fee &amp; GST</Link>.
         </li>
         <li>
           Shipped deterministic <Link href="/docs/interrupted-streams">interrupted-stream settlement rules</Link>: client disconnects or 900s timeouts after first output pay input plus delivered output; provider failures, silent timeouts, server restarts, and zero-output failures are free ($0).

@@ -6,7 +6,6 @@ export function modelFeatures(p: Provider): string[] {
   const caps = p.capabilities ?? {};
   const features: string[] = [];
   if (p.is_tools_supported) features.push(caps.supports_parallel_tools === true ? "Parallel tools" : "Tools");
-  if (caps.supports_vision === true) features.push("Vision");
   if (caps.supports_web_search === true) features.push("Web search");
   if (caps.supports_thinking === true) features.push("Reasoning");
   return features;

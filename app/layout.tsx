@@ -12,17 +12,16 @@ const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", displ
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
-  title: { default: "Basktre — Intelligent LLM Router & Unified AI API Gateway", template: "%s | Basktre" },
-  description: "Access OpenAI GPT, Anthropic Claude and DeepSeek through one API. Basktre automatically routes requests to cost-effective models with zero prompt or response logging.",
-  keywords: ["LLM router", "unified LLM API", "AI API gateway", "LLM API pricing", "OpenRouter alternative"],
-  alternates: { canonical: "/" },
+  title: { default: "Basktre: Streaming LLM Gateway for Coding Agents & Apps", template: "%s | Basktre" },
+  description: "One key for GPT, Claude and DeepSeek in Claude Code, Codex CLI and your apps. $0 BYOK, INR top-ups over UPI, zero prompt logging, $1 free credit.",
+  keywords: ["LLM gateway", "BYOK LLM gateway", "Claude Code custom API", "Codex CLI provider", "UPI LLM API", "OpenRouter alternative", "LiteLLM alternative"],
   openGraph: {
     type: "website", url: siteConfig.url, siteName: "Basktre",
-    title: "Basktre — Intelligent LLM Router & Unified AI API Gateway",
-    description: "One API for a growing model catalog, automatic cost routing, transparent pricing, and no prompt or response logging.",
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Basktre intelligent LLM router" }]
+    title: "Basktre: Streaming LLM Gateway for Coding Agents & Apps",
+    description: "GPT, Claude and DeepSeek through one key. $0 BYOK, INR top-ups over UPI, zero prompt logging.",
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Basktre streaming LLM gateway" }]
   },
-  twitter: { card: "summary_large_image", title: "Basktre — Intelligent LLM Router", description: "One API for a growing model catalog, automatically routed for lower cost.", images: ["/opengraph-image"] },
+  twitter: { card: "summary_large_image", title: "Basktre: Streaming LLM Gateway for Coding Agents", description: "GPT, Claude and DeepSeek through one key. $0 BYOK, UPI top-ups, zero prompt logging.", images: ["/opengraph-image"] },
   robots: { index: true, follow: true },
   icons: {
     icon: "/icon",

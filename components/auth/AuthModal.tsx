@@ -317,7 +317,7 @@ export default function AuthModal({ open, onClose }: AuthModalProps) {
           </div>
 
           <p className="mt-5 text-center text-[12px] text-[var(--text-3)]">
-            Sign in with Google for $1 in free credit. No credit card required.
+            Eligible new accounts get $1 of free credit. No card needed.
           </p>
         </form>
       )}
