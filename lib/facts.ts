@@ -9,6 +9,7 @@ export const ANTHROPIC_BASE_URL = "https://api.basktre.in";
 /** The only providers that are live. */
 export const LIVE_PROVIDERS = ["OpenAI", "Anthropic", "DeepSeek"] as const;
 
+/** Enforced on every workspace (managed and BYOK) by the router. */
 export const BYOK_LIMITS = { requestsPerMinute: 300, concurrentStreams: 50 } as const;
 
 export const TOPUP = {

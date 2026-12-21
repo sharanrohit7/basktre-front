@@ -208,11 +208,6 @@ opencode`
           "The OpenAI-compatible provider covers every model with one config and is the simplest start. For Claude-heavy work, configure OpenCode's `anthropic` provider with base URL `https://api.basktre.in/v1` to keep Anthropic's native prompt caching. Unlike Claude Code, OpenCode's Anthropic provider needs the `/v1` on the end."
       },
       {
-        heading: "Which small model should OpenCode use?",
-        answer:
-          "OpenCode uses a small model for titles and summaries, and its default may not be in Basktre's catalog. With the Anthropic provider, set `small_model` to `anthropic/claude-haiku-4-5`. With the OpenAI-compatible provider, set it to a cheap model from your list, such as `basktre/deepseek-v4-flash`."
-      },
-      {
         heading: "Does model auto work in OpenCode?",
         answer:
           "In managed workspaces you can add `auto` to the models list and Basktre picks a cost-effective model per conversation. It can pick a small model, so name a model yourself for changes across several files. BYOK workspaces cannot use `auto`; list the catalog tags you want instead."

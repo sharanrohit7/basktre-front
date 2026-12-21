@@ -38,6 +38,8 @@ Last confirmed by the founder: 2026-12-21.
 ## BYOK
 - $0 from Basktre. No wallet hold, no per-token charge, no monthly call cap.
 - Limits: 300 requests/min per workspace, 50 concurrent streams per workspace.
+  These apply to every workspace, managed and BYOK alike (router: `server.limits.default_workspace_rate_per_min`,
+  stored per workspace as `workspaces.rate_limit_per_min`; `server.limits.workspace_max_streams`, enforced per instance).
 - Provider keys are encrypted at rest (AES-256).
 
 ## Never claim
